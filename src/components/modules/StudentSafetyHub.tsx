@@ -86,29 +86,29 @@ export const StudentSafetyHub: React.FC<StudentSafetyHubProps> = ({ onTriggerSOS
   return (
     <div className="space-y-8">
       {/* Hero Banner: Physical SOS Emergency Distress Zone */}
-      <section className="relative overflow-hidden rounded-3xl bg-sand-200 border border-sand-300 p-8 shadow-warm-lg">
-        <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+      <section className="relative overflow-hidden rounded-3xl bg-sand-200 border border-sand-300 p-5 sm:p-8 shadow-warm-lg">
+        <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6 sm:gap-8">
           <div className="max-w-2xl text-center lg:text-left">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-terracotta-100 text-terracotta-800 text-xs font-extrabold uppercase tracking-wider mb-4 border border-terracotta-200">
               <Radio className="w-4 h-4 text-terracotta-600 animate-pulse" /> 24/7 Campus Guardianship Active
             </div>
-            <h1 className="font-serif text-3xl md:text-5xl font-bold text-espresso-900 leading-tight mb-4">
+            <h1 className="font-serif text-2xl sm:text-4xl md:text-5xl font-bold text-espresso-900 leading-tight mb-3">
               Your Safety. Immediate Reassurance.
             </h1>
-            <p className="text-sm md:text-base text-espresso-700 leading-relaxed mb-6">
+            <p className="text-xs sm:text-sm md:text-base text-espresso-700 leading-relaxed mb-6">
               Instant 1-touch SOS distress broadcasts, confidential POSH incident reporting, live safe-route heatmaps, and real-time SLA tracking.
             </p>
 
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 w-full">
               <button
                 onClick={onOpenReportWizard}
-                className="px-6 py-3.5 bg-espresso-900 hover:bg-espresso-800 text-white rounded-2xl font-bold text-sm shadow-warm-md transition-colors flex items-center gap-2"
+                className="w-full sm:w-auto px-6 py-3.5 bg-espresso-900 hover:bg-espresso-800 text-white rounded-2xl font-bold text-xs sm:text-sm shadow-warm-md transition-colors flex items-center justify-center gap-2"
               >
                 <AlertCircle className="w-4 h-4" /> Submit Confidential Report
               </button>
               <a
                 href="#safety-map"
-                className="px-6 py-3.5 bg-white hover:bg-sand-50 text-espresso-800 border border-sand-300 rounded-2xl font-bold text-sm shadow-warm-sm transition-colors flex items-center gap-2"
+                className="w-full sm:w-auto px-6 py-3.5 bg-white hover:bg-sand-50 text-espresso-800 border border-sand-300 rounded-2xl font-bold text-xs sm:text-sm shadow-warm-sm transition-colors flex items-center justify-center gap-2"
               >
                 <MapPin className="w-4 h-4 text-terracotta-500" /> View Safe Route Map
               </a>

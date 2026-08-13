@@ -290,7 +290,7 @@ export const CampusSafetyMapCanvas: React.FC<CampusSafetyMapCanvasProps> = ({ on
   });
 
   return (
-    <div className="relative w-full h-[520px] rounded-3xl overflow-hidden shadow-warm-lg border border-sand-300 bg-sand-200">
+    <div className="relative w-full h-[380px] sm:h-[480px] md:h-[520px] rounded-3xl overflow-hidden shadow-warm-lg border border-sand-300 bg-sand-200">
       <div className="absolute inset-0 cursor-crosshair" onClick={handleCanvasClick}>
         <canvas ref={canvasRef} className="w-full h-full block" />
 
