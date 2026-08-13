@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, Bell, AlertTriangle, Lock, Cpu, BarChart3, User, Sparkles, Navigation, Globe, MapPin, LogOut, Scale, Building, Key } from 'lucide-react';
+import { Shield, Bell, AlertTriangle, Lock, Cpu, BarChart3, User, Sparkles, Navigation, Globe, MapPin, LogOut, Scale, Building, Key, Home, FileText, Lightbulb, Radio } from 'lucide-react';
 import { UserRole, Language } from './components/modules/RoleSimulatorBar';
 import { PortalGateway } from './components/auth/PortalGateway';
 import { StudentSafetyHub } from './components/modules/StudentSafetyHub';
@@ -76,40 +76,40 @@ export default function App() {
     }
   };
 
-  const getPortalNavItems = (): { id: NavTab; label: string }[] => {
+  const getPortalNavItems = (): { id: NavTab; label: string; icon: any }[] => {
     switch (role) {
       case 'student':
         return [
-          { id: 'hub', label: 'Safety Hub' },
-          { id: 'report', label: 'Report Incident' },
-          { id: 'darkspot', label: 'Dark Spot Reporter' },
-          { id: 'analytics', label: 'Safety Analytics' },
-          { id: 'privacy', label: 'Privacy Center' },
-          { id: 'framer', label: 'Motion Studio' },
+          { id: 'hub', label: 'Safety Hub', icon: Home },
+          { id: 'report', label: 'Report Incident', icon: FileText },
+          { id: 'darkspot', label: 'Dark Spot', icon: Lightbulb },
+          { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+          { id: 'privacy', label: 'Privacy', icon: Lock },
+          { id: 'framer', label: 'Studio', icon: Sparkles },
         ];
       case 'officer':
         return [
-          { id: 'dispatch', label: 'Tactical Dispatch' },
-          { id: 'hub', label: 'Live Incident Stream' },
-          { id: 'darkspot', label: 'Dark Spot Clearance' },
-          { id: 'analytics', label: 'Analytics & SLA' },
+          { id: 'dispatch', label: 'Tactical Dispatch', icon: Shield },
+          { id: 'hub', label: 'Incident Stream', icon: Home },
+          { id: 'darkspot', label: 'Dark Spots', icon: Lightbulb },
+          { id: 'analytics', label: 'SLA Analytics', icon: BarChart3 },
         ];
       case 'posh':
         return [
-          { id: 'posh', label: 'POSH Statutory Inquiry' },
-          { id: 'report', label: 'Encrypted Evidence Review' },
-          { id: 'privacy', label: 'Privacy & Redaction' },
-          { id: 'analytics', label: 'Statutory Reports' },
+          { id: 'posh', label: 'POSH Inquiry', icon: Scale },
+          { id: 'report', label: 'Evidence Vault', icon: FileText },
+          { id: 'privacy', label: 'Redaction', icon: Lock },
+          { id: 'analytics', label: 'Statutory Metrics', icon: BarChart3 },
         ];
       case 'admin':
       case 'superadmin':
         return [
-          { id: 'admin', label: 'Executive Prevention Engine' },
-          { id: 'dispatch', label: 'Tactical Dispatch Overview' },
-          { id: 'posh', label: 'POSH Governance' },
-          { id: 'analytics', label: 'Analytics' },
-          { id: 'privacy', label: 'Zero-Knowledge Privacy' },
-          { id: 'framer', label: 'Design System' },
+          { id: 'admin', label: 'Prevention Engine', icon: Cpu },
+          { id: 'dispatch', label: 'Dispatch Ops', icon: Shield },
+          { id: 'posh', label: 'POSH Governance', icon: Scale },
+          { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+          { id: 'privacy', label: 'Privacy Control', icon: Lock },
+          { id: 'framer', label: 'Design System', icon: Sparkles },
         ];
     }
   };
@@ -117,7 +117,7 @@ export default function App() {
   const navItems = getPortalNavItems();
 
   return (
-    <div className="relative min-h-screen bg-sand-100 text-espresso-900 flex flex-col font-sans selection:bg-terracotta-200 selection:text-terracotta-900">
+    <div className="relative min-h-screen bg-sand-100 text-espresso-900 flex flex-col font-sans selection:bg-terracotta-200 selection:text-terracotta-900 pb-20 lg:pb-0">
       {/* Procedural Canvas Ambient Background Blobs */}
       <AmbientMetaballs speed={0.8} />
 
@@ -130,17 +130,17 @@ export default function App() {
               S
             </div>
             <div>
-              <div className="font-serif font-bold text-xl text-espresso-900 tracking-tight leading-none flex items-center gap-2">
+              <div className="font-serif font-bold text-lg md:text-xl text-espresso-900 tracking-tight leading-none flex items-center gap-2">
                 {getPortalTitle()}
               </div>
               <div className="text-[10px] text-espresso-500 font-semibold mt-0.5 flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Authenticated: <strong className="text-espresso-800">{authenticatedUser.name}</strong> ({authenticatedUser.id})
+                Auth: <strong className="text-espresso-800">{authenticatedUser.name}</strong> ({authenticatedUser.id})
               </div>
             </div>
           </div>
 
-          {/* Navigation Bar for Dedicated Portal */}
+          {/* Navigation Bar for Desktop Portal */}
           <nav className="hidden lg:flex items-center gap-1 bg-sand-100 p-1 rounded-2xl border border-sand-300">
             {navItems.map((item) => {
               const isActive = activeTab === item.id;
@@ -161,7 +161,7 @@ export default function App() {
           </nav>
 
           {/* Right Action Controls & Log Out Button */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={() => setNotifOpen(true)}
               className="relative p-2.5 rounded-2xl bg-sand-100 border border-sand-300 hover:bg-sand-200 text-espresso-800 transition-colors shadow-warm-sm"
@@ -174,9 +174,9 @@ export default function App() {
             {/* Emergency SOS Trigger Button */}
             <button
               onClick={() => setSosOpen(true)}
-              className="flex items-center gap-1.5 px-4 py-2 bg-crimson-500 hover:bg-crimson-600 text-white rounded-2xl font-bold text-xs shadow-crimson-glow transition-all hover:scale-105"
+              className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 bg-crimson-500 hover:bg-crimson-600 text-white rounded-2xl font-bold text-xs shadow-crimson-glow transition-all hover:scale-105"
             >
-              <AlertTriangle className="w-4 h-4 animate-pulse" /> SOS
+              <AlertTriangle className="w-4 h-4 animate-pulse" /> <span className="hidden sm:inline">SOS</span> Emergency
             </button>
 
             {/* Switch Portal / Logout Button */}
@@ -186,29 +186,14 @@ export default function App() {
               title="Log Out & Switch Portal"
             >
               <LogOut className="w-4 h-4 text-terracotta-600" />
-              <span className="hidden sm:inline">Switch Portal</span>
+              <span className="hidden sm:inline">Switch</span>
             </button>
           </div>
-        </div>
-
-        {/* Mobile Navigation Horizontal Bar */}
-        <div className="lg:hidden flex items-center gap-2 px-4 py-2 border-t border-sand-200 overflow-x-auto bg-sand-50 text-xs">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={`px-3 py-1 rounded-lg shrink-0 font-semibold ${
-                activeTab === item.id ? 'bg-espresso-900 text-white' : 'bg-white text-espresso-700 border border-sand-200'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
         </div>
       </header>
 
       {/* Main Feature View Container */}
-      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 space-y-8">
         {activeTab === 'hub' && (
           <StudentSafetyHub
             onTriggerSOS={() => setSosOpen(true)}
@@ -235,12 +220,41 @@ export default function App() {
         {activeTab === 'framer' && <FramerEmbedStudio />}
       </main>
 
+      {/* Mobile App Bottom Navigation Bar (App-like touch experience for smartphones) */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-sand-300 shadow-warm-lg px-2 py-2 flex items-center justify-around">
+        {navItems.slice(0, 4).map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id)}
+              className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors ${
+                isActive ? 'text-terracotta-600 font-bold bg-terracotta-50' : 'text-espresso-500 hover:text-espresso-900'
+              }`}
+            >
+              <Icon className="w-5 h-5" />
+              <span className="text-[10px]">{item.label}</span>
+            </button>
+          );
+        })}
+
+        {/* SOS Touch Button in Mobile Bottom Bar */}
+        <button
+          onClick={() => setSosOpen(true)}
+          className="flex flex-col items-center justify-center p-2 rounded-2xl bg-crimson-500 text-white font-bold shadow-crimson-glow animate-pulse"
+        >
+          <AlertTriangle className="w-5 h-5" />
+          <span className="text-[9px] uppercase font-black">SOS</span>
+        </button>
+      </div>
+
       {/* Editorial Platform Footer */}
-      <footer className="relative z-10 bg-espresso-900 text-sand-200 border-t border-espresso-800 py-10 mt-16 text-xs">
+      <footer className="relative z-10 bg-espresso-900 text-sand-200 border-t border-espresso-800 py-8 mt-12 text-xs hidden lg:block">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-1 text-center md:text-left">
             <div className="font-serif text-lg font-bold text-sand-100">{getPortalTitle()}</div>
-            <div className="text-sand-400">Statutory POSH Act 2013 & DPDP Act 2023 Compliant • WCAG 2.1 AA Accessible</div>
+            <div className="text-sand-400">Statutory POSH Act 2013 & DPDP Act 2023 Compliant • Mobile Responsive & Accessible</div>
           </div>
 
           <div className="flex items-center gap-4 text-sand-400 font-medium">
