@@ -207,7 +207,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
           </div>
           <div>
             <h1 className="font-serif font-bold text-2xl md:text-3xl text-espresso-900 tracking-tight leading-none flex items-center gap-2">
-              Suraksha <span className="text-xs font-sans font-bold px-3 py-1 rounded-full bg-terracotta-100 text-terracotta-800 border border-terracotta-200">BMSIT Protected</span>
+              Suraksha <span className="text-xs font-sans font-bold px-3 py-1 rounded-full bg-terracotta-100 text-terracotta-800 border border-terracotta-200">Campus Protected</span>
             </h1>
             <p className="text-xs text-espresso-600 font-semibold mt-0.5">Campus Safety & Protection Ecosystem Gateway</p>
           </div>
