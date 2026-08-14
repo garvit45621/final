@@ -1,5 +1,7 @@
 // Suraksha API Client
 
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+
 export interface SOSDistressPayload {
   user_id?: string;
   user_name?: string;
@@ -26,7 +28,7 @@ export interface DarkSpotPayload {
 // 1. Health Check
 export async function checkServerHealth() {
   try {
-    const res = await fetch('/api/health');
+    const res = await fetch(`${BASE_URL}/api/health`);
     if (!res.ok) return false;
     const data = await res.json();
     return data.status === 'online';
@@ -38,7 +40,7 @@ export async function checkServerHealth() {
 // 2. Auth Login
 export async function apiLogin(role: string, userDetails: { name: string; id: string }) {
   try {
-    const res = await fetch('/api/auth/login', {
+    const res = await fetch(`${BASE_URL}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ role, ...userDetails }),
@@ -55,7 +57,7 @@ export async function apiLogin(role: string, userDetails: { name: string; id: st
 // 3. Trigger 1-Touch SOS Distress Signal
 export async function apiTriggerSOS(payload?: SOSDistressPayload) {
   try {
-    const res = await fetch('/api/sos/trigger', {
+    const res = await fetch(`${BASE_URL}/api/sos/trigger`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload || {}),
@@ -85,7 +87,7 @@ export async function apiTriggerSOS(payload?: SOSDistressPayload) {
 // 4. File Incident Report
 export async function apiCreateIncident(payload: IncidentPayload) {
   try {
-    const res = await fetch('/api/incidents', {
+    const res = await fetch(`${BASE_URL}/api/incidents`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -102,7 +104,7 @@ export async function apiCreateIncident(payload: IncidentPayload) {
 // 5. Fetch Active Incidents
 export async function apiFetchIncidents() {
   try {
-    const res = await fetch('/api/incidents');
+    const res = await fetch(`${BASE_URL}/api/incidents`);
     if (res.ok) {
       const data = await res.json();
       return data.incidents;
@@ -116,7 +118,7 @@ export async function apiFetchIncidents() {
 // 6. Report Dark Spot
 export async function apiReportDarkSpot(payload: DarkSpotPayload) {
   try {
-    const res = await fetch('/api/darkspots', {
+    const res = await fetch(`${BASE_URL}/api/darkspots`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -133,7 +135,7 @@ export async function apiReportDarkSpot(payload: DarkSpotPayload) {
 // 7. Fetch Safety Analytics
 export async function apiFetchAnalytics() {
   try {
-    const res = await fetch('/api/analytics/summary');
+    const res = await fetch(`${BASE_URL}/api/analytics/summary`);
     if (res.ok) {
       const data = await res.json();
       return data.metrics;
