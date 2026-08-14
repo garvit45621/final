@@ -194,15 +194,43 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
         </div>
       </div>
 
-      {/* Main Gateway Content with Natural Campus Protection Showcase */}
+      {/* Main Gateway Content with Suraksha Brand Banner */}
       <div className="relative z-20 max-w-7xl mx-auto w-full py-4 space-y-8">
+        {/* Brand Logo & Website Title Bar */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 px-6 rounded-2xl bg-white/90 backdrop-blur-md border border-sand-300 shadow-warm-sm">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-terracotta-500 text-white flex items-center justify-center font-serif font-bold text-2xl shadow-warm-md shrink-0">
+              S
+            </div>
+            <div>
+              <div className="flex items-center gap-2.5">
+                <h1 className="font-serif font-bold text-2xl md:text-3xl text-espresso-900 tracking-tight leading-none">
+                  Suraksha
+                </h1>
+                <span className="text-xs font-sans font-extrabold px-3 py-0.5 rounded-full bg-terracotta-100 text-terracotta-800 border border-terracotta-200 uppercase tracking-wider">
+                  Campus Protected
+                </span>
+              </div>
+              <p className="text-xs text-espresso-600 font-semibold mt-1">
+                Campus Safety & Protection Ecosystem • BMSIT & M Bengaluru
+              </p>
+            </div>
+          </div>
+
+          <div className="hidden md:flex items-center gap-2 text-xs font-mono text-espresso-700 bg-sand-100 px-3 py-1.5 rounded-xl border border-sand-300">
+            <Shield className="w-4 h-4 text-terracotta-600" />
+            <span>Statutory POSH Act 2013 & DPDP Compliant</span>
+          </div>
+        </div>
+
+        {/* Hero Section showcasing Suraksha */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white/80 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-sand-300 shadow-warm-lg">
           <div className="lg:col-span-7 space-y-4 text-center lg:text-left">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-terracotta-100 text-terracotta-800 text-xs font-extrabold uppercase tracking-wider border border-terracotta-200 shadow-warm-sm">
               <Radio className="w-4 h-4 text-terracotta-600 animate-pulse" /> {t('gateway.auth_badge', 'Authentication & Role Gateway')}
             </div>
             <h2 className="font-serif text-3xl sm:text-5xl font-bold text-espresso-900 leading-tight">
-              {t('gateway.hero_title', 'Select Protected Role Portal')}
+              Suraksha Role Portals
             </h2>
             <p className="text-xs md:text-sm text-espresso-700 leading-relaxed">
               {t('gateway.hero_desc', 'Choose your authorized safety portal below. Each portal features isolated zero-knowledge encryption, custom telemetry views, and statutory POSH Act governance.')}
