@@ -38,16 +38,18 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
       badge: 'Student / Public Access',
       icon: User,
       desc: '1-Touch SOS emergency distress, confidential POSH reporting, dark spot reporting, and my cases SLA status tracker.',
-      color: 'bg-sand-100 hover:bg-sand-200 border-sand-300 text-espresso-900',
+      color: 'bg-white hover:bg-sand-50 border-sand-300',
+      titleColor: 'text-espresso-900',
+      descColor: 'text-espresso-700',
       accentColor: 'bg-terracotta-500 text-white',
       demoUser: { name: 'Aanya Sharma', id: 'BMS-2026-8941' },
       previewComponent: (
-        <div className="bg-sand-200/80 p-3 rounded-2xl border border-sand-300 text-xs space-y-2">
-          <div className="flex items-center justify-between text-[11px] font-bold text-espresso-800">
+        <div className="bg-sand-100/90 p-3 rounded-2xl border border-sand-300 text-xs space-y-2">
+          <div className="flex items-center justify-between text-[11px] font-bold text-espresso-900">
             <span className="flex items-center gap-1"><Shield className="w-3.5 h-3.5 text-terracotta-600" /> Student Protection</span>
-            <span className="text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md font-mono text-[10px]">Active QRT</span>
+            <span className="text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md font-mono text-[10px] border border-emerald-200">Active QRT</span>
           </div>
-          <div className="bg-white p-2 rounded-xl border border-sand-300 text-[11px] font-medium text-espresso-700">
+          <div className="bg-white p-2.5 rounded-xl border border-sand-300 text-[11px] font-semibold text-espresso-800 shadow-warm-sm">
             Emergency 1-Touch SOS Broadcast • Confidential POSH Vault
           </div>
         </div>
@@ -59,16 +61,18 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
       badge: 'Quick Response Team (QRT)',
       icon: Radio,
       desc: 'Live incident stream, QRT responder unit deployment, SLA countdown monitor, and patrol status heatmap tracking.',
-      color: 'bg-espresso-900 hover:bg-espresso-800 border-espresso-700 text-white',
+      color: 'bg-espresso-900 hover:bg-espresso-950 border-espresso-800 text-sand-100',
+      titleColor: 'text-white',
+      descColor: 'text-sand-300',
       accentColor: 'bg-crimson-500 text-white',
       demoUser: { name: 'Officer Vikram Singh', id: 'QRT-ALPHA-04' },
       previewComponent: (
-        <div className="bg-espresso-800/80 p-3 rounded-2xl border border-espresso-700 text-xs space-y-2 text-sand-100">
+        <div className="bg-espresso-800/90 p-3 rounded-2xl border border-espresso-700 text-xs space-y-2 text-sand-100">
           <div className="flex items-center justify-between text-[11px] font-bold">
             <span className="flex items-center gap-1 text-crimson-400"><Radio className="w-3.5 h-3.5 animate-pulse" /> Dispatch Ops</span>
-            <span className="text-crimson-300 bg-crimson-950 px-2 py-0.5 rounded-md font-mono text-[10px]">ETA: 90s</span>
+            <span className="text-crimson-300 bg-crimson-950 px-2 py-0.5 rounded-md font-mono text-[10px] border border-crimson-500/40">ETA: 90s</span>
           </div>
-          <div className="bg-espresso-950 p-2 rounded-xl border border-espresso-800 text-[11px] font-mono text-sand-300">
+          <div className="bg-espresso-950 p-2.5 rounded-xl border border-espresso-800 text-[11px] font-mono text-sand-200 font-semibold shadow-warm-sm">
             Unit #04 Alpha: En Route to Library Rear Pathway
           </div>
         </div>
@@ -80,16 +84,18 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
       badge: 'Statutory Legal Portal',
       icon: Scale,
       desc: 'Confidential committee inquiry logs, statutory POSH Act 2013 compliance, encrypted discussion notes, and legal flags.',
-      color: 'bg-emerald-950 hover:bg-emerald-900 border-emerald-800 text-white',
-      accentColor: 'bg-emerald-500 text-white',
+      color: 'bg-emerald-50/90 hover:bg-emerald-100/80 border-emerald-300 text-emerald-950',
+      titleColor: 'text-emerald-950',
+      descColor: 'text-emerald-800',
+      accentColor: 'bg-emerald-700 text-white',
       demoUser: { name: 'Dr. Sunita Deshmukh', id: 'ICC-CHAIR-01' },
       previewComponent: (
-        <div className="bg-emerald-900/80 p-3 rounded-2xl border border-emerald-800 text-xs space-y-2 text-emerald-100">
+        <div className="bg-white/90 p-3 rounded-2xl border border-emerald-200 text-xs space-y-2 text-emerald-900 shadow-warm-sm">
           <div className="flex items-center justify-between text-[11px] font-bold">
-            <span className="flex items-center gap-1 text-emerald-300"><Scale className="w-3.5 h-3.5" /> POSH Vault</span>
-            <span className="text-emerald-200 bg-emerald-950 px-2 py-0.5 rounded-md font-mono text-[10px]">90-Day SLA</span>
+            <span className="flex items-center gap-1 text-emerald-800"><Scale className="w-3.5 h-3.5 text-emerald-700" /> POSH Vault</span>
+            <span className="text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md font-mono text-[10px] border border-emerald-300">90-Day SLA</span>
           </div>
-          <div className="bg-emerald-950 p-2 rounded-xl border border-emerald-800 text-[11px] text-emerald-200">
+          <div className="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 text-[11px] text-emerald-900 font-bold">
             Inquiry Protocol #2026-8712: Evidence Hearing Scheduled
           </div>
         </div>
@@ -101,16 +107,18 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
       badge: 'Campus Facilities & Infra',
       icon: Cpu,
       desc: 'Dark spot clearance maintenance tickets, high-lumen patrol scheduler, AI risk index heatmap, and infrastructure SLA tracking.',
-      color: 'bg-sand-200 hover:bg-sand-300 border-sand-400 text-espresso-900',
+      color: 'bg-sand-200/90 hover:bg-sand-300/80 border-sand-400 text-espresso-900',
+      titleColor: 'text-espresso-900',
+      descColor: 'text-espresso-700',
       accentColor: 'bg-espresso-900 text-white',
       demoUser: { name: 'Er. Rajesh Kumar', id: 'INFRA-HEAD-09' },
       previewComponent: (
-        <div className="bg-white/80 p-3 rounded-2xl border border-sand-300 text-xs space-y-2">
+        <div className="bg-white/90 p-3 rounded-2xl border border-sand-300 text-xs space-y-2 shadow-warm-sm">
           <div className="flex items-center justify-between text-[11px] font-bold text-espresso-900">
             <span className="flex items-center gap-1"><Cpu className="w-3.5 h-3.5 text-espresso-700" /> Prevention Engine</span>
-            <span className="text-terracotta-700 bg-terracotta-100 px-2 py-0.5 rounded-md font-mono text-[10px]">Risk Index 94</span>
+            <span className="text-terracotta-800 bg-terracotta-100 px-2 py-0.5 rounded-md font-mono text-[10px] border border-terracotta-200">Risk Index 94</span>
           </div>
-          <div className="bg-sand-100 p-2 rounded-xl border border-sand-300 text-[11px] text-espresso-700">
+          <div className="bg-sand-100 p-2.5 rounded-xl border border-sand-300 text-[11px] text-espresso-900 font-bold">
             High-Lumen Patrol Deployment: Engineering Block B
           </div>
         </div>
@@ -122,16 +130,18 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
       badge: 'Institutional Governance',
       icon: Key,
       desc: 'Full audit log trail, institution-wide policy configuration, multi-portal user delegation, and statutory compliance certification.',
-      color: 'bg-terracotta-950 hover:bg-terracotta-900 border-terracotta-800 text-white',
-      accentColor: 'bg-terracotta-500 text-white',
+      color: 'bg-terracotta-50/90 hover:bg-terracotta-100/80 border-terracotta-300 text-espresso-900',
+      titleColor: 'text-espresso-900',
+      descColor: 'text-espresso-800',
+      accentColor: 'bg-terracotta-600 text-white',
       demoUser: { name: 'Dr. K. V. Ramesh (Principal)', id: 'BMSIT-EXEC-01' },
       previewComponent: (
-        <div className="bg-terracotta-900/80 p-3 rounded-2xl border border-terracotta-800 text-xs space-y-2 text-terracotta-100">
+        <div className="bg-white/90 p-3 rounded-2xl border border-terracotta-200 text-xs space-y-2 text-espresso-900 shadow-warm-sm">
           <div className="flex items-center justify-between text-[11px] font-bold">
-            <span className="flex items-center gap-1 text-terracotta-300"><Key className="w-3.5 h-3.5" /> Full Audit Trail</span>
-            <span className="text-terracotta-200 bg-terracotta-950 px-2 py-0.5 rounded-md font-mono text-[10px]">Immutable</span>
+            <span className="flex items-center gap-1 text-terracotta-800"><Key className="w-3.5 h-3.5 text-terracotta-600" /> Full Audit Trail</span>
+            <span className="text-terracotta-800 bg-terracotta-100 px-2 py-0.5 rounded-md font-mono text-[10px] border border-terracotta-300">Immutable</span>
           </div>
-          <div className="bg-terracotta-950 p-2 rounded-xl border border-terracotta-800 text-[11px] text-terracotta-200">
+          <div className="bg-terracotta-50 p-2.5 rounded-xl border border-terracotta-200 text-[11px] text-espresso-900 font-bold">
             Institutional Audit Verified • Zero Security Violations
           </div>
         </div>
@@ -229,10 +239,10 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
                     {p.previewComponent}
 
                     <div>
-                      <h3 className="font-serif text-xl font-bold text-espresso-900 group-hover:text-terracotta-600 transition-colors">
+                      <h3 className={`font-serif text-xl font-bold transition-colors ${p.titleColor}`}>
                         {p.title}
                       </h3>
-                      <p className="text-xs text-espresso-600 mt-2 leading-relaxed">{p.desc}</p>
+                      <p className={`text-xs mt-2 leading-relaxed ${p.descColor}`}>{p.desc}</p>
                     </div>
                   </div>
 
