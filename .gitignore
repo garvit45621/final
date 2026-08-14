@@ -7,10 +7,12 @@ dist
 dist-ssr
 *.local
 
-# Environment & Logs
+# Environment, DB & Logs
 .env
 .env.*
 *.log
+*.sqlite
+server/*.sqlite
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
