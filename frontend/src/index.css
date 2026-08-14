@@ -64,6 +64,57 @@
   }
 }
 
+.animate-radiating-pulse {
+  animation: radiating-pulse 2s infinite;
+}
+
+/* Futuristic Cyber Neon Glow & Glassmorphism Utility Classes */
+.glass-panel-cyber {
+  background: rgba(15, 19, 31, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.shadow-neon-cyan {
+  box-shadow: 0 0 25px rgba(0, 209, 255, 0.4), inset 0 0 15px rgba(0, 209, 255, 0.2);
+}
+
+.shadow-neon-crimson {
+  box-shadow: 0 0 35px rgba(255, 45, 85, 0.6), inset 0 0 20px rgba(255, 45, 85, 0.3);
+}
+
+.shadow-neon-emerald {
+  box-shadow: 0 0 25px rgba(0, 252, 161, 0.4), inset 0 0 15px rgba(0, 252, 161, 0.2);
+}
+
+@keyframes scanline {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(1000%);
+  }
+}
+
+.animate-scanline {
+  animation: scanline 8s linear infinite;
+}
+
+@keyframes holographic-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(1.5deg);
+  }
+}
+
+.animate-holographic-float {
+  animation: holographic-float 6s ease-in-out infinite;
+}
+
 .animate-radiating {
   animation: radiating-pulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
 }

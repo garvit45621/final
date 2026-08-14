@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Shield, User, Lock, Scale, Building, Sparkles, Key, CheckCircle2, ArrowRight, Radio, Globe, MapPin, Eye, Activity, Cpu, AlertTriangle, Zap, Server } from 'lucide-react';
 import { UserRole } from '../modules/RoleSimulatorBar';
 import { AmbientMetaballs } from '../canvas/AmbientMetaballs';
+import { CyberGridCanvas } from '../canvas/CyberGridCanvas';
+import { HolographicGuardShield } from '../motion/HolographicGuardShield';
 import { TiltCard } from '../motion/TiltCard';
 import { useLanguage, Language } from '../../context/LanguageContext';
 import { checkServerHealth } from '../../api/client';
@@ -183,6 +185,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
   return (
     <div className="relative min-h-screen bg-sand-100 text-espresso-900 flex flex-col justify-between p-4 sm:p-6 md:p-10 overflow-x-hidden selection:bg-terracotta-200">
       <AmbientMetaballs speed={0.5} />
+      <CyberGridCanvas />
 
       {/* Real-time Campus Safety Ticker Header */}
       <div className="relative z-20 max-w-7xl mx-auto w-full bg-espresso-900 text-sand-100 rounded-2xl py-2 px-4 shadow-warm-md flex flex-wrap items-center justify-between gap-3 text-xs mb-4 border border-espresso-800">
@@ -216,33 +219,24 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
         </div>
       </div>
 
-      {/* Header Identity Bar */}
-      <div className="relative z-20 max-w-7xl mx-auto w-full flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-terracotta-500 text-white flex items-center justify-center font-serif font-bold text-2xl shadow-warm-md">
-            S
+      {/* Main Gateway Content with 3D Holographic Shield Showcase */}
+      <div className="relative z-20 max-w-7xl mx-auto w-full py-4 space-y-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white/70 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-sand-300 shadow-warm-lg">
+          <div className="lg:col-span-7 space-y-4 text-center lg:text-left">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-terracotta-100 text-terracotta-800 text-xs font-extrabold uppercase tracking-wider border border-terracotta-200 shadow-warm-sm">
+              <Radio className="w-4 h-4 text-terracotta-600 animate-pulse" /> {t('gateway.auth_badge', 'Authentication & Role Gateway')}
+            </div>
+            <h2 className="font-serif text-3xl sm:text-5xl font-bold text-espresso-900 leading-tight">
+              {t('gateway.hero_title', 'Select Protected Role Portal')}
+            </h2>
+            <p className="text-xs md:text-sm text-espresso-700 leading-relaxed">
+              {t('gateway.hero_desc', 'Choose your authorized safety portal below. Each portal features isolated zero-knowledge encryption, custom telemetry views, and statutory POSH Act governance.')}
+            </p>
           </div>
-          <div>
-            <h1 className="font-serif font-bold text-2xl md:text-3xl text-espresso-900 tracking-tight leading-none flex items-center gap-2">
-              {t('app.title', 'Suraksha')} <span className="text-xs font-sans font-bold px-3 py-1 rounded-full bg-terracotta-100 text-terracotta-800 border border-terracotta-200">{t('app.protected', 'Campus Protected')}</span>
-            </h1>
-            <p className="text-xs text-espresso-600 font-semibold mt-0.5">{t('app.tagline', 'Campus Safety & Protection Ecosystem Gateway')}</p>
-          </div>
-        </div>
-      </div>
 
-      {/* Main Gateway Content */}
-      <div className="relative z-20 max-w-7xl mx-auto w-full py-8 space-y-8">
-        <div className="text-center space-y-3 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-terracotta-100 text-terracotta-800 text-xs font-extrabold uppercase tracking-wider border border-terracotta-200 shadow-warm-sm">
-            <Radio className="w-4 h-4 text-terracotta-600 animate-pulse" /> {t('gateway.auth_badge', 'Authentication & Role Gateway')}
+          <div className="lg:col-span-5 flex justify-center">
+            <HolographicGuardShield />
           </div>
-          <h2 className="font-serif text-4xl md:text-6xl font-bold text-espresso-900 leading-tight">
-            {t('gateway.hero_title', 'Select Protected Role Portal')}
-          </h2>
-          <p className="text-xs md:text-base text-espresso-700 leading-relaxed max-w-2xl mx-auto">
-            {t('gateway.hero_desc', 'Choose your authorized safety portal below. Each portal features isolated zero-knowledge encryption, custom telemetry views, and statutory POSH Act governance.')}
-          </p>
         </div>
 
         {/* Portals Selection Grid with Interactive Mini Components & 3D Tilt */}
