@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertCircle, Clock, ShieldCheck, Star, ChevronRight, MapPin, Radio, CheckCircle, MessageSquare, AlertTriangle, ArrowUpRight } from 'lucide-react';
+import { AlertCircle, Clock, ShieldCheck, Star, ChevronRight, MapPin, Radio, CheckCircle, MessageSquare, AlertTriangle, ArrowUpRight, Sparkles } from 'lucide-react';
 import { MagneticButton } from '../motion/MagneticButton';
 import { TiltCard } from '../motion/TiltCard';
 import { CampusSafetyMapCanvas } from '../canvas/CampusSafetyMapCanvas';
@@ -125,7 +125,7 @@ export const StudentSafetyHub: React.FC<StudentSafetyHubProps> = ({ onTriggerSOS
           </div>
 
           {/* Prominent Physical SOS Distress Trigger */}
-          <div className="flex flex-col items-center">
+          <div className="flex flex-col items-center gap-3">
             <MagneticButton
               onClick={onTriggerSOS}
               strength={40}
@@ -133,11 +133,52 @@ export const StudentSafetyHub: React.FC<StudentSafetyHubProps> = ({ onTriggerSOS
             >
               <div className="w-full h-full rounded-full bg-crimson-600 group-hover:bg-crimson-700 transition-colors flex flex-col items-center justify-center p-4 text-center shadow-inner">
                 <AlertTriangle className="w-10 h-10 mb-1 group-hover:scale-110 transition-transform" />
-                <span className="font-black text-xl tracking-wider uppercase">SOS</span>
-                <span className="text-[10px] font-bold tracking-widest text-crimson-100 opacity-90">1-Touch Emergency</span>
+                <span className="font-serif font-black text-2xl tracking-wider leading-none">SOS</span>
+                <span className="text-[10px] uppercase font-bold tracking-widest text-crimson-100 mt-1">1-Touch Distressed</span>
               </div>
             </MagneticButton>
-            <span className="mt-3 text-xs font-semibold text-espresso-600">5-Sec Countdown & Live GPS Broadcast</span>
+            <span className="text-[11px] font-bold text-espresso-600 flex items-center gap-1 bg-white/70 px-3 py-1 rounded-full border border-sand-300">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Direct QRT Patrol Dispatch
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* 3D Smart Campus Protected Illustration Banner */}
+      <section className="relative overflow-hidden rounded-3xl bg-espresso-900 border border-espresso-800 p-6 text-sand-100 shadow-warm-lg">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-terracotta-500/20 text-terracotta-300 text-xs font-bold uppercase tracking-widest border border-terracotta-500/30">
+              <Sparkles className="w-3.5 h-3.5 text-terracotta-400" /> Smart Protected University Zone
+            </span>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-white leading-tight">
+              Integrated Campus Guardianship Network
+            </h2>
+            <p className="text-xs sm:text-sm text-sand-300 leading-relaxed">
+              Real-time telemetry continuously monitors safe pathways, illuminated library corridors, and high-lumen lighting stations. Emergency QRT stations remain active 24/7 with zero-knowledge data protection.
+            </p>
+            <div className="flex flex-wrap gap-3 text-xs font-mono">
+              <div className="bg-espresso-800 px-3 py-1.5 rounded-xl border border-espresso-700 text-terracotta-300">
+                • 100% Safe Route Density
+              </div>
+              <div className="bg-espresso-800 px-3 py-1.5 rounded-xl border border-espresso-700 text-emerald-300">
+                • AES-256 POSH Legal Vault
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-5 flex justify-center">
+            <TiltCard className="w-full max-w-md">
+              <div className="relative rounded-2xl overflow-hidden border-2 border-sand-300/30 shadow-2xl group">
+                <img
+                  src="/images/campus_hero_illustration.png"
+                  alt="Secure Smart University Campus"
+                  className="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-espresso-950/80 via-transparent to-transparent flex items-end p-3 text-[11px] font-bold text-white font-mono">
+                  BMSIT & M Bengaluru Safe Campus Zone
+                </div>
+              </div>
+            </TiltCard>
           </div>
         </div>
       </section>

@@ -95,15 +95,20 @@ export const SecurityDispatchDashboard: React.FC = () => {
           </p>
         </div>
 
-        {/* Tactical Metrics Badges */}
+        {/* Tactical Metrics Badges & Radar Graphic */}
         <div className="flex items-center gap-4">
-          <div className="bg-espresso-800 p-4 rounded-2xl border border-espresso-700 text-center">
-            <div className="font-mono font-bold text-2xl text-crimson-400">01</div>
-            <div className="text-[10px] text-sand-400 uppercase tracking-wider">Active SOS</div>
+          <div className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-crimson-500/40 shadow-warm-sm shrink-0 hidden sm:block">
+            <img src="/images/tactical_qrt_radar.png" alt="Tactical QRT Radar" className="w-full h-full object-cover" />
           </div>
-          <div className="bg-espresso-800 p-4 rounded-2xl border border-espresso-700 text-center">
-            <div className="font-mono font-bold text-2xl text-emerald-400">90s</div>
-            <div className="text-[10px] text-sand-400 uppercase tracking-wider">Avg QRT ETA</div>
+          <div className="flex items-center gap-3">
+            <div className="bg-espresso-800 p-4 rounded-2xl border border-espresso-700 text-center">
+              <div className="font-mono font-bold text-2xl text-crimson-400">01</div>
+              <div className="text-[10px] text-sand-400 uppercase tracking-wider">Active SOS</div>
+            </div>
+            <div className="bg-espresso-800 p-4 rounded-2xl border border-espresso-700 text-center">
+              <div className="font-mono font-bold text-2xl text-emerald-400">90s</div>
+              <div className="text-[10px] text-sand-400 uppercase tracking-wider">Avg QRT ETA</div>
+            </div>
           </div>
         </div>
       </div>

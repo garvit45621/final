@@ -38,19 +38,25 @@ export const PoshCommitteePortal: React.FC = () => {
     <div className="space-y-8">
       {/* Statutory Header */}
       <div className="bg-sand-200 p-6 md:p-8 rounded-3xl border border-sand-300 shadow-warm-md flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-2 border border-emerald-200">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider border border-emerald-200">
             <Scale className="w-4 h-4 text-emerald-700" /> Statutory Compliance Protocol
           </div>
           <h2 className="font-serif text-3xl font-bold text-espresso-900">POSH & Internal Complaints Committee (ICC) Portal</h2>
-          <p className="text-xs md:text-sm text-espresso-700 mt-1 max-w-xl">
+          <p className="text-xs md:text-sm text-espresso-700 max-w-xl">
             Zero-knowledge encrypted committee notes, statutory POSH inquiry workflows, investigator tracking, and formal legal escalation flags.
           </p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-sand-300 text-xs font-semibold text-espresso-700 space-y-1 shadow-warm-sm">
-          <div>Governing Act: POSH Act 2013</div>
-          <div className="text-emerald-700 font-bold">Mandatory Inquiry Timeline: 90 Days</div>
+        <div className="flex items-center gap-4">
+          <div className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-emerald-500/40 shadow-warm-sm shrink-0 hidden sm:block">
+            <img src="/images/posh_vault_security.png" alt="POSH Encrypted Vault" className="w-full h-full object-cover" />
+          </div>
+          <div className="bg-white p-4 rounded-2xl border border-sand-300 text-xs font-semibold text-espresso-700 space-y-1 shadow-warm-sm">
+            <div>Governing Act: POSH Act 2013</div>
+            <div className="text-emerald-700 font-bold">Mandatory Inquiry Timeline: 90 Days</div>
+            <div className="text-[10px] text-espresso-500 font-mono">AES-256 Encrypted Vault</div>
+          </div>
         </div>
       </div>
 
