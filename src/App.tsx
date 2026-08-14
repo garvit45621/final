@@ -86,7 +86,6 @@ function MainAppContent() {
           { id: 'darkspot', label: t('nav.darkspot', 'Dark Spot'), icon: Lightbulb },
           { id: 'analytics', label: t('nav.analytics', 'Analytics'), icon: BarChart3 },
           { id: 'privacy', label: t('nav.privacy', 'Privacy'), icon: Lock },
-          { id: 'framer', label: t('nav.framer', 'Studio'), icon: Sparkles },
         ];
       case 'officer':
         return [
