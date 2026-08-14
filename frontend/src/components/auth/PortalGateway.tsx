@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { Shield, User, Lock, Scale, Building, Sparkles, Key, CheckCircle2, ArrowRight, Radio, Globe, MapPin, Eye, Activity, Cpu, AlertTriangle, Zap } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Shield, User, Lock, Scale, Building, Sparkles, Key, CheckCircle2, ArrowRight, Radio, Globe, MapPin, Eye, Activity, Cpu, AlertTriangle, Zap, Server } from 'lucide-react';
 import { UserRole } from '../modules/RoleSimulatorBar';
 import { AmbientMetaballs } from '../canvas/AmbientMetaballs';
 import { TiltCard } from '../motion/TiltCard';
 import { useLanguage, Language } from '../../context/LanguageContext';
+import { checkServerHealth } from '../../api/client';
 
 interface PortalGatewayProps {
   onLogin: (role: UserRole, userDetails: { name: string; id: string }) => void;
@@ -15,6 +16,13 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
   const { t, languages } = useLanguage();
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [previewRole, setPreviewRole] = useState<UserRole>('student');
+  const [isBackendConnected, setIsBackendConnected] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    checkServerHealth().then((online) => {
+      setIsBackendConnected(online);
+    });
+  }, []);
 
   // Form states
   const [studentId, setStudentId] = useState('BMS-2026-8941');
@@ -184,6 +192,11 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
           <span className="text-terracotta-400">{t('app.active_qrt', 'Active QRT Units: 04')}</span>
           <span className="hidden md:inline text-sand-500">•</span>
           <span className="hidden md:inline text-emerald-400">{t('app.posh_verified', 'POSH Compliance: 100% Verified')}</span>
+          <span className="hidden md:inline text-sand-500">•</span>
+          <span className="hidden lg:flex items-center gap-1 text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-md border border-emerald-500/30">
+            <Server className="w-3 h-3 text-emerald-400" />
+            Backend: {isBackendConnected === true ? 'Connected (REST API)' : isBackendConnected === false ? 'Offline Mode' : 'Connecting...'}
+          </span>
         </div>
 
         {/* Language Selection */}
