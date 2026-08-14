@@ -10,7 +10,6 @@ import { PoshCommitteePortal } from './components/modules/PoshCommitteePortal';
 import { SystemAdminPreventionEngine } from './components/modules/SystemAdminPreventionEngine';
 import { SafetyAnalyticsHub } from './components/modules/SafetyAnalyticsHub';
 import { PrivacyProtectionCenter } from './components/modules/PrivacyProtectionCenter';
-import { FramerEmbedStudio } from './components/modules/FramerEmbedStudio';
 import { NotificationDrawer } from './components/modules/NotificationDrawer';
 import { SOSLiquidTakeover } from './components/motion/SOSLiquidTakeover';
 import { AmbientMetaballs } from './components/canvas/AmbientMetaballs';
@@ -24,8 +23,7 @@ export type NavTab =
   | 'posh'
   | 'admin'
   | 'analytics'
-  | 'privacy'
-  | 'framer';
+  | 'privacy';
 
 function MainAppContent() {
   const { lang, setLang, t, languages } = useLanguage();
@@ -109,7 +107,6 @@ function MainAppContent() {
           { id: 'posh', label: t('nav.posh', 'POSH Governance'), icon: Scale },
           { id: 'analytics', label: t('nav.analytics', 'Analytics'), icon: BarChart3 },
           { id: 'privacy', label: t('nav.privacy', 'Privacy Control'), icon: Lock },
-          { id: 'framer', label: t('nav.framer', 'Design System'), icon: Sparkles },
         ];
     }
   };
@@ -232,8 +229,6 @@ function MainAppContent() {
         {activeTab === 'analytics' && <SafetyAnalyticsHub />}
 
         {activeTab === 'privacy' && <PrivacyProtectionCenter />}
-
-        {activeTab === 'framer' && <FramerEmbedStudio />}
       </main>
 
       {/* Mobile App Bottom Navigation Bar */}
