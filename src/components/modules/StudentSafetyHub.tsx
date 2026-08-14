@@ -3,6 +3,7 @@ import { AlertCircle, Clock, ShieldCheck, Star, ChevronRight, MapPin, Radio, Che
 import { MagneticButton } from '../motion/MagneticButton';
 import { TiltCard } from '../motion/TiltCard';
 import { CampusSafetyMapCanvas } from '../canvas/CampusSafetyMapCanvas';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface StudentSafetyHubProps {
   onTriggerSOS: () => void;
@@ -10,6 +11,7 @@ interface StudentSafetyHubProps {
 }
 
 export const StudentSafetyHub: React.FC<StudentSafetyHubProps> = ({ onTriggerSOS, onOpenReportWizard }) => {
+  const { t } = useLanguage();
   const [selectedCase, setSelectedCase] = useState<any | null>(null);
   const [rating, setRating] = useState(5);
   const [feedbackComment, setFeedbackComment] = useState('');
@@ -90,13 +92,13 @@ export const StudentSafetyHub: React.FC<StudentSafetyHubProps> = ({ onTriggerSOS
         <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6 sm:gap-8">
           <div className="max-w-2xl text-center lg:text-left">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-terracotta-100 text-terracotta-800 text-xs font-extrabold uppercase tracking-wider mb-4 border border-terracotta-200">
-              <Radio className="w-4 h-4 text-terracotta-600 animate-pulse" /> 24/7 Campus Guardianship Active
+              <Radio className="w-4 h-4 text-terracotta-600 animate-pulse" /> {t('hub.hero_tag', '24/7 Campus Guardianship Active')}
             </div>
             <h1 className="font-serif text-2xl sm:text-4xl md:text-5xl font-bold text-espresso-900 leading-tight mb-3">
-              Your Safety. Immediate Reassurance.
+              {t('hub.hero_title', 'Your Safety. Immediate Reassurance.')}
             </h1>
             <p className="text-xs sm:text-sm md:text-base text-espresso-700 leading-relaxed mb-6">
-              Instant 1-touch SOS distress broadcasts, confidential POSH incident reporting, live safe-route heatmaps, and real-time SLA tracking.
+              {t('hub.hero_desc', 'Instant 1-touch SOS distress broadcasts, confidential POSH incident reporting, live safe-route heatmaps, and real-time SLA tracking.')}
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 w-full">
@@ -104,13 +106,13 @@ export const StudentSafetyHub: React.FC<StudentSafetyHubProps> = ({ onTriggerSOS
                 onClick={onOpenReportWizard}
                 className="w-full sm:w-auto px-6 py-3.5 bg-espresso-900 hover:bg-espresso-800 text-white rounded-2xl font-bold text-xs sm:text-sm shadow-warm-md transition-colors flex items-center justify-center gap-2"
               >
-                <AlertCircle className="w-4 h-4" /> Submit Confidential Report
+                <AlertCircle className="w-4 h-4" /> {t('hub.report_btn', 'Report Incident or Dark Spot')}
               </button>
               <a
                 href="#safety-map"
                 className="w-full sm:w-auto px-6 py-3.5 bg-white hover:bg-sand-50 text-espresso-800 border border-sand-300 rounded-2xl font-bold text-xs sm:text-sm shadow-warm-sm transition-colors flex items-center justify-center gap-2"
               >
-                <MapPin className="w-4 h-4 text-terracotta-500" /> View Safe Route Map
+                <MapPin className="w-4 h-4 text-terracotta-500" /> {t('hub.safe_route_title', 'Live Safe Route Map')}
               </a>
             </div>
           </div>

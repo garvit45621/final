@@ -1,8 +1,10 @@
 import React from 'react';
 import { User, Shield, Users, Building, Sparkles, Globe } from 'lucide-react';
 
+import { Language, SUPPORTED_LANGUAGES } from '../../context/LanguageContext';
+
 export type UserRole = 'student' | 'officer' | 'posh' | 'admin' | 'superadmin';
-export type Language = 'en' | 'hi' | 'gu';
+export type { Language };
 
 interface RoleSimulatorBarProps {
   currentRole: UserRole;
@@ -25,11 +27,7 @@ export const RoleSimulatorBar: React.FC<RoleSimulatorBarProps> = ({
     { id: 'superadmin', label: 'Super Admin', icon: Sparkles },
   ];
 
-  const languages: { id: Language; label: string }[] = [
-    { id: 'en', label: 'English' },
-    { id: 'hi', label: 'हिन्दी (Hindi)' },
-    { id: 'gu', label: 'ગુજરાતી (Gujarati)' },
-  ];
+  const languages = SUPPORTED_LANGUAGES;
 
   return (
     <div className="w-full bg-espresso-900 text-sand-100 py-2 px-4 shadow-warm-md sticky top-0 z-40 border-b border-espresso-800">
@@ -67,11 +65,11 @@ export const RoleSimulatorBar: React.FC<RoleSimulatorBarProps> = ({
           <select
             value={currentLang}
             onChange={(e) => onLangChange(e.target.value as Language)}
-            className="bg-espresso-800 border border-espresso-700 text-sand-100 rounded-lg px-2.5 py-1 font-medium focus:outline-none focus:ring-1 focus:ring-terracotta-400 cursor-pointer"
+            className="bg-espresso-800 border border-espresso-700 text-sand-100 rounded-lg px-2.5 py-1 font-medium focus:outline-none focus:ring-1 focus:ring-terracotta-400 cursor-pointer text-xs"
           >
             {languages.map((l) => (
               <option key={l.id} value={l.id}>
-                {l.label}
+                {l.native} ({l.label})
               </option>
             ))}
           </select>

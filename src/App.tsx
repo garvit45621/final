@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Shield, Bell, AlertTriangle, Lock, Cpu, BarChart3, User, Sparkles, Navigation, Globe, MapPin, LogOut, Scale, Building, Key, Home, FileText, Lightbulb, Radio } from 'lucide-react';
-import { UserRole, Language } from './components/modules/RoleSimulatorBar';
+import { UserRole } from './components/modules/RoleSimulatorBar';
 import { PortalGateway } from './components/auth/PortalGateway';
 import { StudentSafetyHub } from './components/modules/StudentSafetyHub';
 import { IncidentReportWizard } from './components/modules/IncidentReportWizard';
@@ -14,6 +14,7 @@ import { FramerEmbedStudio } from './components/modules/FramerEmbedStudio';
 import { NotificationDrawer } from './components/modules/NotificationDrawer';
 import { SOSLiquidTakeover } from './components/motion/SOSLiquidTakeover';
 import { AmbientMetaballs } from './components/canvas/AmbientMetaballs';
+import { LanguageProvider, useLanguage, Language } from './context/LanguageContext';
 
 export type NavTab =
   | 'hub'
@@ -26,14 +27,14 @@ export type NavTab =
   | 'privacy'
   | 'framer';
 
-export default function App() {
+function MainAppContent() {
+  const { lang, setLang, t, languages } = useLanguage();
   const [authenticatedUser, setAuthenticatedUser] = useState<{
     role: UserRole;
     name: string;
     id: string;
   } | null>(null);
 
-  const [lang, setLang] = useState<Language>('en');
   const [activeTab, setActiveTab] = useState<NavTab>('hub');
 
   // Modals & Takeovers
@@ -68,11 +69,11 @@ export default function App() {
 
   const getPortalTitle = () => {
     switch (role) {
-      case 'student': return 'Student & Public Safety Portal';
-      case 'officer': return 'Security Tactical Dispatch Portal';
-      case 'posh': return 'POSH & ICC Compliance Portal';
-      case 'admin': return 'System Administration & Prevention Portal';
-      case 'superadmin': return 'Super Admin Governance Portal';
+      case 'student': return t('role.student', 'Student & Public Safety Portal');
+      case 'officer': return t('role.officer', 'Security Tactical Dispatch Portal');
+      case 'posh': return t('role.posh', 'POSH & ICC Compliance Portal');
+      case 'admin': return t('role.admin', 'System Administration & Prevention Portal');
+      case 'superadmin': return t('role.superadmin', 'Super Admin Governance Portal');
     }
   };
 
@@ -80,36 +81,36 @@ export default function App() {
     switch (role) {
       case 'student':
         return [
-          { id: 'hub', label: 'Safety Hub', icon: Home },
-          { id: 'report', label: 'Report Incident', icon: FileText },
-          { id: 'darkspot', label: 'Dark Spot', icon: Lightbulb },
-          { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-          { id: 'privacy', label: 'Privacy', icon: Lock },
-          { id: 'framer', label: 'Studio', icon: Sparkles },
+          { id: 'hub', label: t('nav.hub', 'Safety Hub'), icon: Home },
+          { id: 'report', label: t('nav.report', 'Report Incident'), icon: FileText },
+          { id: 'darkspot', label: t('nav.darkspot', 'Dark Spot'), icon: Lightbulb },
+          { id: 'analytics', label: t('nav.analytics', 'Analytics'), icon: BarChart3 },
+          { id: 'privacy', label: t('nav.privacy', 'Privacy'), icon: Lock },
+          { id: 'framer', label: t('nav.framer', 'Studio'), icon: Sparkles },
         ];
       case 'officer':
         return [
-          { id: 'dispatch', label: 'Tactical Dispatch', icon: Shield },
-          { id: 'hub', label: 'Incident Stream', icon: Home },
-          { id: 'darkspot', label: 'Dark Spots', icon: Lightbulb },
-          { id: 'analytics', label: 'SLA Analytics', icon: BarChart3 },
+          { id: 'dispatch', label: t('nav.dispatch', 'Tactical Dispatch'), icon: Shield },
+          { id: 'hub', label: t('nav.hub', 'Incident Stream'), icon: Home },
+          { id: 'darkspot', label: t('nav.darkspot', 'Dark Spots'), icon: Lightbulb },
+          { id: 'analytics', label: t('nav.analytics', 'SLA Analytics'), icon: BarChart3 },
         ];
       case 'posh':
         return [
-          { id: 'posh', label: 'POSH Inquiry', icon: Scale },
-          { id: 'report', label: 'Evidence Vault', icon: FileText },
-          { id: 'privacy', label: 'Redaction', icon: Lock },
-          { id: 'analytics', label: 'Statutory Metrics', icon: BarChart3 },
+          { id: 'posh', label: t('nav.posh', 'POSH Inquiry'), icon: Scale },
+          { id: 'report', label: t('nav.report', 'Evidence Vault'), icon: FileText },
+          { id: 'privacy', label: t('nav.privacy', 'Redaction'), icon: Lock },
+          { id: 'analytics', label: t('nav.analytics', 'Statutory Metrics'), icon: BarChart3 },
         ];
       case 'admin':
       case 'superadmin':
         return [
-          { id: 'admin', label: 'Prevention Engine', icon: Cpu },
-          { id: 'dispatch', label: 'Dispatch Ops', icon: Shield },
-          { id: 'posh', label: 'POSH Governance', icon: Scale },
-          { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-          { id: 'privacy', label: 'Privacy Control', icon: Lock },
-          { id: 'framer', label: 'Design System', icon: Sparkles },
+          { id: 'admin', label: t('nav.admin', 'Prevention Engine'), icon: Cpu },
+          { id: 'dispatch', label: t('nav.dispatch', 'Dispatch Ops'), icon: Shield },
+          { id: 'posh', label: t('nav.posh', 'POSH Governance'), icon: Scale },
+          { id: 'analytics', label: t('nav.analytics', 'Analytics'), icon: BarChart3 },
+          { id: 'privacy', label: t('nav.privacy', 'Privacy Control'), icon: Lock },
+          { id: 'framer', label: t('nav.framer', 'Design System'), icon: Sparkles },
         ];
     }
   };
@@ -135,7 +136,7 @@ export default function App() {
               </div>
               <div className="text-[10px] text-espresso-500 font-semibold mt-0.5 flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Auth: <strong className="text-espresso-800">{authenticatedUser.name}</strong> ({authenticatedUser.id})
+                {t('app.auth_label', 'Auth:')} <strong className="text-espresso-800">{authenticatedUser.name}</strong> ({authenticatedUser.id})
               </div>
             </div>
           </div>
@@ -160,12 +161,28 @@ export default function App() {
             })}
           </nav>
 
-          {/* Right Action Controls & Log Out Button */}
+          {/* Right Action Controls: Language Switcher, Notifications, SOS, Switch Portal */}
           <div className="flex items-center gap-2 sm:gap-3">
+            {/* Top Bar Indian Language Switcher */}
+            <div className="flex items-center gap-1 bg-sand-100 px-2.5 py-1.5 rounded-2xl border border-sand-300 text-xs font-semibold shadow-warm-sm">
+              <Globe className="w-3.5 h-3.5 text-terracotta-600" />
+              <select
+                value={lang}
+                onChange={(e) => setLang(e.target.value as Language)}
+                className="bg-transparent text-espresso-900 font-bold focus:outline-none cursor-pointer text-xs"
+              >
+                {languages.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.native}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <button
               onClick={() => setNotifOpen(true)}
               className="relative p-2.5 rounded-2xl bg-sand-100 border border-sand-300 hover:bg-sand-200 text-espresso-800 transition-colors shadow-warm-sm"
-              title="Notifications"
+              title={t('app.notifications', 'Notifications')}
             >
               <Bell className="w-4 h-4" />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-crimson-500 rounded-full animate-ping" />
@@ -176,7 +193,7 @@ export default function App() {
               onClick={() => setSosOpen(true)}
               className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 bg-crimson-500 hover:bg-crimson-600 text-white rounded-2xl font-bold text-xs shadow-crimson-glow transition-all hover:scale-105"
             >
-              <AlertTriangle className="w-4 h-4 animate-pulse" /> <span className="hidden sm:inline">SOS</span> Emergency
+              <AlertTriangle className="w-4 h-4 animate-pulse" /> <span className="hidden sm:inline">SOS</span> {t('app.sos_btn', 'Emergency')}
             </button>
 
             {/* Switch Portal / Logout Button */}
@@ -186,7 +203,7 @@ export default function App() {
               title="Log Out & Switch Portal"
             >
               <LogOut className="w-4 h-4 text-terracotta-600" />
-              <span className="hidden sm:inline">Switch</span>
+              <span className="hidden sm:inline">{t('app.switch_portal', 'Switch')}</span>
             </button>
           </div>
         </div>
@@ -220,7 +237,7 @@ export default function App() {
         {activeTab === 'framer' && <FramerEmbedStudio />}
       </main>
 
-      {/* Mobile App Bottom Navigation Bar (App-like touch experience for smartphones) */}
+      {/* Mobile App Bottom Navigation Bar */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-sand-300 shadow-warm-lg px-2 py-2 flex items-center justify-around">
         {navItems.slice(0, 4).map((item) => {
           const Icon = item.icon;
@@ -273,3 +290,12 @@ export default function App() {
     </div>
   );
 }
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <MainAppContent />
+    </LanguageProvider>
+  );
+}
+

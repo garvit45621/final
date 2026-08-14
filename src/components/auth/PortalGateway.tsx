@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Shield, User, Lock, Scale, Building, Sparkles, Key, CheckCircle2, ArrowRight, Radio, Globe, MapPin, Eye, Activity, Cpu, AlertTriangle, Zap } from 'lucide-react';
-import { UserRole, Language } from '../modules/RoleSimulatorBar';
+import { UserRole } from '../modules/RoleSimulatorBar';
 import { AmbientMetaballs } from '../canvas/AmbientMetaballs';
 import { TiltCard } from '../motion/TiltCard';
+import { useLanguage, Language } from '../../context/LanguageContext';
 
 interface PortalGatewayProps {
   onLogin: (role: UserRole, userDetails: { name: string; id: string }) => void;
@@ -11,6 +12,7 @@ interface PortalGatewayProps {
 }
 
 export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLang, onLangChange }) => {
+  const { t, languages } = useLanguage();
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [previewRole, setPreviewRole] = useState<UserRole>('student');
 
@@ -24,7 +26,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
   const portals = [
     {
       id: 'student' as UserRole,
-      title: 'Student & Public Safety Hub',
+      title: t('role.student', 'Student & Public Safety Portal'),
       badge: 'Student / Public Access',
       icon: User,
       desc: '1-Touch SOS emergency distress, confidential POSH reporting, dark spot reporting, and my cases SLA status tracker.',
@@ -55,7 +57,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
     },
     {
       id: 'officer' as UserRole,
-      title: 'Security Tactical Dispatch Portal',
+      title: t('role.officer', 'Security Tactical Dispatch Portal'),
       badge: 'QRT & Officer Ops',
       icon: Shield,
       desc: 'Live priority incident stream, QRT responder dispatch, live SLA countdown monitors, and unit status map tracking.',
@@ -84,7 +86,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
     },
     {
       id: 'posh' as UserRole,
-      title: 'POSH & ICC Compliance Portal',
+      title: t('role.posh', 'POSH & ICC Compliance Portal'),
       badge: 'Statutory Committee',
       icon: Scale,
       desc: 'Confidential committee inquiry logs, statutory POSH Act 2013 compliance, encrypted discussion notes, and legal flags.',
@@ -111,7 +113,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
     },
     {
       id: 'admin' as UserRole,
-      title: 'System Administration & Prevention Engine',
+      title: t('role.admin', 'System Administration & Prevention Engine'),
       badge: 'Admin & Facilities',
       icon: Building,
       desc: 'Campus Safety Index executive metrics, automated pattern-to-intervention generator, and dark spot maintenance clearance.',
@@ -135,7 +137,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
     },
     {
       id: 'superadmin' as UserRole,
-      title: 'Super Admin Governance Portal',
+      title: t('role.superadmin', 'Super Admin Governance Portal'),
       badge: 'Master Governance',
       icon: Sparkles,
       desc: 'Immutable audit logs, system-wide role permissions, zero-knowledge encryption oversight, and platform-wide policy settings.',
@@ -178,10 +180,10 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
       <div className="relative z-20 max-w-7xl mx-auto w-full bg-espresso-900 text-sand-100 rounded-2xl py-2 px-4 shadow-warm-md flex flex-wrap items-center justify-between gap-3 text-xs mb-4 border border-espresso-800">
         <div className="flex items-center gap-2 font-mono">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          <span className="text-sand-300 font-bold">BMSIT & M Bengaluru Campus Telemetry:</span>
-          <span className="text-terracotta-400">Active QRT Units: 04</span>
+          <span className="text-sand-300 font-bold">{t('app.telemetry', 'BMSIT & M Bengaluru Campus Telemetry:')}</span>
+          <span className="text-terracotta-400">{t('app.active_qrt', 'Active QRT Units: 04')}</span>
           <span className="hidden md:inline text-sand-500">•</span>
-          <span className="hidden md:inline text-emerald-400">POSH Compliance: 100% Verified</span>
+          <span className="hidden md:inline text-emerald-400">{t('app.posh_verified', 'POSH Compliance: 100% Verified')}</span>
         </div>
 
         {/* Language Selection */}
@@ -192,9 +194,11 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
             onChange={(e) => onLangChange(e.target.value as Language)}
             className="bg-transparent text-sand-100 font-medium focus:outline-none cursor-pointer"
           >
-            <option value="en" className="bg-espresso-900">English</option>
-            <option value="hi" className="bg-espresso-900">हिन्दी (Hindi)</option>
-            <option value="gu" className="bg-espresso-900">ગુજરાતી (Gujarati)</option>
+            {languages.map((l) => (
+              <option key={l.id} value={l.id} className="bg-espresso-900">
+                {l.native} ({l.label})
+              </option>
+            ))}
           </select>
         </div>
       </div>
@@ -207,9 +211,9 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
           </div>
           <div>
             <h1 className="font-serif font-bold text-2xl md:text-3xl text-espresso-900 tracking-tight leading-none flex items-center gap-2">
-              Suraksha <span className="text-xs font-sans font-bold px-3 py-1 rounded-full bg-terracotta-100 text-terracotta-800 border border-terracotta-200">Campus Protected</span>
+              {t('app.title', 'Suraksha')} <span className="text-xs font-sans font-bold px-3 py-1 rounded-full bg-terracotta-100 text-terracotta-800 border border-terracotta-200">{t('app.protected', 'Campus Protected')}</span>
             </h1>
-            <p className="text-xs text-espresso-600 font-semibold mt-0.5">Campus Safety & Protection Ecosystem Gateway</p>
+            <p className="text-xs text-espresso-600 font-semibold mt-0.5">{t('app.tagline', 'Campus Safety & Protection Ecosystem Gateway')}</p>
           </div>
         </div>
       </div>
@@ -218,13 +222,13 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
       <div className="relative z-20 max-w-7xl mx-auto w-full py-8 space-y-8">
         <div className="text-center space-y-3 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-terracotta-100 text-terracotta-800 text-xs font-extrabold uppercase tracking-wider border border-terracotta-200 shadow-warm-sm">
-            <Radio className="w-4 h-4 text-terracotta-600 animate-pulse" /> Authentication & Role Gateway
+            <Radio className="w-4 h-4 text-terracotta-600 animate-pulse" /> {t('gateway.auth_badge', 'Authentication & Role Gateway')}
           </div>
           <h2 className="font-serif text-4xl md:text-6xl font-bold text-espresso-900 leading-tight">
-            Select Protected Role Portal
+            {t('gateway.hero_title', 'Select Protected Role Portal')}
           </h2>
           <p className="text-xs md:text-base text-espresso-700 leading-relaxed max-w-2xl mx-auto">
-            Choose your authorized safety portal below. Each portal features isolated zero-knowledge encryption, custom telemetry views, and statutory POSH Act governance.
+            {t('gateway.hero_desc', 'Choose your authorized safety portal below. Each portal features isolated zero-knowledge encryption, custom telemetry views, and statutory POSH Act governance.')}
           </p>
         </div>
 

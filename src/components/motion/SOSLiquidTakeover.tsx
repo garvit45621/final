@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertOctagon, PhoneCall, ShieldAlert, X, MapPin, Radio, CheckCircle2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface SOSLiquidTakeoverProps {
   isOpen: boolean;
@@ -9,6 +10,7 @@ interface SOSLiquidTakeoverProps {
 }
 
 export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, onClose }) => {
+  const { t } = useLanguage();
   const [countdown, setCountdown] = useState(5);
   const [isTriggered, setIsTriggered] = useState(false);
 
@@ -63,7 +65,7 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
             onClick={onClose}
             className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full text-white text-xs font-bold transition-all border border-white/20 shadow-lg"
           >
-            <X className="w-4 h-4" /> Cancel SOS (False Alarm)
+            <X className="w-4 h-4" /> {t('sos.cancel_btn', 'Cancel SOS (False Alarm)')}
           </button>
         </div>
 
