@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Shield, User, Lock, Scale, Building, Sparkles, Key, CheckCircle2, ArrowRight, Radio, Globe, MapPin, Eye, Activity, Cpu, AlertTriangle, Zap, Server } from 'lucide-react';
 import { UserRole } from '../modules/RoleSimulatorBar';
 import { AmbientMetaballs } from '../canvas/AmbientMetaballs';
-import { CyberGridCanvas } from '../canvas/CyberGridCanvas';
-import { HolographicGuardShield } from '../motion/HolographicGuardShield';
+import { NaturalCampusGuardCard } from '../motion/NaturalCampusGuardCard';
 import { TiltCard } from '../motion/TiltCard';
 import { useLanguage, Language } from '../../context/LanguageContext';
 import { checkServerHealth } from '../../api/client';
@@ -17,7 +16,6 @@ interface PortalGatewayProps {
 export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLang, onLangChange }) => {
   const { t, languages } = useLanguage();
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
-  const [previewRole, setPreviewRole] = useState<UserRole>('student');
   const [isBackendConnected, setIsBackendConnected] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -40,133 +38,101 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
       badge: 'Student / Public Access',
       icon: User,
       desc: '1-Touch SOS emergency distress, confidential POSH reporting, dark spot reporting, and my cases SLA status tracker.',
-      color: 'border-terracotta-400 hover:border-terracotta-500 bg-terracotta-50/40',
+      color: 'bg-sand-100 hover:bg-sand-200 border-sand-300 text-espresso-900',
       accentColor: 'bg-terracotta-500 text-white',
       demoUser: { name: 'Aanya Sharma', id: 'BMS-2026-8941' },
-      visualTag: 'Live Safe Route Map & SOS',
       previewComponent: (
-        <div className="w-full h-28 bg-sand-200/80 rounded-2xl p-3 border border-sand-300 relative overflow-hidden flex flex-col justify-between">
-          <div className="flex items-center justify-between text-[10px] font-bold">
-            <span className="flex items-center gap-1 text-terracotta-700">
-              <MapPin className="w-3 h-3 text-terracotta-500" /> BMSIT Campus Map
-            </span>
-            <span className="px-2 py-0.5 rounded-full bg-crimson-500 text-white animate-pulse">
-              1-Touch SOS Ready
-            </span>
+        <div className="bg-sand-200/80 p-3 rounded-2xl border border-sand-300 text-xs space-y-2">
+          <div className="flex items-center justify-between text-[11px] font-bold text-espresso-800">
+            <span className="flex items-center gap-1"><Shield className="w-3.5 h-3.5 text-terracotta-600" /> Student Protection</span>
+            <span className="text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md font-mono text-[10px]">Active QRT</span>
           </div>
-          <div className="flex items-center justify-around my-1">
-            <div className="w-10 h-10 rounded-full bg-crimson-500 text-white font-serif font-black text-xs flex items-center justify-center shadow-warm-sm animate-radiating">
-              SOS
-            </div>
-            <div className="text-[11px] font-mono text-espresso-700 bg-white/90 px-2.5 py-1 rounded-xl border border-sand-300">
-              SLA: 02h 45m • 4 Dark Spots
-            </div>
+          <div className="bg-white p-2 rounded-xl border border-sand-300 text-[11px] font-medium text-espresso-700">
+            Emergency 1-Touch SOS Broadcast • Confidential POSH Vault
           </div>
         </div>
       ),
     },
     {
-      id: 'officer' as UserRole,
-      title: t('role.officer', 'Security Tactical Dispatch Portal'),
-      badge: 'QRT & Officer Ops',
-      icon: Shield,
-      desc: 'Live priority incident stream, QRT responder dispatch, live SLA countdown monitors, and unit status map tracking.',
-      color: 'border-crimson-400 hover:border-crimson-500 bg-crimson-50/40',
-      accentColor: 'bg-crimson-600 text-white',
-      demoUser: { name: 'Officer Vikram S.', id: 'QRT-ALPHA-04' },
-      visualTag: 'Tactical Radar & Dispatch Stream',
+      id: 'dispatch' as UserRole,
+      title: t('role.dispatch', 'Security Tactical Dispatch Portal'),
+      badge: 'Quick Response Team (QRT)',
+      icon: Radio,
+      desc: 'Live incident stream, QRT responder unit deployment, SLA countdown monitor, and patrol status heatmap tracking.',
+      color: 'bg-espresso-900 hover:bg-espresso-800 border-espresso-700 text-white',
+      accentColor: 'bg-crimson-500 text-white',
+      demoUser: { name: 'Officer Vikram Singh', id: 'QRT-ALPHA-04' },
       previewComponent: (
-        <div className="w-full h-28 bg-espresso-900 text-white rounded-2xl p-3 border border-espresso-700 relative overflow-hidden flex flex-col justify-between">
-          <div className="flex items-center justify-between text-[10px] font-bold">
-            <span className="flex items-center gap-1 text-crimson-400">
-              <Radio className="w-3 h-3 animate-pulse" /> QRT Radar Dispatch
-            </span>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              ETA: 90 Seconds
-            </span>
+        <div className="bg-espresso-800/80 p-3 rounded-2xl border border-espresso-700 text-xs space-y-2 text-sand-100">
+          <div className="flex items-center justify-between text-[11px] font-bold">
+            <span className="flex items-center gap-1 text-crimson-400"><Radio className="w-3.5 h-3.5 animate-pulse" /> Dispatch Ops</span>
+            <span className="text-crimson-300 bg-crimson-950 px-2 py-0.5 rounded-md font-mono text-[10px]">ETA: 90s</span>
           </div>
-          <div className="space-y-1 my-1 text-[11px]">
-            <div className="flex justify-between font-mono bg-espresso-800 p-1.5 rounded-lg border border-espresso-700">
-              <span className="text-crimson-400">INC-9002 (Gate 2 SOS)</span>
-              <span className="text-emerald-400">QRT Alpha Dispatched</span>
-            </div>
+          <div className="bg-espresso-950 p-2 rounded-xl border border-espresso-800 text-[11px] font-mono text-sand-300">
+            Unit #04 Alpha: En Route to Library Rear Pathway
           </div>
         </div>
       ),
     },
     {
       id: 'posh' as UserRole,
-      title: t('role.posh', 'POSH & ICC Compliance Portal'),
-      badge: 'Statutory Committee',
+      title: t('role.posh', 'POSH & ICC Statutory Committee'),
+      badge: 'Statutory Legal Portal',
       icon: Scale,
       desc: 'Confidential committee inquiry logs, statutory POSH Act 2013 compliance, encrypted discussion notes, and legal flags.',
-      color: 'border-emerald-400 hover:border-emerald-500 bg-emerald-50/40',
-      accentColor: 'bg-emerald-700 text-white',
+      color: 'bg-emerald-950 hover:bg-emerald-900 border-emerald-800 text-white',
+      accentColor: 'bg-emerald-500 text-white',
       demoUser: { name: 'Dr. Sunita Deshmukh', id: 'ICC-CHAIR-01' },
-      visualTag: 'AES-256 Encrypted Legal Vault',
       previewComponent: (
-        <div className="w-full h-28 bg-emerald-900 text-white rounded-2xl p-3 border border-emerald-700 relative overflow-hidden flex flex-col justify-between">
-          <div className="flex items-center justify-between text-[10px] font-bold">
-            <span className="flex items-center gap-1 text-emerald-300">
-              <Lock className="w-3 h-3 text-emerald-400" /> POSH Act 2013 Statutory Vault
-            </span>
-            <span className="px-2 py-0.5 rounded-full bg-white/20 text-white">
-              Confidential Tier
-            </span>
+        <div className="bg-emerald-900/80 p-3 rounded-2xl border border-emerald-800 text-xs space-y-2 text-emerald-100">
+          <div className="flex items-center justify-between text-[11px] font-bold">
+            <span className="flex items-center gap-1 text-emerald-300"><Scale className="w-3.5 h-3.5" /> POSH Vault</span>
+            <span className="text-emerald-200 bg-emerald-950 px-2 py-0.5 rounded-md font-mono text-[10px]">90-Day SLA</span>
           </div>
-          <div className="text-[11px] font-mono text-emerald-100 bg-emerald-800 p-2 rounded-xl border border-emerald-600 flex items-center justify-between">
-            <span>Inquiry #POSH-0412</span>
-            <span className="text-emerald-300 font-bold">90-Day Mandate</span>
+          <div className="bg-emerald-950 p-2 rounded-xl border border-emerald-800 text-[11px] text-emerald-200">
+            Inquiry Protocol #2026-8712: Evidence Hearing Scheduled
           </div>
         </div>
       ),
     },
     {
       id: 'admin' as UserRole,
-      title: t('role.admin', 'System Administration & Prevention Engine'),
-      badge: 'Admin & Facilities',
-      icon: Building,
-      desc: 'Campus Safety Index executive metrics, automated pattern-to-intervention generator, and dark spot maintenance clearance.',
-      color: 'border-ochre-400 hover:border-ochre-500 bg-ochre-50/40',
-      accentColor: 'bg-ochre-600 text-white',
-      demoUser: { name: 'Estate Office Admin', id: 'ADM-ESTATES-09' },
-      visualTag: 'Campus Safety Index 94/100',
+      title: t('role.admin', 'System Admin Prevention Engine'),
+      badge: 'Campus Facilities & Infra',
+      icon: Cpu,
+      desc: 'Dark spot clearance maintenance tickets, high-lumen patrol scheduler, AI risk index heatmap, and infrastructure SLA tracking.',
+      color: 'bg-sand-200 hover:bg-sand-300 border-sand-400 text-espresso-900',
+      accentColor: 'bg-espresso-900 text-white',
+      demoUser: { name: 'Er. Rajesh Kumar', id: 'INFRA-HEAD-09' },
       previewComponent: (
-        <div className="w-full h-28 bg-sand-200/90 rounded-2xl p-3 border border-sand-300 relative overflow-hidden flex flex-col justify-between">
-          <div className="flex items-center justify-between text-[10px] font-bold">
-            <span className="flex items-center gap-1 text-espresso-800">
-              <Cpu className="w-3 h-3 text-terracotta-500" /> Algorithmic Prevention
-            </span>
-            <span className="text-emerald-700 font-mono">Index 94/100</span>
+        <div className="bg-white/80 p-3 rounded-2xl border border-sand-300 text-xs space-y-2">
+          <div className="flex items-center justify-between text-[11px] font-bold text-espresso-900">
+            <span className="flex items-center gap-1"><Cpu className="w-3.5 h-3.5 text-espresso-700" /> Prevention Engine</span>
+            <span className="text-terracotta-700 bg-terracotta-100 px-2 py-0.5 rounded-md font-mono text-[10px]">Risk Index 94</span>
           </div>
-          <div className="text-[11px] font-mono bg-white p-2 rounded-xl border border-sand-300 text-espresso-800 font-medium">
-            Pattern Detected: 3 Dark Spots near Library Gate → Auto-Patrol Action
+          <div className="bg-sand-100 p-2 rounded-xl border border-sand-300 text-[11px] text-espresso-700">
+            High-Lumen Patrol Deployment: Engineering Block B
           </div>
         </div>
       ),
     },
     {
       id: 'superadmin' as UserRole,
-      title: t('role.superadmin', 'Super Admin Governance Portal'),
-      badge: 'Master Governance',
-      icon: Sparkles,
-      desc: 'Immutable audit logs, system-wide role permissions, zero-knowledge encryption oversight, and platform-wide policy settings.',
-      color: 'border-espresso-700 hover:border-espresso-900 bg-espresso-50/40',
-      accentColor: 'bg-espresso-900 text-white',
-      demoUser: { name: 'Platform Super Admin', id: 'SUPER-GOV-01' },
-      visualTag: 'SHA-256 Audit Chain Ledger',
+      title: t('role.superadmin', 'Super Admin Governance Engine'),
+      badge: 'Institutional Governance',
+      icon: Key,
+      desc: 'Full audit log trail, institution-wide policy configuration, multi-portal user delegation, and statutory compliance certification.',
+      color: 'bg-terracotta-950 hover:bg-terracotta-900 border-terracotta-800 text-white',
+      accentColor: 'bg-terracotta-500 text-white',
+      demoUser: { name: 'Dr. K. V. Ramesh (Principal)', id: 'BMSIT-EXEC-01' },
       previewComponent: (
-        <div className="w-full h-28 bg-espresso-900 text-white rounded-2xl p-3 border border-espresso-700 relative overflow-hidden flex flex-col justify-between">
-          <div className="flex items-center justify-between text-[10px] font-bold">
-            <span className="flex items-center gap-1 text-sand-300">
-              <Activity className="w-3 h-3 text-terracotta-400" /> System-Wide Master Audit
-            </span>
-            <span className="px-2 py-0.5 rounded-full bg-espresso-800 text-terracotta-400 font-mono">
-              SHA-256 Valid
-            </span>
+        <div className="bg-terracotta-900/80 p-3 rounded-2xl border border-terracotta-800 text-xs space-y-2 text-terracotta-100">
+          <div className="flex items-center justify-between text-[11px] font-bold">
+            <span className="flex items-center gap-1 text-terracotta-300"><Key className="w-3.5 h-3.5" /> Full Audit Trail</span>
+            <span className="text-terracotta-200 bg-terracotta-950 px-2 py-0.5 rounded-md font-mono text-[10px]">Immutable</span>
           </div>
-          <div className="text-[10px] font-mono bg-espresso-800 text-sand-300 p-2 rounded-xl border border-espresso-700">
-            Log #9904: Zero-Knowledge Encryption Verification Passed
+          <div className="bg-terracotta-950 p-2 rounded-xl border border-terracotta-800 text-[11px] text-terracotta-200">
+            Institutional Audit Verified • Zero Security Violations
           </div>
         </div>
       ),
@@ -185,7 +151,6 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
   return (
     <div className="relative min-h-screen bg-sand-100 text-espresso-900 flex flex-col justify-between p-4 sm:p-6 md:p-10 overflow-x-hidden selection:bg-terracotta-200">
       <AmbientMetaballs speed={0.5} />
-      <CyberGridCanvas />
 
       {/* Real-time Campus Safety Ticker Header */}
       <div className="relative z-20 max-w-7xl mx-auto w-full bg-espresso-900 text-sand-100 rounded-2xl py-2 px-4 shadow-warm-md flex flex-wrap items-center justify-between gap-3 text-xs mb-4 border border-espresso-800">
@@ -219,9 +184,9 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
         </div>
       </div>
 
-      {/* Main Gateway Content with 3D Holographic Shield Showcase */}
+      {/* Main Gateway Content with Natural Campus Protection Showcase */}
       <div className="relative z-20 max-w-7xl mx-auto w-full py-4 space-y-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white/70 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-sand-300 shadow-warm-lg">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white/80 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-sand-300 shadow-warm-lg">
           <div className="lg:col-span-7 space-y-4 text-center lg:text-left">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-terracotta-100 text-terracotta-800 text-xs font-extrabold uppercase tracking-wider border border-terracotta-200 shadow-warm-sm">
               <Radio className="w-4 h-4 text-terracotta-600 animate-pulse" /> {t('gateway.auth_badge', 'Authentication & Role Gateway')}
@@ -235,7 +200,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
           </div>
 
           <div className="lg:col-span-5 flex justify-center">
-            <HolographicGuardShield />
+            <NaturalCampusGuardCard />
           </div>
         </div>
 
