@@ -4,6 +4,7 @@ import { MagneticButton } from '../motion/MagneticButton';
 import { TiltCard } from '../motion/TiltCard';
 import { CampusSafetyMapCanvas } from '../canvas/CampusSafetyMapCanvas';
 import { useLanguage } from '../../context/LanguageContext';
+import { VoiceSOSTrigger } from '../motion/VoiceSOSTrigger';
 
 interface StudentSafetyHubProps {
   onTriggerSOS: () => void;
@@ -87,17 +88,23 @@ export const StudentSafetyHub: React.FC<StudentSafetyHubProps> = ({ onTriggerSOS
 
   return (
     <div className="space-y-8">
-      {/* Hero Banner: Physical SOS Emergency Distress Zone */}
+      {/* Hero Banner: Physical & Hands-Free Voice SOS Emergency Distress Zone */}
       <section className="relative overflow-hidden rounded-3xl bg-sand-200 border border-sand-300 p-5 sm:p-8 shadow-warm-lg">
         <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6 sm:gap-8">
-          <div className="max-w-2xl text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-terracotta-100 text-terracotta-800 text-xs font-extrabold uppercase tracking-wider mb-4 border border-terracotta-200">
-              <Radio className="w-4 h-4 text-terracotta-600 animate-pulse" /> {t('hub.hero_tag', '24/7 Campus Guardianship Active')}
+          <div className="max-w-2xl text-center lg:text-left space-y-4">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-terracotta-100 text-terracotta-800 text-xs font-extrabold uppercase tracking-wider border border-terracotta-200">
+                <Radio className="w-4 h-4 text-terracotta-600 animate-pulse" /> {t('hub.hero_tag', '24/7 Campus Guardianship Active')}
+              </div>
+
+              {/* Hands-Free Voice SOS Trigger Control */}
+              <VoiceSOSTrigger onTriggerSOS={onTriggerSOS} />
             </div>
-            <h1 className="font-serif text-2xl sm:text-4xl md:text-5xl font-bold text-espresso-900 leading-tight mb-3">
+
+            <h1 className="font-serif text-2xl sm:text-4xl md:text-5xl font-bold text-espresso-900 leading-tight">
               {t('hub.hero_title', 'Your Safety. Immediate Reassurance.')}
             </h1>
-            <p className="text-xs sm:text-sm md:text-base text-espresso-700 leading-relaxed mb-6">
+            <p className="text-xs sm:text-sm md:text-base text-espresso-700 leading-relaxed">
               {t('hub.hero_desc', 'Instant 1-touch SOS distress broadcasts, confidential POSH incident reporting, live safe-route heatmaps, and real-time SLA tracking.')}
             </p>
 
