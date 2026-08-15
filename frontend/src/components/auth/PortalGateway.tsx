@@ -56,7 +56,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
       ),
     },
     {
-      id: 'dispatch' as UserRole,
+      id: 'officer' as UserRole,
       title: t('role.dispatch', 'Security Tactical Dispatch Portal'),
       badge: 'Quick Response Team (QRT)',
       icon: Radio,

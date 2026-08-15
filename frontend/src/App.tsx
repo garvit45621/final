@@ -39,11 +39,12 @@ function MainAppContent() {
   const [sosOpen, setSosOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
 
-  const handleLogin = (role: UserRole, userDetails: { name: string; id: string }) => {
-    setAuthenticatedUser({ role, ...userDetails });
-    if (role === 'officer') setActiveTab('dispatch');
-    else if (role === 'posh') setActiveTab('posh');
-    else if (role === 'admin' || role === 'superadmin') setActiveTab('admin');
+  const handleLogin = (role: UserRole | string, userDetails: { name: string; id: string }) => {
+    const normalizedRole: UserRole = (role === 'dispatch' ? 'officer' : role) as UserRole;
+    setAuthenticatedUser({ role: normalizedRole, ...userDetails });
+    if (normalizedRole === 'officer') setActiveTab('dispatch');
+    else if (normalizedRole === 'posh') setActiveTab('posh');
+    else if (normalizedRole === 'admin' || normalizedRole === 'superadmin') setActiveTab('admin');
     else setActiveTab('hub');
   };
 
