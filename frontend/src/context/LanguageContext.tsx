@@ -1,14 +1,15 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
 export type Language = 'en' | 'hi' | 'kn' | 'gu' | 'ta' | 'mr' | 'bn';
 
-export interface LanguageOption {
-  id: Language;
-  label: string;
-  native: string;
+export interface LanguageContextType {
+  lang: Language;
+  setLang: (lang: Language) => void;
+  t: (key: string, fallback?: string) => string;
+  languages: typeof SUPPORTED_LANGUAGES;
 }
 
-export const SUPPORTED_LANGUAGES: LanguageOption[] = [
+export const SUPPORTED_LANGUAGES: { id: Language; label: string; native: string }[] = [
   { id: 'en', label: 'English', native: 'English' },
   { id: 'hi', label: 'Hindi', native: 'हिन्दी' },
   { id: 'kn', label: 'Kannada', native: 'ಕನ್ನಡ' },
@@ -18,7 +19,7 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
   { id: 'bn', label: 'Bengali', native: 'বাংলা' },
 ];
 
-export const TRANSLATIONS: Record<Language, Record<string, string>> = {
+const translations: Record<Language, Record<string, string>> = {
   en: {
     // Top Bar & App Header
     'app.title': 'Suraksha',
@@ -37,9 +38,10 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'role.student_badge': 'Student / Public Access',
     'role.student_desc': '1-Touch SOS emergency distress, confidential POSH reporting, dark spot reporting, and my cases SLA status tracker.',
     'role.officer': 'Security Tactical Dispatch Portal',
+    'role.dispatch': 'Security Tactical Dispatch Portal',
     'role.dispatch_badge': 'Quick Response Team (QRT)',
     'role.dispatch_desc': 'Live incident stream, QRT responder unit deployment, SLA countdown monitor, and patrol status heatmap tracking.',
-    'role.posh': 'POSH & ICC Compliance Portal',
+    'role.posh': 'POSH & ICC Statutory Committee',
     'role.posh_badge': 'Statutory Legal Portal',
     'role.posh_desc': 'Confidential committee inquiry logs, statutory POSH Act 2013 compliance, encrypted discussion notes, and legal flags.',
     'role.admin': 'System Administration & Prevention Portal',
@@ -95,10 +97,10 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
   hi: {
     // Top Bar & App Header
     'app.title': 'सुरक्षा',
-    'app.tagline': 'कैंपस सुरक्षा एवं संरक्षण इकोसिस्टम',
+    'app.tagline': 'कैंपस सुरक्षा और संरक्षण पारिस्थितिकी तंत्र',
     'app.protected': 'कैंपस सुरक्षित',
-    'app.telemetry': 'बीएमएसआईटी और एम बेंगलुरु कैंपस टेलीमेट्री:',
-    'app.active_qrt': 'सक्रिय क्यूआरटी इकाइयां: 04',
+    'app.telemetry': 'BMSIT और M बेंगलुरु कैंपस टेलीमेट्री:',
+    'app.active_qrt': 'सक्रिय QRT इकाइयां: 04',
     'app.posh_verified': 'पॉश अनुपालन: 100% सत्यापित',
     'app.sos_btn': 'आपातकालीन एसओएस',
     'app.switch_portal': 'पोर्टल बदलें',
@@ -110,6 +112,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'role.student_badge': 'छात्र / सार्वजनिक पहुंच',
     'role.student_desc': '1-टच एसओएस आपातकालीन संकट, गोपनीय पॉश रिपोर्टिंग, डार्क स्पॉट रिपोर्टिंग, और केस एसएलए स्थिति ट्रैकर।',
     'role.officer': 'सुरक्षा सामरिक प्रेषण पोर्टल',
+    'role.dispatch': 'सुरक्षा सामरिक प्रेषण पोर्टल',
     'role.dispatch_badge': 'त्वरित प्रतिक्रिया टीम (QRT)',
     'role.dispatch_desc': 'लाइव घटना स्ट्रीम, क्यूआरटी त्वरित प्रतिक्रिया इकाई तैनाती, एसएलए उलटी गिनती मॉनिटर और गश्ती स्थिति मैप ट्रैकिंग।',
     'role.posh': 'पॉश और आईसीसी अनुपालन पोर्टल',
@@ -180,10 +183,21 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
     // Roles
     'role.student': 'ವಿದ್ಯಾರ್ಥಿ ಮತ್ತು ಸಾರ್ವಜನಿಕ ಸುರಕ್ಷತಾ ಪೋರ್ಟಲ್',
+    'role.student_badge': 'ವಿದ್ಯಾರ್ಥಿ / ಸಾರ್ವಜನಿಕ ಪ್ರವೇಶ',
+    'role.student_desc': '1-ಟಚ್ SOS ತುರ್ತು ಪರಿಸ್ಥಿತಿ, ರಹಸ್ಯ POSH ವರದಿ ಮಾಡುವಿಕೆ, ಡಾರ್ಕ್ ಸ್ಪಾಟ್ ವರದಿ ಮಾಡುವಿಕೆ ಮತ್ತು SLA ಟ್ರ್ಯಾಕರ್.',
     'role.officer': 'ಭದ್ರತಾ ತಾಂತ್ರಿಕ ರವಾನೆ ಪೋರ್ಟಲ್',
+    'role.dispatch': 'ಭದ್ರತಾ ತಾಂತ್ರಿಕ ರವಾನೆ ಪೋರ್ಟಲ್',
+    'role.dispatch_badge': 'ತ್ವರಿತ ಪ್ರತಿಕ್ರಿಯೆ ತಂಡ (QRT)',
+    'role.dispatch_desc': 'ಲೈವ್ ಘಟನೆ ಸ್ಟ್ರೀಮ್, QRT ಪ್ರತಿಕ್ರಿಯಾ ಘಟಕ ನಿಯೋಜನೆ, SLA ಮಾನಿಟರ್ ಮತ್ತು ಗಸ್ತು ಸ್ಥಿತಿ ಹೀಟ್‌ಮ್ಯಾಪ್.',
     'role.posh': 'POSH ಮತ್ತು ICC ಅನುಸರಣೆ ಪೋರ್ಟಲ್',
+    'role.posh_badge': 'ಶಾಸನಬದ್ಧ ಕಾನೂನು ಪೋರ್ಟಲ್',
+    'role.posh_desc': 'ರಹಸ್ಯ ಸಮಿತಿ ವಿಚಾರಣೆ ಲಾಗ್‌ಗಳು, ಶಾಸನಬದ್ಧ POSH ಕಾಯಿದೆ 2013 ಅನುಸರಣೆ, ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಟಿಪ್ಪಣಿಗಳು.',
     'role.admin': 'ವ್ಯವಸ್ಥಾಪನಾ ಆಡಳಿತ ಮತ್ತು ತಡೆಗಟ್ಟುವಿಕೆ ಎಂಜಿನ್',
+    'role.admin_badge': 'ಕ್ಯಾಂಪಸ್ ಸೌಲಭ್ಯಗಳು & ಮೂಲಸೌಕರ್ಯ',
+    'role.admin_desc': 'ಡಾರ್ಕ್ ಸ್ಪಾಟ್ ತೆರವು ನಿರ್ವಹಣೆ ಟಿಕೆಟ್‌ಗಳು, ಅಧಿಕ-ಲುಮೆನ್ ಗಸ್ತು ಶೆಡ್ಯೂಲರ್, AI ಅಪಾಯ ಸೂಚ್ಯಂಕ.',
     'role.superadmin': 'ಸೂಪರ್ ಅಡ್ಮಿನ್ ಆಡಳಿತ ಪೋರ್ಟಲ್',
+    'role.superadmin_badge': 'ಸಂಸ್ಥೆಯ ಆಡಳಿತ',
+    'role.superadmin_desc': 'ಸಂಪೂರ್ಣ ಆಡಿಟ್ ಲಾಗ್ ಟ್ರೇಲ್, ಸಂಸ್ಥೆಯಾದ್ಯಂತ ನೀತಿ ಕಾನ್ಫಿಗರೇಶನ್, ಬಹು-ಪೋರ್ಟಲ್ ನಿಯೋಜನೆ.',
 
     // Nav Tabs
     'nav.hub': 'ಸುರಕ್ಷತಾ ಹಬ್',
@@ -243,10 +257,21 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
     // Roles
     'role.student': 'વિદ્યાર્થી અને જાહેર સુરક્ષા પોર્ટલ',
+    'role.student_badge': 'વિદ્યાર્થી / જાહેર ઍક્સેસ',
+    'role.student_desc': '1-ટચ SOS ઇમરજન્સી ડિસ્ટ્રેસ, ગુપ્ત POSH રિપોર્ટિંગ, ડાર્ક સ્પોટ રિપોર્ટિંગ અને કેસ SLA ટ્રેકર.',
     'role.officer': 'સુરક્ષા વ્યૂહાત્મક ડિસ્પેચ પોર્ટલ',
+    'role.dispatch': 'સુરક્ષા વ્યૂહાત્મક ડિસ્પેચ પોર્ટલ',
+    'role.dispatch_badge': 'ક્વિક રિસ્પોન્સ ટીમ (QRT)',
+    'role.dispatch_desc': 'લાઇવ ઘટના સ્ટ્રીમ, QRT પ્રતિસાદ આપનાર એકમ તૈનાતી, SLA મોનિટર અને પેટ્રોલ સ્ટેટસ હીટમેપ.',
     'role.posh': 'POSH અને ICC અનુપાલન પોર્ટલ',
+    'role.posh_badge': 'વૈધાનિક કાનૂની પોર્ટલ',
+    'role.posh_desc': 'ગુપ્ત સમિતિ તપાસ લોગ, વૈધાનિક POSH એક્ટ 2013 અનુપાલન, એન્ક્રિપ્ટેડ નોંધો.',
     'role.admin': 'સિસ્ટમ એડમિનિસ્ટ્રેશન એન્જિન',
+    'role.admin_badge': 'કેમ્પસ સુવિધાઓ અને ઇન્ફ્રા',
+    'role.admin_desc': 'ડાર્ક સ્પોટ ક્લિયરન્સ મેન્ટેનન્સ ટિકિટ, હાઇ-લ્યુમેન પેટ્રોલ શેડ્યુલર, AI જોખમ ઇન્ડેક્સ.',
     'role.superadmin': 'સુપર એડમિન ગવર્નન્સ પોર્ટલ',
+    'role.superadmin_badge': 'સંસ્થાકીય શાસન',
+    'role.superadmin_desc': 'પૂર્ણ ઓડિટ લોગ ટ્રેઇલ, સંસ્થા-વ્યાપી નીતિ રૂપરેખાંકન, મલ્ટિ-પોર્ટલ પ્રતિનિધિ મંડળ.',
 
     // Nav Tabs
     'nav.hub': 'સુરક્ષા હબ',
@@ -306,10 +331,21 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
     // Roles
     'role.student': 'மாணவர் மற்றும் பொது பாதுகாப்பு போர்டல்',
+    'role.student_badge': 'மாணவர் / பொது அணுகல்',
+    'role.student_desc': '1-டச் SOS அவசர உதவி, இரகசிய POSH புகாரளித்தல், டார்க் ஸ்பாட் புகாரளித்தல் மற்றும் SLA டிராக்கர்.',
     'role.officer': 'பாதுகாப்பு உத்தி அனுப்புதல் போர்டல்',
+    'role.dispatch': 'பாதுகாப்பு உத்தி அனுப்புதல் போர்டல்',
+    'role.dispatch_badge': 'விரைவு மறுமொழி குழு (QRT)',
+    'role.dispatch_desc': 'நேரலை சம்பவ ஸ்ட்ரீம், QRT மறுமொழி அலகு வரிசைப்படுத்தல், SLA எண்ணிப் பார்க்கும் மானிட்டர் மற்றும் ரோந்து வெப்ப வரைபடம்.',
     'role.posh': 'POSH மற்றும் ICC இணக்க போர்டல்',
+    'role.posh_badge': 'சட்டப்பூர்வ சட்ட போர்டல்',
+    'role.posh_desc': 'இரகசியக் குழு விசாரணைப் பதிவுகள், சட்டப்பூர்வ POSH சட்டம் 2013 இணக்கம், குறியாக்கப்பட்ட குறிப்புகள்.',
     'role.admin': 'அமைப்பு நிர்வாகம் மற்றும் தடுப்பு இயந்திரம்',
+    'role.admin_badge': 'வளாக வசதிகள் & உள்கட்டமைப்பு',
+    'role.admin_desc': 'டார்க் ஸ்பாட் பராமரிப்பு டிக்கெட்டுகள், உயர்-லுமென் ரோந்து திட்டமிடுபவர், AI அபாயக் குறியீட்டு வரைபடம்.',
     'role.superadmin': 'சூப்பர் அட்மின் ஆளுகை போர்டல்',
+    'role.superadmin_badge': 'நிறுவன ஆளுகை',
+    'role.superadmin_desc': 'முழு தணிக்கை பதிவுப் பாதை, நிறுவனம் முழுவதுமான கொள்கை உள்ளமைவு, பல போர்டல் பயனர் பிரதிநிதித்துவம்.',
 
     // Nav Tabs
     'nav.hub': 'பாதுகாப்பு மையம்',
@@ -369,10 +405,21 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
     // Roles
     'role.student': 'विद्यार्थी आणि सार्वजनिक सुरक्षा पोर्टल',
+    'role.student_badge': 'विद्यार्थी / सार्वजनिक प्रवेश',
+    'role.student_desc': '1-टच SOS आणीबाणी मदत, गुप्त POSH अहवाल, डार्क स्पॉट रिपोर्टिंग आणि केस SLA ट्रॅकर.',
     'role.officer': 'सुरक्षा धोरणात्मक डिस्पॅच पोर्टल',
+    'role.dispatch': 'सुरक्षा धोरणात्मक डिस्पॅच पोर्टल',
+    'role.dispatch_badge': 'जलद प्रतिसाद टीम (QRT)',
+    'role.dispatch_desc': 'थेट घटना प्रवाह, QRT प्रतिसादकर्ता युनिट तैनात, SLA काउंटडाउन मॉनिटर आणि गस्त स्थिती हिटमॅप.',
     'role.posh': 'POSH आणि ICC अनुपालन पोर्टल',
+    'role.posh_badge': 'वैधानिक कायदेशीर पोर्टल',
+    'role.posh_desc': 'गुप्त समिती चौकशी नोंदी, वैधानिक POSH कायदा 2013 अनुपालन, एनक्रिप्टेड चर्चा नोट्स.',
     'role.admin': 'सिस्टम प्रशासन आणि प्रतिबंध इंजिन',
+    'role.admin_badge': 'कॅम्पस सुविधा आणि पायाभूत सुविधा',
+    'role.admin_desc': 'डार्क स्पॉट क्लिअरन्स मेंटेनन्स तिकिटे, उच्च-ल्युमेन गस्त शेड्यूलर, AI जोखीम निर्देशांक हिटमॅप.',
     'role.superadmin': 'सुपर ॲडमिन गव्हर्नन्स पोर्टल',
+    'role.superadmin_badge': 'संस्थात्मक शासन',
+    'role.superadmin_desc': 'पूर्ण ऑडिट लॉग ट्रेल, संस्था-व्यापी धोरण कॉन्फिगरेशन, मल्टी-पोर्टल वापरकर्ता डेलिगेशन.',
 
     // Nav Tabs
     'nav.hub': 'सुरक्षा हब',
@@ -432,10 +479,21 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
     // Roles
     'role.student': 'ছাত্র ও পাবলিক নিরাপত্তা পোর্টাল',
+    'role.student_badge': 'শিক্ষার্থী / পাবলিক অ্যাক্সেস',
+    'role.student_desc': '১-টাচ SOS জরুরি সাহায্য, গোপনীয় POSH রিপোর্টিং, ডার্ক স্পট রিপোর্টিং এবং কেস SLA ট্র্যাকার।',
     'role.officer': 'সিকিউরিটি স্ট্র্যাটেজিক ডিসপ্যাচ পোর্টাল',
+    'role.dispatch': 'সিকিউরিটি স্ট্র্যাটেজিক ডিসপ্যাচ পোর্টাল',
+    'role.dispatch_badge': 'কুইক রেসপন্স টিম (QRT)',
+    'role.dispatch_desc': 'লাইভ ঘটনা স্ট্রিম, QRT রেসপন্ডার ইউনিট মোতায়েন, SLA কাউন্টডাউন মনিটর এবং টহল স্ট্যাটাস হিটম্যাপ।',
     'role.posh': 'POSH এবং ICC সম্মতি পোর্টাল',
+    'role.posh_badge': 'সংবিধিবদ্ধ আইনি পোর্টাল',
+    'role.posh_desc': 'গোপনীয় কমিটি তদন্ত লগ, সংবিধিবদ্ধ POSH আইন ২০১৩ সম্মতি, এনক্রিপ্ট করা নোট।',
     'role.admin': 'সিস্টেম অ্যাডমিন ও প্রতিরোধ ইঞ্জিন',
+    'role.admin_badge': 'ক্যাম্পাস সুযোগ-সুবিধা ও পরিকাঠামো',
+    'role.admin_desc': 'ডার্ক স্পট ক্লিয়ারেন্স মেরামত টিকিট, উচ্চ-লুমেন টহল সময়সূচী, AI ঝুঁকি সূচক হিটম্যাপ।',
     'role.superadmin': 'সুপার অ্যাডমিন গভর্নেন্স পোর্টাল',
+    'role.superadmin_badge': 'প্রাতিষ্ঠানিক শাসন',
+    'role.superadmin_desc': 'সম্পূর্ণ অডিট লগ ট্রেইল, প্রতিষ্ঠান-ব্যাপী নীতি কনফিগারেশন, মাল্টি-পোর্টাল ব্যবহারকারী অর্পণ।',
 
     // Nav Tabs
     'nav.hub': 'নিরাপত্তা হাব',
@@ -451,56 +509,49 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     // Gateway
     'gateway.auth_badge': 'প্রমাণীকরণ ও ভূমিকা পোর্টাল',
     'gateway.hero_title': 'সুরক্ষিত ভূমিকা পোর্টাল নির্বাচন করুন',
-    'gateway.hero_desc': 'নিচে আপনার অনুমোদিত নিরাপত্তা পোর্টাল নির্বাচন করুন। প্রতিটি পোর্টালে জিরো-নলেজ এনক্রিপশন রয়েছে।',
+    'gateway.hero_desc': 'নিচে আপনার অনুমোদিত নিরাপত্তা পোর্টাল নির্বাচন করুন। প্রতিটি পোর্টালে জিরো-নলেজ এনক্রিপশন অন্তর্ভুক্ত রয়েছে।',
     'gateway.quick_demo': 'দ্রুত ডেমো লগইন',
     'gateway.enter_portal': 'পোর্টালে প্রবেশ করুন',
 
     // Student Safety Hub
-    'hub.hero_tag': '২৪/৭ ক্যাম্পাস সুরক্ষা সক্রিয়',
-    'hub.hero_title': 'আপনার নিরাপত্তা। তাৎক্ষণিক নিশ্চয়তা।',
-    'hub.hero_desc': 'তাৎক্ষণিক 1-টাচ SOS ইমার্জেন্সি ব্রডকাস্ট, গোপনীয় POSH রিপোর্টিং এবং রিয়েল-টাইম SLA ট্র্যাকিং।',
+    'hub.hero_tag': '24/7 ক্যাম্পাস অভিভাবকত্ব সক্রিয়',
+    'hub.hero_title': 'আপনার নিরাপত্তা। তাৎক্ষণিক আশ্বাস।',
+    'hub.hero_desc': 'তাৎক্ষণিক 1-টাচ SOS জরুরি সম্প্রচার, গোপনীয় POSH রিপোর্টিং এবং রিয়েল-টাইম SLA ট্র্যাকিং।',
     'hub.trigger_sos': '1-টাচ SOS সক্রিয় করুন',
     'hub.report_btn': 'ঘটনা বা ডার্ক স্পট রিপোর্ট করুন',
-    'hub.alerts_title': 'সক্রিয় ক্যাম্পাস সুরক্ষা বুলেটিন',
-    'hub.my_cases_title': 'আমার রিপোর্ট ও কেস SLA ট্র্যাকার',
+    'hub.alerts_title': 'সক্রিয় ক্যাম্পাস নিরাপত্তা বুলেটিন',
+    'hub.my_cases_title': 'আমার রিপোর্ট এবং SLA ট্র্যাকার',
     'hub.safe_route_title': 'লাইভ নিরাপদ রুট ম্যাপ',
 
     // SOS Emergency Takeover
     'sos.title': 'জরুরী SOS সক্রিয় হয়েছে',
-    'sos.subtitle': 'সঠিক GPS ডেটা সম্প্রচার করা হচ্ছে এবং QRT দল পাঠানো হয়েছে',
-    'sos.eta': 'QRT পৌঁছানোর আনুমানিক সময়: ৯০ সেকেন্ড',
-    'sos.cancel_btn': 'মিথ্যা অ্যালার্ম বাতিল করুন',
+    'sos.subtitle': 'সুনির্দিষ্ট GPS টেলিমেট্রি সম্প্রচার করা হচ্ছে এবং QRT টিম পাঠানো হয়েছে',
+    'sos.eta': 'QRT পৌঁছানোর আনুমানিক সময়: 90 সেকেন্ড',
+    'sos.cancel_btn': 'ভুয়া অ্যালার্ম বাতিল করুন',
 
     // Common
-    'common.status': 'অবস্থা:',
+    'common.status': 'স্ট্যাটাস:',
     'common.in_progress': 'চলমান',
     'common.resolved': 'সমাধান হয়েছে',
-    'common.pending': 'অপেক্ষমাণ',
+    'common.pending': 'মুলতুবি',
     'common.anonymous': 'বেনামী মোড সক্রিয়',
     'common.submit': 'জমা দিন',
     'common.close': 'বন্ধ করুন',
   },
 };
 
-interface LanguageContextType {
-  lang: Language;
-  setLang: (lang: Language) => void;
-  t: (key: string, fallback?: string) => string;
-  languages: LanguageOption[];
-}
-
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLang] = useState<Language>('en');
 
   const t = (key: string, fallback?: string): string => {
-    const langDict = TRANSLATIONS[lang];
+    const langDict = translations[lang];
     if (langDict && langDict[key]) {
       return langDict[key];
     }
-    // Fallback to English if translation missing
-    const enDict = TRANSLATIONS['en'];
+    // Fallback to English dict or provided string
+    const enDict = translations['en'];
     if (enDict && enDict[key]) {
       return enDict[key];
     }
