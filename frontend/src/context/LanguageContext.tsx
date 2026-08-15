@@ -34,10 +34,20 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
     // Roles
     'role.student': 'Student & Public Safety Portal',
+    'role.student_badge': 'Student / Public Access',
+    'role.student_desc': '1-Touch SOS emergency distress, confidential POSH reporting, dark spot reporting, and my cases SLA status tracker.',
     'role.officer': 'Security Tactical Dispatch Portal',
+    'role.dispatch_badge': 'Quick Response Team (QRT)',
+    'role.dispatch_desc': 'Live incident stream, QRT responder unit deployment, SLA countdown monitor, and patrol status heatmap tracking.',
     'role.posh': 'POSH & ICC Compliance Portal',
+    'role.posh_badge': 'Statutory Legal Portal',
+    'role.posh_desc': 'Confidential committee inquiry logs, statutory POSH Act 2013 compliance, encrypted discussion notes, and legal flags.',
     'role.admin': 'System Administration & Prevention Portal',
+    'role.admin_badge': 'Campus Facilities & Infra',
+    'role.admin_desc': 'Dark spot clearance maintenance tickets, high-lumen patrol scheduler, AI risk index heatmap, and infrastructure SLA tracking.',
     'role.superadmin': 'Super Admin Governance Portal',
+    'role.superadmin_badge': 'Institutional Governance',
+    'role.superadmin_desc': 'Full audit log trail, institution-wide policy configuration, multi-portal user delegation, and statutory compliance certification.',
 
     // Nav Tabs
     'nav.hub': 'Safety Hub',
@@ -97,10 +107,20 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
     // Roles
     'role.student': 'छात्र और सार्वजनिक सुरक्षा पोर्टल',
+    'role.student_badge': 'छात्र / सार्वजनिक पहुंच',
+    'role.student_desc': '1-टच एसओएस आपातकालीन संकट, गोपनीय पॉश रिपोर्टिंग, डार्क स्पॉट रिपोर्टिंग, और केस एसएलए स्थिति ट्रैकर।',
     'role.officer': 'सुरक्षा सामरिक प्रेषण पोर्टल',
+    'role.dispatch_badge': 'त्वरित प्रतिक्रिया टीम (QRT)',
+    'role.dispatch_desc': 'लाइव घटना स्ट्रीम, क्यूआरटी त्वरित प्रतिक्रिया इकाई तैनाती, एसएलए उलटी गिनती मॉनिटर और गश्ती स्थिति मैप ट्रैकिंग।',
     'role.posh': 'पॉश और आईसीसी अनुपालन पोर्टल',
+    'role.posh_badge': 'वैधानिक कानूनी पोर्टल',
+    'role.posh_desc': 'गोपनीय समिति पूछताछ लॉग, वैधानिक पॉश अधिनियम 2013 अनुपालन, एन्क्रिप्टेड चर्चा नोट और कानूनी झंडे।',
     'role.admin': 'सिस्टम प्रशासन और रोकथाम इंजन',
+    'role.admin_badge': 'कैंपस सुविधाएं और इंफ्रा',
+    'role.admin_desc': 'डार्क स्पॉट क्लीयरेंस रखरखाव टिकट, उच्च-लुमेन गश्ती शेड्यूलर, एआई जोखिम सूचकांक हीटमैप, और बुनियादी ढांचा एसएलए ट्रैकिंग।',
     'role.superadmin': 'सुपर एडमिन गवर्नेंस पोर्टल',
+    'role.superadmin_badge': 'संस्थागत शासन',
+    'role.superadmin_desc': 'पूर्ण ऑडिट लॉग ट्रेल, संस्था-व्यापी नीति विन्यास, बहु-पोर्टल उपयोगकर्ता प्रतिनिधिमंडल और वैधानिक अनुपालन प्रमाणन।',
 
     // Nav Tabs
     'nav.hub': 'सुरक्षा हब',

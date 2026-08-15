@@ -35,9 +35,9 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
     {
       id: 'student' as UserRole,
       title: t('role.student', 'Student & Public Safety Portal'),
-      badge: 'Student / Public Access',
+      badge: t('role.student_badge', 'Student / Public Access'),
       icon: User,
-      desc: '1-Touch SOS emergency distress, confidential POSH reporting, dark spot reporting, and my cases SLA status tracker.',
+      desc: t('role.student_desc', '1-Touch SOS emergency distress, confidential POSH reporting, dark spot reporting, and my cases SLA status tracker.'),
       color: 'bg-white hover:bg-sand-50 border-sand-300',
       titleColor: 'text-espresso-900',
       descColor: 'text-espresso-700',
@@ -58,9 +58,9 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
     {
       id: 'officer' as UserRole,
       title: t('role.dispatch', 'Security Tactical Dispatch Portal'),
-      badge: 'Quick Response Team (QRT)',
+      badge: t('role.dispatch_badge', 'Quick Response Team (QRT)'),
       icon: Radio,
-      desc: 'Live incident stream, QRT responder unit deployment, SLA countdown monitor, and patrol status heatmap tracking.',
+      desc: t('role.dispatch_desc', 'Live incident stream, QRT responder unit deployment, SLA countdown monitor, and patrol status heatmap tracking.'),
       color: 'bg-espresso-900 hover:bg-espresso-950 border-espresso-800 text-sand-100',
       titleColor: 'text-white',
       descColor: 'text-sand-300',
@@ -81,9 +81,9 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
     {
       id: 'posh' as UserRole,
       title: t('role.posh', 'POSH & ICC Statutory Committee'),
-      badge: 'Statutory Legal Portal',
+      badge: t('role.posh_badge', 'Statutory Legal Portal'),
       icon: Scale,
-      desc: 'Confidential committee inquiry logs, statutory POSH Act 2013 compliance, encrypted discussion notes, and legal flags.',
+      desc: t('role.posh_desc', 'Confidential committee inquiry logs, statutory POSH Act 2013 compliance, encrypted discussion notes, and legal flags.'),
       color: 'bg-emerald-50/90 hover:bg-emerald-100/80 border-emerald-300 text-emerald-950',
       titleColor: 'text-emerald-950',
       descColor: 'text-emerald-800',
@@ -104,9 +104,9 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
     {
       id: 'admin' as UserRole,
       title: t('role.admin', 'System Admin Prevention Engine'),
-      badge: 'Campus Facilities & Infra',
+      badge: t('role.admin_badge', 'Campus Facilities & Infra'),
       icon: Cpu,
-      desc: 'Dark spot clearance maintenance tickets, high-lumen patrol scheduler, AI risk index heatmap, and infrastructure SLA tracking.',
+      desc: t('role.admin_desc', 'Dark spot clearance maintenance tickets, high-lumen patrol scheduler, AI risk index heatmap, and infrastructure SLA tracking.'),
       color: 'bg-sand-200/90 hover:bg-sand-300/80 border-sand-400 text-espresso-900',
       titleColor: 'text-espresso-900',
       descColor: 'text-espresso-700',
@@ -127,9 +127,9 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
     {
       id: 'superadmin' as UserRole,
       title: t('role.superadmin', 'Super Admin Governance Engine'),
-      badge: 'Institutional Governance',
+      badge: t('role.superadmin_badge', 'Institutional Governance'),
       icon: Key,
-      desc: 'Full audit log trail, institution-wide policy configuration, multi-portal user delegation, and statutory compliance certification.',
+      desc: t('role.superadmin_desc', 'Full audit log trail, institution-wide policy configuration, multi-portal user delegation, and statutory compliance certification.'),
       color: 'bg-terracotta-50/90 hover:bg-terracotta-100/80 border-terracotta-300 text-espresso-900',
       titleColor: 'text-espresso-900',
       descColor: 'text-espresso-800',
@@ -283,10 +283,10 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
                       }}
                       className="px-3.5 py-1.5 rounded-xl bg-espresso-900 text-white hover:bg-terracotta-600 transition-colors shadow-warm-sm flex items-center gap-1 text-[11px]"
                     >
-                      <Zap className="w-3.5 h-3.5 text-terracotta-400" /> Quick Demo Login
+                      <Zap className="w-3.5 h-3.5 text-terracotta-400" /> {t('gateway.quick_demo', 'Quick Demo Login')}
                     </button>
                     <span className="text-espresso-800 group-hover:text-terracotta-600 flex items-center gap-1 transition-colors">
-                      Enter Portal <ArrowRight className="w-4 h-4 text-terracotta-500 group-hover:translate-x-1 transition-transform" />
+                      {t('gateway.enter_portal', 'Enter Portal')} <ArrowRight className="w-4 h-4 text-terracotta-500 group-hover:translate-x-1 transition-transform" />
                     </span>
                   </div>
                 </div>
