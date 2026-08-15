@@ -132,10 +132,16 @@ export const AmbientMetaballs: React.FC<AmbientMetaballsProps> = ({ className = 
 
   return (
     <div className={`fixed inset-0 pointer-events-none z-0 overflow-hidden ${className}`}>
-      {/* 1. Fluid Soothing Light Canvas */}
+      {/* 1. Subtle Architectural Campus Background Watermark Illustration */}
+      <div
+        className="absolute inset-0 bg-center bg-cover bg-no-repeat opacity-[0.06] mix-blend-multiply pointer-events-none filter blur-[0.5px]"
+        style={{ backgroundImage: `url('/images/campus_bg_watermark.png')` }}
+      />
+
+      {/* 2. Fluid Soothing Light Canvas */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
 
-      {/* 2. Soft Grain Noise Texture for Authentic Editorial Warmth */}
+      {/* 3. Soft Grain Noise Texture for Authentic Editorial Warmth */}
       <div className="absolute inset-0 bg-noise opacity-[0.035] mix-blend-multiply pointer-events-none" />
     </div>
   );
