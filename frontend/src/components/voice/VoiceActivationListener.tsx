@@ -156,47 +156,21 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
   if (!isSupported) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 animate-in fade-in slide-in-from-bottom-4">
+    <div className="fixed bottom-4 right-4 z-40 animate-in fade-in slide-in-from-bottom-4 pointer-events-auto">
       <div
-        onClick={toggleListening}
-        className={`flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border shadow-warm-lg text-xs font-semibold backdrop-blur-md transition-all cursor-pointer ${
-          isListening
-            ? 'bg-espresso-900/95 text-sand-100 border-terracotta-500/60 ring-2 ring-terracotta-500/30'
-            : 'bg-terracotta-600 text-white border-terracotta-500 shadow-crimson-glow animate-pulse'
-        }`}
+        className="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border shadow-warm-lg text-xs font-semibold backdrop-blur-md transition-all bg-espresso-900/95 text-sand-100 border-terracotta-500/60 ring-2 ring-terracotta-500/30"
       >
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            toggleListening();
-          }}
-          className={`p-2 rounded-xl transition-transform active:scale-95 flex items-center justify-center shrink-0 ${
-            isListening
-              ? 'bg-terracotta-500 text-white animate-pulse'
-              : 'bg-white text-terracotta-700 shadow-warm-sm'
-          }`}
-          title={isListening ? 'Voice SOS Listening... Say "Help"' : 'Tap to start Voice SOS'}
-        >
-          {isListening ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4 text-terracotta-600" />}
-        </button>
+        <div className="p-2 rounded-xl bg-terracotta-500 text-white animate-pulse flex items-center justify-center shrink-0">
+          <Mic className="w-4 h-4" />
+        </div>
 
         <div className="flex flex-col">
           <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-tight">
-            {isListening ? (
-              <>
-                <span className="w-2 h-2 rounded-full bg-terracotta-400 animate-ping" />
-                <span className="text-terracotta-400 font-mono font-bold">Voice SOS Active</span>
-              </>
-            ) : (
-              <span className="text-white font-extrabold uppercase tracking-wide">Tap Mic to Activate</span>
-            )}
+            <span className="w-2 h-2 rounded-full bg-terracotta-400 animate-ping" />
+            <span className="text-terracotta-400 font-mono font-bold">Voice SOS Active</span>
           </span>
-          <span className="text-[10px] opacity-90 font-normal">
-            {isListening ? (
-              <>Say <strong className="text-white underline">"Help"</strong> or <strong className="text-white underline">"Suraksha"</strong></>
-            ) : (
-              <span>Allow mic access for Voice SOS</span>
-            )}
+          <span className="text-[10px] opacity-90 font-normal text-sand-200">
+            Listening for <strong className="text-white underline">"Help"</strong> or <strong className="text-white underline">"Suraksha"</strong>
           </span>
         </div>
 
