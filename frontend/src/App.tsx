@@ -13,6 +13,7 @@ import { PrivacyProtectionCenter } from './components/modules/PrivacyProtectionC
 import { NotificationDrawer } from './components/modules/NotificationDrawer';
 import { SOSLiquidTakeover } from './components/motion/SOSLiquidTakeover';
 import { AmbientMetaballs } from './components/canvas/AmbientMetaballs';
+import { VoiceActivationListener } from './components/voice/VoiceActivationListener';
 import { LanguageProvider, useLanguage, Language } from './context/LanguageContext';
 
 export type NavTab =
@@ -280,6 +281,9 @@ function MainAppContent() {
           </div>
         </div>
       </footer>
+
+      {/* Hands-Free Voice SOS Command Listener */}
+      <VoiceActivationListener onSOSDispatched={() => setSosOpen(true)} />
 
       {/* Full-Bleed SOS Takeover Modal */}
       <SOSLiquidTakeover isOpen={sosOpen} onClose={() => setSosOpen(false)} />
