@@ -14,6 +14,7 @@ import { NotificationDrawer } from './components/modules/NotificationDrawer';
 import { SOSLiquidTakeover } from './components/motion/SOSLiquidTakeover';
 import { AmbientMetaballs } from './components/canvas/AmbientMetaballs';
 import { VoiceActivationListener } from './components/voice/VoiceActivationListener';
+import { CampusSafetyPermissionModal } from './components/modules/CampusSafetyPermissionModal';
 import { LanguageProvider, useLanguage, Language } from './context/LanguageContext';
 
 export type NavTab =
@@ -281,6 +282,9 @@ function MainAppContent() {
           </div>
         </div>
       </footer>
+
+      {/* Entry Safety Permission Onboarding Modal */}
+      <CampusSafetyPermissionModal />
 
       {/* Hands-Free Voice SOS Command Listener */}
       <VoiceActivationListener onSOSDispatched={() => setSosOpen(true)} />
