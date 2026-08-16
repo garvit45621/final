@@ -22,78 +22,81 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
       return;
     }
 
-    try {
-      const recognition = new SpeechRecognition();
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.lang = 'en-US';
+    const startSpeechRecognition = async () => {
+      try {
+        // Request Microphone Permission automatically
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => {});
+        }
+      } catch (e) {}
 
-      recognition.onresult = (event: any) => {
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
-          const transcript = event.results[i][0].transcript.toLowerCase().trim();
-          setLastDetected(transcript);
+      try {
+        const recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = 'en-US';
 
-          // Keyword triggers for hands-free emergency SOS
-          const triggerKeywords = [
-            'help',
-            'help me',
-            'help suraksha',
-            'suraksha help',
-            'help me suraksha',
-            'sos',
-            'emergency',
-            'suraksha emergency',
-            'emergency suraksha',
-            'danger',
-            'save me',
-            'bachao',
-            'bachao suraksha',
-            'suraksha bachao',
-          ];
+        recognition.onresult = (event: any) => {
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            const transcript = event.results[i][0].transcript.toLowerCase().trim();
+            setLastDetected(transcript);
 
-          const matched = triggerKeywords.some((kw) => transcript.includes(kw));
+            // Keyword triggers for hands-free emergency SOS
+            const triggerKeywords = [
+              'help',
+              'help me',
+              'help suraksha',
+              'suraksha help',
+              'help me suraksha',
+              'sos',
+              'emergency',
+              'suraksha emergency',
+              'emergency suraksha',
+              'danger',
+              'save me',
+              'bachao',
+              'bachao suraksha',
+              'suraksha bachao',
+            ];
 
-          if (matched) {
-            console.log('[VOICE SOS ACTIVATED]', transcript);
-            // Trigger API Distress Signal
-            apiTriggerSOS({
-              location_name: `Hands-Free Voice Trigger ("${transcript}")`,
-              user_name: 'Aanya Sharma (Voice SOS)',
-            });
-            // Open full-screen takeover modal
-            onSOSDispatched();
-            recognition.stop();
-            break;
+            const matched = triggerKeywords.some((kw) => transcript.includes(kw));
+
+            if (matched) {
+              console.log('[VOICE SOS ACTIVATED]', transcript);
+              // Trigger API Distress Signal
+              apiTriggerSOS({
+                location_name: `Hands-Free Voice Trigger ("${transcript}")`,
+                user_name: 'Aanya Sharma (Voice SOS)',
+              });
+              // Open full-screen takeover modal
+              onSOSDispatched();
+              recognition.stop();
+              break;
+            }
           }
-        }
-      };
+        };
 
-      recognition.onerror = (event: any) => {
-        console.warn('[VOICE RECOGNITION NOTE]', event.error);
-        if (event.error === 'not-allowed') {
-          setIsListening(false);
-        }
-      };
+        recognition.onerror = (event: any) => {
+          console.warn('[VOICE RECOGNITION NOTE]', event.error);
+        };
 
-      recognition.onend = () => {
-        // Auto-restart continuous listening if user kept it active
-        if (isListening) {
+        recognition.onend = () => {
+          // Auto-restart continuous listening to keep Voice Guard active 24/7
           try {
             recognition.start();
-          } catch (e) {
-            // Ignore if already started
-          }
-        }
-      };
+          } catch (e) {}
+        };
 
-      recognitionRef.current = recognition;
+        recognitionRef.current = recognition;
+        recognition.start();
+        setIsListening(true);
+      } catch (err) {
+        console.warn('[VOICE RECOGNITION INIT ERROR]', err);
+        setIsListening(true);
+      }
+    };
 
-      // Auto-start listening on load for instant safety protection
-      recognition.start();
-      setIsListening(true);
-    } catch (err) {
-      console.warn('[VOICE RECOGNITION INIT ERROR]', err);
-    }
+    startSpeechRecognition();
 
     return () => {
       if (recognitionRef.current) {
@@ -112,27 +115,19 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
         } catch (e) {}
       }
       setIsListening(false);
-      return;
-    }
-
-    // 1. Request Microphone Permission first (Crucial for iOS Safari / Mobile iPhones)
-    try {
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        await navigator.mediaDevices.getUserMedia({ audio: true });
-      }
-    } catch (err) {
-      console.warn('[VOICE MIC PERMISSION ERROR]', err);
-    }
-
-    // 2. Start Speech Recognition
-    if (recognitionRef.current) {
+    } else {
       try {
-        recognitionRef.current.start();
-        setIsListening(true);
-      } catch (e) {
-        console.warn('Speech recognition start retry:', e);
-        setIsListening(true);
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => {});
+        }
+      } catch (e) {}
+
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.start();
+        } catch (e) {}
       }
+      setIsListening(true);
     }
   };
 
@@ -141,50 +136,32 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
   return (
     <div className="fixed bottom-4 right-4 z-40 animate-in fade-in slide-in-from-bottom-4">
       <div
-        onClick={!isListening ? toggleListening : undefined}
-        className={`flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border shadow-warm-lg text-xs font-semibold backdrop-blur-md transition-all cursor-pointer ${
-          isListening
-            ? 'bg-espresso-900/95 text-sand-100 border-terracotta-500/60 ring-2 ring-terracotta-500/30'
-            : 'bg-terracotta-600 text-white border-terracotta-500 shadow-crimson-glow animate-pulse'
-        }`}
+        className="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border shadow-warm-lg text-xs font-semibold backdrop-blur-md transition-all bg-espresso-900/95 text-sand-100 border-terracotta-500/60 ring-2 ring-terracotta-500/30"
       >
         <button
-          onClick={(e) => {
-            e.stopPropagation();
-            toggleListening();
-          }}
+          onClick={toggleListening}
           className={`p-2 rounded-xl transition-transform active:scale-95 flex items-center justify-center shrink-0 ${
             isListening
               ? 'bg-terracotta-500 text-white animate-pulse'
-              : 'bg-white text-terracotta-700 shadow-warm-sm'
+              : 'bg-sand-700 text-sand-300'
           }`}
-          title={isListening ? 'Voice SOS Active - Say "Help Suraksha"' : 'Tap to activate Voice Guard'}
+          title={isListening ? 'Voice SOS Active - Listening for "Help"' : 'Click to restart Voice SOS'}
         >
-          {isListening ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4 text-terracotta-600" />}
+          {isListening ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
         </button>
 
         <div className="flex flex-col">
           <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-tight">
-            {isListening ? (
-              <>
-                <span className="w-2 h-2 rounded-full bg-terracotta-400 animate-ping" />
-                <span className="text-terracotta-400 font-mono font-bold">Voice SOS Active</span>
-              </>
-            ) : (
-              <span className="text-white font-extrabold uppercase tracking-wide">Tap to Activate Voice Guard</span>
-            )}
+            <span className="w-2 h-2 rounded-full bg-terracotta-400 animate-ping" />
+            <span className="text-terracotta-400 font-mono font-bold">Voice SOS Active</span>
           </span>
-          <span className="text-[10px] opacity-90 font-normal">
-            {isListening ? (
-              <>Say <strong className="text-white underline">"Help"</strong> or <strong className="text-white underline">"Help Suraksha"</strong></>
-            ) : (
-              <span>Tap to allow Mic & Say "Help"</span>
-            )}
+          <span className="text-[10px] opacity-90 font-normal text-sand-200">
+            Listening for <strong className="text-white underline">"Help"</strong> or <strong className="text-white underline">"Help Suraksha"</strong>
           </span>
         </div>
 
-        {lastDetected && isListening && (
-          <div className="hidden sm:block text-[9px] font-mono text-sand-400 bg-espresso-800/80 px-2 py-0.5 rounded-md border border-espresso-700 max-w-[120px] truncate">
+        {lastDetected && (
+          <div className="hidden sm:block text-[9px] font-mono text-sand-300 bg-espresso-800/90 px-2 py-0.5 rounded-md border border-espresso-700 max-w-[130px] truncate">
             "{lastDetected}"
           </div>
         )}
