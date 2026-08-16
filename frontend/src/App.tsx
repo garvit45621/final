@@ -31,7 +31,11 @@ function MainAppContent() {
     role: UserRole;
     name: string;
     id: string;
-  } | null>(null);
+  } | null>({
+    role: 'student',
+    name: 'Aanya Sharma',
+    id: 'BMS-2026-8941',
+  });
 
   const [activeTab, setActiveTab] = useState<NavTab>('hub');
 

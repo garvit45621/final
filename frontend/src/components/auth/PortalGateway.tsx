@@ -249,7 +249,13 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
             return (
               <TiltCard key={p.id} className="h-full">
                 <div
-                  onClick={() => setSelectedRole(p.id)}
+                  onClick={() => {
+                    if (p.id === 'student') {
+                      onLogin('student', p.demoUser);
+                    } else {
+                      setSelectedRole(p.id);
+                    }
+                  }}
                   className={`group p-6 rounded-3xl border-2 transition-all cursor-pointer shadow-warm-sm hover:shadow-warm-lg flex flex-col justify-between h-full ${p.color}`}
                 >
                   <div className="space-y-4">
@@ -259,7 +265,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
                         <Icon className="w-6 h-6" />
                       </div>
                       <span className="text-[10px] font-extrabold uppercase px-3 py-1 rounded-full bg-white text-espresso-800 border border-sand-300 shadow-warm-sm">
-                        {p.badge}
+                        {p.id === 'student' ? 'Direct Access (No Login Required)' : p.badge}
                       </span>
                     </div>
 
@@ -283,10 +289,10 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
                       }}
                       className="px-3.5 py-1.5 rounded-xl bg-espresso-900 text-white hover:bg-terracotta-600 transition-colors shadow-warm-sm flex items-center gap-1 text-[11px]"
                     >
-                      <Zap className="w-3.5 h-3.5 text-terracotta-400" /> {t('gateway.quick_demo', 'Quick Demo Login')}
+                      <Zap className="w-3.5 h-3.5 text-terracotta-400" /> {p.id === 'student' ? 'Direct Access' : t('gateway.quick_demo', 'Quick Demo Login')}
                     </button>
                     <span className="text-espresso-800 group-hover:text-terracotta-600 flex items-center gap-1 transition-colors">
-                      {t('gateway.enter_portal', 'Enter Portal')} <ArrowRight className="w-4 h-4 text-terracotta-500 group-hover:translate-x-1 transition-transform" />
+                      {p.id === 'student' ? 'Open Portal Directly' : t('gateway.enter_portal', 'Enter Portal')} <ArrowRight className="w-4 h-4 text-terracotta-500 group-hover:translate-x-1 transition-transform" />
                     </span>
                   </div>
                 </div>
