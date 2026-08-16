@@ -77,8 +77,9 @@ router.post('/trigger', async (req, res) => {
       // 1. Dispatch SMS
       if (fromPhone) {
         try {
+          const smsBody = `Sent from your Twilio trial account - SURAKSHA EMERGENCY SOS: Student ${alertRecord.user_name} (${alertRecord.user_id}) triggered distress alert at ${alertRecord.location_name}. Live Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}`;
           const smsResult = await client.messages.create({
-            body: sosMessageText,
+            body: smsBody,
             from: fromPhone,
             to: recipientPhone,
           });
@@ -91,21 +92,22 @@ router.post('/trigger', async (req, res) => {
       }
 
       // 2. Dispatch WhatsApp
-      if (fromWhatsApp) {
-        try {
-          const waFrom = fromWhatsApp.startsWith('whatsapp:') ? fromWhatsApp : `whatsapp:${fromWhatsApp}`;
-          const waTo = recipientPhone.startsWith('whatsapp:') ? recipientPhone : `whatsapp:${recipientPhone}`;
-          const waResult = await client.messages.create({
-            body: sosMessageText,
-            from: waFrom,
-            to: waTo,
-          });
-          whatsappStatus = `SENT (SID: ${waResult.sid})`;
-          console.log('[TWILIO WHATSAPP SUCCESS]', waResult.sid);
-        } catch (waErr) {
-          whatsappStatus = `FAILED: ${waErr.message}`;
-          console.error('[TWILIO WHATSAPP ERROR]', waErr.message);
-        }
+      const waSender = fromWhatsApp && fromWhatsApp.includes('+14155238886') ? fromWhatsApp : 'whatsapp:+14155238886';
+      try {
+        const waFrom = waSender.startsWith('whatsapp:') ? waSender : `whatsapp:${waSender}`;
+        const waTo = recipientPhone.startsWith('whatsapp:') ? recipientPhone : `whatsapp:${recipientPhone}`;
+        const waBody = `🚨 SURAKSHA EMERGENCY SOS DISTRESS ALERT 🚨\nStudent: ${alertRecord.user_name} (${alertRecord.user_id})\nLocation: ${alertRecord.location_name}\nGPS Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}\nStatus: QRT Alpha Unit En Route (ETA 90s)`;
+        
+        const waResult = await client.messages.create({
+          body: waBody,
+          from: waFrom,
+          to: waTo,
+        });
+        whatsappStatus = `SENT (SID: ${waResult.sid})`;
+        console.log('[TWILIO WHATSAPP SUCCESS]', waResult.sid);
+      } catch (waErr) {
+        whatsappStatus = `FAILED: ${waErr.message}`;
+        console.error('[TWILIO WHATSAPP ERROR]', waErr.message);
       }
     }
 
