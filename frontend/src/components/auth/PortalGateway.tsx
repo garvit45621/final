@@ -28,7 +28,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
   const [studentId, setStudentId] = useState('BMS-2026-8941');
   const [officerBadge, setOfficerBadge] = useState('QRT-ALPHA-04');
   const [poshToken, setPoshToken] = useState('ICC-DESHMUKH-KEY');
-  const [adminUser, setAdminUser] = useState('admin.estates@bmsit.edu');
+  const [adminUser, setAdminUser] = useState('admin.estates@suraksha.edu');
   const [superKey, setSuperKey] = useState('SUPER-GOV-9900');
 
   const portals = [
@@ -134,7 +134,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
       titleColor: 'text-espresso-900',
       descColor: 'text-espresso-800',
       accentColor: 'bg-terracotta-600 text-white',
-      demoUser: { name: 'Dr. K. V. Ramesh (Principal)', id: 'BMSIT-EXEC-01' },
+      demoUser: { name: 'Dr. K. V. Ramesh (Principal)', id: 'EXEC-GOV-01' },
       previewComponent: (
         <div className="bg-white/90 p-3 rounded-2xl border border-terracotta-200 text-xs space-y-2 text-espresso-900 shadow-warm-sm">
           <div className="flex items-center justify-between text-[11px] font-bold">
@@ -166,7 +166,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
       <div className="relative z-20 max-w-7xl mx-auto w-full bg-espresso-900 text-sand-100 rounded-2xl py-2 px-4 shadow-warm-md flex flex-wrap items-center justify-between gap-3 text-xs mb-4 border border-espresso-800">
         <div className="flex items-center gap-2 font-mono">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          <span className="text-sand-300 font-bold">{t('app.telemetry', 'BMSIT & M Bengaluru Campus Telemetry:')}</span>
+          <span className="text-sand-300 font-bold">{t('app.telemetry', 'Central Bengaluru Campus Telemetry:')}</span>
           <span className="text-terracotta-400">{t('app.active_qrt', 'Active QRT Units: 04')}</span>
           <span className="hidden md:inline text-sand-500">•</span>
           <span className="hidden md:inline text-emerald-400">{t('app.posh_verified', 'POSH Compliance: 100% Verified')}</span>
@@ -212,7 +212,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
                 </span>
               </div>
               <p className="text-xs text-espresso-600 font-semibold mt-1">
-                Campus Safety & Protection Ecosystem • BMSIT & M Bengaluru
+                Campus Safety & Protection Ecosystem • Central Bengaluru Campus
               </p>
             </div>
           </div>
@@ -401,7 +401,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
 
       {/* Footer Credentials */}
       <footer className="relative z-20 max-w-7xl mx-auto w-full text-center text-xs text-espresso-500 pt-4">
-        Statutory POSH Compliance Protocol • BMSIT Bengaluru Campus Safety Shield • Zero-Knowledge Encryption Gateway
+        Statutory POSH Compliance Protocol • Central Bengaluru Campus Safety Shield • Zero-Knowledge Encryption Gateway
       </footer>
     </div>
   );

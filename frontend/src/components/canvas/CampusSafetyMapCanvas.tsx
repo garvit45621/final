@@ -70,7 +70,7 @@ export const CampusSafetyMapCanvas: React.FC<CampusSafetyMapCanvasProps> = ({ on
     },
     {
       id: 'pin-4',
-      name: 'BMSIT Main Admin Lawn Blue-Light Phone',
+      name: 'Main Admin Lawn Blue-Light Phone',
       type: 'bluelight',
       x: 50,
       y: 48,
@@ -82,7 +82,7 @@ export const CampusSafetyMapCanvas: React.FC<CampusSafetyMapCanvasProps> = ({ on
     },
     {
       id: 'pin-5',
-      name: 'BMSIT Food Court Rear Alley (Broken CCTV)',
+      name: 'Food Court Rear Alley (Broken CCTV)',
       type: 'darkspot',
       x: 62,
       y: 68,
@@ -131,7 +131,7 @@ export const CampusSafetyMapCanvas: React.FC<CampusSafetyMapCanvasProps> = ({ on
     let lastTime = 0;
     let step = 0;
 
-    // BMSIT Safe Route Coordinates
+    // Campus Safe Route Coordinates
     const safeRoutePoints = [
       { x: 0.25, y: 0.78 }, // Gate 2
       { x: 0.3, y: 0.55 },  // M Visvesvaraya Block
@@ -140,14 +140,14 @@ export const CampusSafetyMapCanvas: React.FC<CampusSafetyMapCanvasProps> = ({ on
       { x: 0.68, y: 0.38 }, // Gargi Girls Hostel
     ];
 
-    // Actual BMSIT Campus Buildings Layout
-    const bmsitBuildings = [
+    // Actual Campus Buildings Layout
+    const campusBuildings = [
       { label: 'APJ Abdul Kalam Block (ECE/CSE)', x: 0.35, y: 0.15, w: 0.22, h: 0.16 },
       { label: 'BS Kirloskar Block (Mech)', x: 0.12, y: 0.2, w: 0.18, h: 0.16 },
       { label: 'Gargi Girls Hostel Quad', x: 0.65, y: 0.22, w: 0.22, h: 0.26 },
       { label: 'Main Admin Block (Gate 1)', x: 0.42, y: 0.42, w: 0.2, h: 0.16 },
       { label: 'M Visvesvaraya Block (Library)', x: 0.22, y: 0.48, w: 0.18, h: 0.2 },
-      { label: 'BMSIT Food Court & Alley', x: 0.55, y: 0.62, w: 0.18, h: 0.18 },
+      { label: 'Food Court & Alley', x: 0.55, y: 0.62, w: 0.18, h: 0.18 },
       { label: 'Sports Arena & Cricket Oval', x: 0.1, y: 0.52, w: 0.18, h: 0.28 },
     ];
 
@@ -180,13 +180,13 @@ export const CampusSafetyMapCanvas: React.FC<CampusSafetyMapCanvasProps> = ({ on
       }
       ctx.stroke();
 
-      // BMSIT Header Watermark
+      // Campus Header Watermark
       ctx.fillStyle = 'rgba(26, 22, 21, 0.25)';
       ctx.font = 'bold 12px "Playfair Display", Georgia, serif';
-      ctx.fillText('BMSIT & M BENGALURU CAMPUS • 13.1332° N, 77.5670° E', 16, 30);
+      ctx.fillText('CENTRAL BENGALURU CAMPUS • 13.1332° N, 77.5670° E', 16, 30);
 
-      // Render BMSIT Buildings
-      bmsitBuildings.forEach((b) => {
+      // Render Campus Buildings
+      campusBuildings.forEach((b) => {
         const bx = b.x * width;
         const by = b.y * height;
         const bw = b.w * width;

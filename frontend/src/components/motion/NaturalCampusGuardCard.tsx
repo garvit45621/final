@@ -24,7 +24,7 @@ export const NaturalCampusGuardCard: React.FC = () => {
                 Suraksha Guard
               </div>
               <div className="text-[10px] text-espresso-600 font-semibold mt-0.5">
-                BMSIT & M Bengaluru
+                Central Bengaluru Campus
               </div>
             </div>
           </div>

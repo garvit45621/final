@@ -175,7 +175,7 @@ export const StudentSafetyHub: React.FC<StudentSafetyHubProps> = ({ onTriggerSOS
                   className="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-espresso-950/80 via-transparent to-transparent flex items-end p-3 text-[11px] font-bold text-white font-mono">
-                  BMSIT & M Bengaluru Safe Campus Zone
+                  Central Bengaluru Safe Campus Zone
                 </div>
               </div>
             </TiltCard>

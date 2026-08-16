@@ -121,7 +121,7 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
                 <div className="flex items-center justify-between text-xs border-b border-white/15 pb-3">
                   <span className="text-white/70">GPS Telemetry:</span>
                   <span className="font-mono font-bold text-white flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-white/90" /> 13.1332° N, 77.5670° E (BMSIT Yelahanka Gate 2)
+                    <MapPin className="w-3.5 h-3.5 text-white/90" /> 13.1332° N, 77.5670° E (Campus Yelahanka Gate 2)
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs border-b border-white/15 pb-3">

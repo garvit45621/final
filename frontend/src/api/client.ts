@@ -72,11 +72,11 @@ export async function apiTriggerSOS(payload?: SOSDistressPayload) {
     success: true,
     sosAlert: {
       id: `SOS-LOCAL-${Date.now()}`,
-      user_id: payload?.user_id || 'BMS-2026-8941',
+      user_id: payload?.user_id || 'SURAKSHA-2026-8941',
       user_name: payload?.user_name || 'Aanya Sharma',
       latitude: payload?.latitude || 13.1332,
       longitude: payload?.longitude || 77.5670,
-      location_name: payload?.location_name || 'BMSIT Yelahanka Gate 2',
+      location_name: payload?.location_name || 'Campus Yelahanka Gate 2',
       status: 'ACTIVE_DISPATCH',
       assigned_unit: 'Officer Vikram S. (QRT Alpha)',
       eta_seconds: 90,

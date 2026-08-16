@@ -20,11 +20,11 @@ router.post('/trigger', (req, res) => {
   const id = `SOS-${Date.now()}`;
   const alertRecord = {
     id,
-    user_id: user_id || 'BMS-2026-8941',
+    user_id: user_id || 'SURAKSHA-2026-8941',
     user_name: user_name || 'Aanya Sharma',
     latitude: latitude || 13.1332,
     longitude: longitude || 77.5670,
-    location_name: location_name || 'BMSIT Yelahanka Gate 2',
+    location_name: location_name || 'Campus Yelahanka Gate 2',
     status: 'ACTIVE_DISPATCH',
     assigned_unit: 'Officer Vikram S. (QRT Alpha)',
     eta_seconds: 90,

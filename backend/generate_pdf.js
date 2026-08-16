@@ -18,7 +18,7 @@ const TEXT_MUTED = '#6B7280';
 doc.rect(0, 0, 595, 110).fill(SECONDARY);
 doc.fillColor('#FFFFFF').fontSize(22).font('Helvetica-Bold').text('SURAKSHA', 40, 30);
 doc.fontSize(11).font('Helvetica').text('Campus Safety & Protection Ecosystem — Technical Specification', 40, 58);
-doc.fontSize(9).fillColor('#D1D5DB').text('Institution: BMSIT & M Bengaluru • Date: August 14, 2026 • Version 1.0.0', 40, 75);
+doc.fontSize(9).fillColor('#D1D5DB').text('Institution: Central Bengaluru Campus • Date: August 14, 2026 • Version 1.0.0', 40, 75);
 
 // Reset y position below header
 doc.y = 125;
