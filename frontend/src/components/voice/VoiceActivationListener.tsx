@@ -66,11 +66,38 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
 
           if (hasTrigger) {
             console.log('[VOICE SOS ACTIVATED]', cleaned);
-            apiTriggerSOS({
-              location_name: `Voice SOS Trigger ("${cleaned}")`,
-              user_name: 'Aanya Sharma (Voice SOS)',
-            });
-            onSOSDispatched();
+            
+            // Helper function to dispatch SOS with coordinates
+            const dispatchWithCoords = (lat: number, lng: number, locName: string) => {
+              apiTriggerSOS({
+                user_id: 'BMS-2026-8941',
+                user_name: 'Aanya Sharma',
+                latitude: lat,
+                longitude: lng,
+                location_name: locName,
+                target_phone: '+918079041997',
+              });
+              onSOSDispatched();
+            };
+
+            // Fetch live device GPS location
+            if (navigator.geolocation) {
+              navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                  const lat = Number(pos.coords.latitude.toFixed(4));
+                  const lng = Number(pos.coords.longitude.toFixed(4));
+                  dispatchWithCoords(lat, lng, `GPS Telemetry: ${lat}° N, ${lng}° E (Voice SOS: "${cleaned}")`);
+                },
+                (err) => {
+                  console.warn('[GPS FALLBACK]', err.message);
+                  dispatchWithCoords(13.1332, 77.5670, `Voice SOS Trigger ("${cleaned}") - Yelahanka Gate 2`);
+                },
+                { enableHighAccuracy: true, timeout: 5000 }
+              );
+            } else {
+              dispatchWithCoords(13.1332, 77.5670, `Voice SOS Trigger ("${cleaned}") - Yelahanka Gate 2`);
+            }
+
             try {
               recognition.stop();
             } catch (e) {}

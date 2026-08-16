@@ -8,6 +8,7 @@ export interface SOSDistressPayload {
   latitude?: number;
   longitude?: number;
   location_name?: string;
+  target_phone?: string;
 }
 
 export interface IncidentPayload {
