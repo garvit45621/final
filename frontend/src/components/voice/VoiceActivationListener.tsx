@@ -35,12 +35,18 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
 
           // Keyword triggers for hands-free emergency SOS
           const triggerKeywords = [
+            'help',
+            'help me',
             'help suraksha',
             'suraksha help',
             'help me suraksha',
+            'sos',
+            'emergency',
             'suraksha emergency',
             'emergency suraksha',
-            'help help',
+            'danger',
+            'save me',
+            'bachao',
             'bachao suraksha',
             'suraksha bachao',
           ];
@@ -51,7 +57,7 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
             console.log('[VOICE SOS ACTIVATED]', transcript);
             // Trigger API Distress Signal
             apiTriggerSOS({
-              location_name: 'Hands-Free Voice Trigger ("Help Suraksha")',
+              location_name: `Hands-Free Voice Trigger ("${transcript}")`,
               user_name: 'Aanya Sharma (Voice SOS)',
             });
             // Open full-screen takeover modal
@@ -148,7 +154,7 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
             )}
           </span>
           <span className="text-[10px] text-sand-400 font-normal">
-            Say <strong className="text-white underline">"Help Suraksha"</strong> to trigger
+            Say <strong className="text-white underline">"Help"</strong> or <strong className="text-white underline">"Help Suraksha"</strong> to trigger
           </span>
         </div>
 
