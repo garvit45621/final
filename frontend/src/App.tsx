@@ -187,13 +187,15 @@ function MainAppContent() {
               <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-crimson-500 rounded-full animate-ping" />
             </button>
 
-            {/* Emergency SOS Trigger Button */}
-            <button
-              onClick={() => setSosOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 bg-crimson-500 hover:bg-crimson-600 text-white rounded-2xl font-bold text-xs shadow-crimson-glow transition-all hover:scale-105"
-            >
-              <AlertTriangle className="w-4 h-4 animate-pulse" /> <span className="hidden sm:inline">SOS</span> {t('app.sos_btn', 'Emergency')}
-            </button>
+            {/* Emergency SOS Trigger Button (Student Portal Exclusively) */}
+            {authenticatedUser.role === 'student' && (
+              <button
+                onClick={() => setSosOpen(true)}
+                className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 bg-crimson-500 hover:bg-crimson-600 text-white rounded-2xl font-bold text-xs shadow-crimson-glow transition-all hover:scale-105"
+              >
+                <AlertTriangle className="w-4 h-4 animate-pulse" /> <span className="hidden sm:inline">SOS</span> {t('app.sos_btn', 'Emergency')}
+              </button>
+            )}
 
             {/* Switch Portal / Logout Button */}
             <button
@@ -253,14 +255,16 @@ function MainAppContent() {
           );
         })}
 
-        {/* SOS Touch Button in Mobile Bottom Bar */}
-        <button
-          onClick={() => setSosOpen(true)}
-          className="flex flex-col items-center justify-center p-2 rounded-2xl bg-crimson-500 text-white font-bold shadow-crimson-glow animate-pulse"
-        >
-          <AlertTriangle className="w-5 h-5" />
-          <span className="text-[9px] uppercase font-black">SOS</span>
-        </button>
+        {/* SOS Touch Button in Mobile Bottom Bar (Student Portal Exclusively) */}
+        {authenticatedUser.role === 'student' && (
+          <button
+            onClick={() => setSosOpen(true)}
+            className="flex flex-col items-center justify-center p-2 rounded-2xl bg-crimson-500 text-white font-bold shadow-crimson-glow animate-pulse"
+          >
+            <AlertTriangle className="w-5 h-5" />
+            <span className="text-[9px] uppercase font-black">SOS</span>
+          </button>
+        )}
       </div>
 
       {/* Editorial Platform Footer */}
@@ -279,14 +283,19 @@ function MainAppContent() {
         </div>
       </footer>
 
-      {/* Entry Safety Permission Onboarding Modal */}
-      <CampusSafetyPermissionModal />
+      {/* Student Portal Exclusive Features */}
+      {authenticatedUser.role === 'student' && (
+        <>
+          {/* Entry Safety Permission Onboarding Modal */}
+          <CampusSafetyPermissionModal />
 
-      {/* Hands-Free Voice SOS Command Listener */}
-      <VoiceActivationListener onSOSDispatched={() => setSosOpen(true)} />
+          {/* Hands-Free Voice SOS Command Listener */}
+          <VoiceActivationListener onSOSDispatched={() => setSosOpen(true)} />
 
-      {/* Full-Bleed SOS Takeover Modal */}
-      <SOSLiquidTakeover isOpen={sosOpen} onClose={() => setSosOpen(false)} />
+          {/* Full-Bleed SOS Takeover Modal */}
+          <SOSLiquidTakeover isOpen={sosOpen} onClose={() => setSosOpen(false)} />
+        </>
+      )}
 
       {/* Real-time Notification Drawer */}
       <NotificationDrawer isOpen={notifOpen} onClose={() => setNotifOpen(false)} />
