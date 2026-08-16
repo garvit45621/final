@@ -1,7 +1,22 @@
 import express from 'express';
 import db from '../db.js';
+import twilio from 'twilio';
 
 const router = express.Router();
+
+// Helper to initialize Twilio client safely
+function getTwilioClient() {
+  const accountSid = process.env.TWILIO_ACCOUNT_SID;
+  const authToken = process.env.TWILIO_AUTH_TOKEN;
+  if (accountSid && authToken && accountSid.startsWith('AC')) {
+    try {
+      return twilio(accountSid, authToken);
+    } catch (e) {
+      console.warn('[TWILIO] Initialization warning:', e.message);
+    }
+  }
+  return null;
+}
 
 // GET /api/sos/active - List active SOS distress alerts
 router.get('/active', (req, res) => {
@@ -13,9 +28,9 @@ router.get('/active', (req, res) => {
   }
 });
 
-// POST /api/sos/trigger - Trigger 1-Touch SOS Distress
-router.post('/trigger', (req, res) => {
-  const { user_id, user_name, latitude, longitude, location_name } = req.body;
+// POST /api/sos/trigger - Trigger 1-Touch SOS Distress Signal (Sends DB log + Twilio SMS & WhatsApp)
+router.post('/trigger', async (req, res) => {
+  const { user_id, user_name, latitude, longitude, location_name, target_phone } = req.body;
 
   const id = `SOS-${Date.now()}`;
   const alertRecord = {
@@ -47,7 +62,62 @@ router.post('/trigger', (req, res) => {
       alertRecord.eta_seconds
     );
 
-    return res.status(201).json({ success: true, sosAlert: alertRecord });
+    // --- TWILIO SMS & WHATSAPP DISPATCH ---
+    const client = getTwilioClient();
+    const fromPhone = process.env.TWILIO_PHONE_NUMBER;
+    const fromWhatsApp = process.env.TWILIO_WHATSAPP_NUMBER;
+    const recipientPhone = target_phone || process.env.EMERGENCY_RECIPIENT_PHONE || '+918079041997';
+
+    let smsStatus = 'SKIPPED (Missing credentials or phone number)';
+    let whatsappStatus = 'SKIPPED (Missing credentials or whatsapp number)';
+
+    if (client) {
+      const sosMessageText = `🚨 SURAKSHA EMERGENCY SOS DISTRESS ALERT 🚨\nStudent: ${alertRecord.user_name} (${alertRecord.user_id})\nLocation: ${alertRecord.location_name}\nGPS Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}\nStatus: QRT Alpha Unit En Route (ETA 90s)`;
+
+      // 1. Dispatch SMS
+      if (fromPhone) {
+        try {
+          const smsResult = await client.messages.create({
+            body: sosMessageText,
+            from: fromPhone,
+            to: recipientPhone,
+          });
+          smsStatus = `SENT (SID: ${smsResult.sid})`;
+          console.log('[TWILIO SMS SUCCESS]', smsResult.sid);
+        } catch (smsErr) {
+          smsStatus = `FAILED: ${smsErr.message}`;
+          console.error('[TWILIO SMS ERROR]', smsErr.message);
+        }
+      }
+
+      // 2. Dispatch WhatsApp
+      if (fromWhatsApp) {
+        try {
+          const waFrom = fromWhatsApp.startsWith('whatsapp:') ? fromWhatsApp : `whatsapp:${fromWhatsApp}`;
+          const waTo = recipientPhone.startsWith('whatsapp:') ? recipientPhone : `whatsapp:${recipientPhone}`;
+          const waResult = await client.messages.create({
+            body: sosMessageText,
+            from: waFrom,
+            to: waTo,
+          });
+          whatsappStatus = `SENT (SID: ${waResult.sid})`;
+          console.log('[TWILIO WHATSAPP SUCCESS]', waResult.sid);
+        } catch (waErr) {
+          whatsappStatus = `FAILED: ${waErr.message}`;
+          console.error('[TWILIO WHATSAPP ERROR]', waErr.message);
+        }
+      }
+    }
+
+    return res.status(201).json({
+      success: true,
+      sosAlert: alertRecord,
+      dispatchAlerts: {
+        sms: smsStatus,
+        whatsapp: whatsappStatus,
+        recipient: recipientPhone,
+      },
+    });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
