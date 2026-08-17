@@ -44,74 +44,13 @@ export const SecurityDispatchDashboard: React.FC = () => {
   ];
 
   const [assignedUnitObj, setAssignedUnitObj] = useState(qrtUnits[0]);
+  const [incidents, setIncidents] = useState<any[]>([]);
 
-  const defaultIncidents = [
-    {
-      id: 'INC-9002',
-      title: 'South Engineering Gate SOS Signal',
-      category: 'SOS Distress Signal',
-      severity: 'critical',
-      location: 'South Engineering Gate (13.0827° N, 80.2707° E)',
-      helpOriginLocation: 'QRT Command Post 1 - Main Gate (13.1310° N, 77.5650° E)',
-      helpOriginName: 'QRT Command Post 1 - Main Gate',
-      helpOriginCoords: '13.1310° N, 77.5650° E',
-      transitDistance: '420 meters (ETA 90s)',
-      time: '2 mins ago',
-      slaCountdown: '00:45',
-      slaBreached: false,
-      lifecycle: 'Assigned',
-      assignedOfficer: 'Officer Vikram S. (QRT Alpha)',
-      caller: 'Anonymous Telemetry (Tier 1)',
-      aiScore: 98,
-      notes: 'Active panic button broadcast from mobile app.',
-    },
-    {
-      id: 'INC-8941',
-      title: 'North Library Pathway Stalking Incident',
-      category: 'Stalking & Following',
-      severity: 'high',
-      location: 'North Library Rear Corridor (13.1340° N, 77.5680° E)',
-      helpOriginLocation: 'North Campus Library Security Bay (13.1345° N, 77.5682° E)',
-      helpOriginName: 'North Campus Library Security Bay',
-      helpOriginCoords: '13.1345° N, 77.5682° E',
-      transitDistance: '120 meters (ETA 45s)',
-      time: '14 mins ago',
-      slaCountdown: '04:15',
-      slaBreached: false,
-      lifecycle: 'Under Review',
-      assignedOfficer: 'Unassigned',
-      caller: 'Confidential Case File #8941',
-      aiScore: 78,
-      notes: 'Student reported persistent trailing by non-university individual.',
-    },
-    {
-      id: 'INC-8810',
-      title: 'Cyber Harassment Account Threat',
-      category: 'Cyber Harassment',
-      severity: 'medium',
-      location: 'Digital Student Portal (13.1332° N, 77.5670° E)',
-      helpOriginLocation: 'Central IT & Cyber Safety Cell (13.1330° N, 77.5668° E)',
-      helpOriginName: 'Central IT & Cyber Safety Cell',
-      helpOriginCoords: '13.1330° N, 77.5668° E',
-      transitDistance: 'Direct Network Relay',
-      time: '1 hour ago',
-      slaCountdown: '18:30',
-      slaBreached: false,
-      lifecycle: 'Response Initiated',
-      assignedOfficer: 'Priya Verma (Cyber Safety Unit)',
-      caller: 'Identified (R. Sharma, CS-22)',
-      aiScore: 45,
-      notes: 'Screenshot evidence logged in vault.',
-    },
-  ];
-
-  const [incidents, setIncidents] = useState<any[]>(defaultIncidents);
-
-  // Sync active backend SOS alerts on mount & set default selected incident
+  // Sync active backend SOS alerts on mount & on interval (polling for real live SOS alerts)
   useEffect(() => {
     async function loadAlerts() {
       const fetched = await apiFetchActiveSOSAlerts();
-      if (fetched && fetched.length > 0) {
+      if (fetched && Array.isArray(fetched)) {
         const mapped = fetched.map((alert: any) => ({
           id: alert.id,
           title: `Active SOS Distress Signal - ${alert.user_name}`,
@@ -124,30 +63,36 @@ export const SecurityDispatchDashboard: React.FC = () => {
             ? alert.help_origin_location.split('(')[1].replace(')', '')
             : '13.1310° N, 77.5650° E',
           transitDistance: alert.transit_distance || '420 meters (ETA 90s)',
-          time: 'Just Now',
+          time: alert.created_at ? new Date(alert.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just Now',
           slaCountdown: '01:00',
           slaBreached: false,
           lifecycle: alert.status || 'Active Dispatch',
           assignedOfficer: alert.assigned_unit || 'Officer Vikram S. (QRT Alpha)',
           caller: `Student (${alert.user_name || 'Aanya Sharma'})`,
           aiScore: 99,
-          notes: 'Active SOS telemetry received from mobile device.',
+          notes: 'Real SOS emergency telemetry received from live trigger device.',
         }));
+
         setIncidents((prev) => {
-          const combined = [...mapped];
+          // Preserve user-updated lifecycle stages for active alerts
+          const updated = mapped.map((newItem: any) => {
+            const existing = prev.find((p) => p.id === newItem.id);
+            return existing ? { ...newItem, lifecycle: existing.lifecycle, assignedOfficer: existing.assignedOfficer } : newItem;
+          });
+          // Also keep any freshly triggered local SOS alerts that might not have landed in DB yet
           prev.forEach((item) => {
-            if (!combined.some((c) => c.id === item.id)) {
-              combined.push(item);
+            if (!updated.some((u: any) => u.id === item.id)) {
+              updated.push(item);
             }
           });
-          return combined;
+          return updated;
         });
-        if (mapped.length > 0) {
-          setSelectedIncident(mapped[0]);
-        }
       }
     }
+
     loadAlerts();
+    const pollInterval = setInterval(loadAlerts, 3000);
+    return () => clearInterval(pollInterval);
   }, []);
 
   useEffect(() => {
@@ -160,7 +105,7 @@ export const SecurityDispatchDashboard: React.FC = () => {
     const newId = `SOS-${Date.now().toString().slice(-4)}`;
     const newRecord = {
       id: newId,
-      title: 'Voice / Emergency SOS Signal Triggered',
+      title: 'Voice / Touch Emergency SOS Signal',
       category: 'SOS Distress Signal',
       severity: 'critical',
       location: 'South Engineering Gate (13.0827° N, 80.2707° E)',
@@ -173,9 +118,9 @@ export const SecurityDispatchDashboard: React.FC = () => {
       slaBreached: false,
       lifecycle: 'Active Dispatch',
       assignedOfficer: 'Officer Vikram S. (QRT Alpha)',
-      caller: 'Live Distress Broadcast',
+      caller: 'Live Student SOS',
       aiScore: 99,
-      notes: 'Live SOS telemetry received from mobile device. Help dispatched from QRT Post #1.',
+      notes: 'Real SOS telemetry received. Responder help dispatched from QRT Post #1.',
     };
 
     try {
@@ -187,7 +132,7 @@ export const SecurityDispatchDashboard: React.FC = () => {
         transit_distance: newRecord.transitDistance,
       });
     } catch (e) {
-      console.warn('Backend offline, using local dispatch update');
+      console.warn('Backend offline, adding to live dashboard stream');
     }
 
     setIncidents((prev) => [newRecord, ...prev]);
@@ -294,7 +239,7 @@ CONFIDENTIAL - OFFICIAL CAMPUS SECURITY DISPATCH LOG
               onClick={handleSimulateLiveSOS}
               className="flex items-center gap-2 px-4 py-2.5 bg-crimson-600 hover:bg-crimson-700 text-white rounded-2xl text-xs font-bold transition-all shadow-warm-md border border-crimson-400/40"
             >
-              <AlertTriangle className="w-4 h-4 animate-pulse" /> Trigger Live SOS & Test Help Origin
+              <AlertTriangle className="w-4 h-4 animate-pulse" /> Trigger Real SOS Alert & Test Telemetry
             </button>
           </div>
         </div>
@@ -306,7 +251,9 @@ CONFIDENTIAL - OFFICIAL CAMPUS SECURITY DISPATCH LOG
           </div>
           <div className="flex items-center gap-3">
             <div className="bg-espresso-800 p-4 rounded-2xl border border-espresso-700 text-center">
-              <div className="font-mono font-bold text-2xl text-crimson-400">01</div>
+              <div className="font-mono font-bold text-2xl text-crimson-400">
+                {incidents.length.toString().padStart(2, '0')}
+              </div>
               <div className="text-[10px] text-sand-400 uppercase tracking-wider">Active SOS</div>
             </div>
             <div className="bg-espresso-800 p-4 rounded-2xl border border-espresso-700 text-center">
@@ -324,77 +271,97 @@ CONFIDENTIAL - OFFICIAL CAMPUS SECURITY DISPATCH LOG
           <div className="flex items-center justify-between">
             <h3 className="font-serif text-xl font-bold text-espresso-900">Live Incident & QRT Stream</h3>
             <div className="flex items-center gap-2 text-xs font-semibold text-espresso-600">
-              <Filter className="w-4 h-4 text-terracotta-500" /> Sorted by Severity & SLA Urgency
+              <Filter className="w-4 h-4 text-terracotta-500" /> Sorted by Real SOS Signals & Severity
             </div>
           </div>
 
           <div className="space-y-4">
-            {incidents.map((inc) => (
-              <div
-                key={inc.id}
-                onClick={() => setSelectedIncident(inc)}
-                className={`p-6 rounded-3xl border transition-all cursor-pointer ${
-                  selectedIncident?.id === inc.id
-                    ? 'border-terracotta-500 bg-white ring-2 ring-terracotta-500/20 shadow-warm-md'
-                    : 'border-sand-300 bg-white hover:border-sand-400 shadow-warm-sm'
-                }`}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-4 mb-3">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="font-mono text-xs font-bold text-terracotta-600">{inc.id}</span>
-                      <span
-                        className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${
-                          inc.severity === 'critical'
-                            ? 'bg-crimson-100 text-crimson-800 border border-crimson-200'
-                            : inc.severity === 'high'
-                            ? 'bg-ochre-100 text-ochre-800 border border-ochre-200'
-                            : 'bg-emerald-100 text-emerald-800'
-                        }`}
-                      >
-                        {inc.severity} priority • AI Score {inc.aiScore}
+            {incidents.length === 0 ? (
+              <div className="bg-sand-50 p-10 rounded-3xl border border-dashed border-sand-300 text-center space-y-4">
+                <div className="w-16 h-16 bg-sand-200 text-terracotta-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
+                  <Radio className="w-8 h-8 animate-pulse text-crimson-500" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="font-serif text-lg font-bold text-espresso-900">No Active Real SOS Signals Right Now</h4>
+                  <p className="text-xs text-espresso-600 max-w-md mx-auto">
+                    Standing by for real live emergency SOS distress signals. When a student triggers an SOS alert via touch or voice, real telemetry reports with live Help Origin locations will appear here in real-time.
+                  </p>
+                </div>
+                <button
+                  onClick={handleSimulateLiveSOS}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-crimson-600 hover:bg-crimson-700 text-white rounded-2xl text-xs font-bold transition-all shadow-warm-md"
+                >
+                  <AlertTriangle className="w-4 h-4" /> Trigger Real SOS Alert & Test Telemetry
+                </button>
+              </div>
+            ) : (
+              incidents.map((inc) => (
+                <div
+                  key={inc.id}
+                  onClick={() => setSelectedIncident(inc)}
+                  className={`p-6 rounded-3xl border transition-all cursor-pointer ${
+                    selectedIncident?.id === inc.id
+                      ? 'border-terracotta-500 bg-white ring-2 ring-terracotta-500/20 shadow-warm-md'
+                      : 'border-sand-300 bg-white hover:border-sand-400 shadow-warm-sm'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-4 mb-3">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="font-mono text-xs font-bold text-terracotta-600">{inc.id}</span>
+                        <span
+                          className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${
+                            inc.severity === 'critical'
+                              ? 'bg-crimson-100 text-crimson-800 border border-crimson-200'
+                              : inc.severity === 'high'
+                              ? 'bg-ochre-100 text-ochre-800 border border-ochre-200'
+                              : 'bg-emerald-100 text-emerald-800'
+                          }`}
+                        >
+                          {inc.severity} priority • AI Score {inc.aiScore}
+                        </span>
+                      </div>
+                      <h4 className="font-serif text-lg font-bold text-espresso-900">{inc.title}</h4>
+                    </div>
+
+                    {/* SLA Countdown Timer */}
+                    <div className="text-right">
+                      <div className="flex items-center gap-1 font-mono text-xs font-bold text-crimson-600 bg-crimson-50 px-2.5 py-1 rounded-lg border border-crimson-100">
+                        <Clock className="w-3.5 h-3.5" /> SLA: {inc.slaCountdown}
+                      </div>
+                      <span className="text-[10px] text-espresso-400">{inc.time}</span>
+                    </div>
+                  </div>
+
+                  {/* Target SOS Location */}
+                  <div className="text-xs text-espresso-700 flex items-center gap-1.5 mb-2">
+                    <MapPin className="w-3.5 h-3.5 text-crimson-500 shrink-0" />
+                    <span className="font-semibold text-espresso-900">Distress Target:</span> {inc.location}
+                  </div>
+
+                  {/* Help Origin Location Badge */}
+                  <div className="text-xs text-espresso-700 flex items-center gap-1.5 mb-4 bg-sand-50 p-2.5 rounded-xl border border-sand-200">
+                    <Navigation className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span className="font-semibold text-espresso-900">Help Came From (Origin):</span>
+                    <span className="font-mono text-espresso-700 truncate">{inc.helpOriginLocation}</span>
+                  </div>
+
+                  {/* Lifecycle Pipeline Progress */}
+                  <div className="flex items-center justify-between pt-3 border-t border-sand-200 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="text-espresso-400">Status:</span>
+                      <span className="font-bold text-espresso-900 bg-sand-100 px-2.5 py-0.5 rounded-md">
+                        {inc.lifecycle}
                       </span>
                     </div>
-                    <h4 className="font-serif text-lg font-bold text-espresso-900">{inc.title}</h4>
-                  </div>
-
-                  {/* SLA Countdown Timer */}
-                  <div className="text-right">
-                    <div className="flex items-center gap-1 font-mono text-xs font-bold text-crimson-600 bg-crimson-50 px-2.5 py-1 rounded-lg border border-crimson-100">
-                      <Clock className="w-3.5 h-3.5" /> SLA: {inc.slaCountdown}
+                    <div className="flex items-center gap-2">
+                      <span className="text-espresso-400">Assigned Unit:</span>
+                      <span className="font-semibold text-terracotta-700">{inc.assignedOfficer}</span>
                     </div>
-                    <span className="text-[10px] text-espresso-400">{inc.time}</span>
                   </div>
                 </div>
-
-                {/* Target SOS Location */}
-                <div className="text-xs text-espresso-700 flex items-center gap-1.5 mb-2">
-                  <MapPin className="w-3.5 h-3.5 text-crimson-500 shrink-0" />
-                  <span className="font-semibold text-espresso-900">Distress Target:</span> {inc.location}
-                </div>
-
-                {/* Help Origin Location Badge */}
-                <div className="text-xs text-espresso-700 flex items-center gap-1.5 mb-4 bg-sand-50 p-2.5 rounded-xl border border-sand-200">
-                  <Navigation className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span className="font-semibold text-espresso-900">Help Came From (Origin):</span>
-                  <span className="font-mono text-espresso-700 truncate">{inc.helpOriginLocation}</span>
-                </div>
-
-                {/* Lifecycle Pipeline Progress */}
-                <div className="flex items-center justify-between pt-3 border-t border-sand-200 text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="text-espresso-400">Status:</span>
-                    <span className="font-bold text-espresso-900 bg-sand-100 px-2.5 py-0.5 rounded-md">
-                      {inc.lifecycle}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-espresso-400">Assigned Unit:</span>
-                    <span className="font-semibold text-terracotta-700">{inc.assignedOfficer}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
 
