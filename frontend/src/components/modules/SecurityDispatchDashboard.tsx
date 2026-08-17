@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, AlertTriangle, Clock, MapPin, CheckCircle2, ChevronRight, UserPlus, Phone, Radio, Filter, ArrowUpRight, Navigation, FileText, Copy, Check, ExternalLink, RefreshCw } from 'lucide-react';
+import { Shield, AlertTriangle, Clock, MapPin, CheckCircle2, ChevronRight, UserPlus, Phone, Radio, Filter, ArrowUpRight, Navigation, FileText, Copy, Check, ExternalLink, RefreshCw, Trash2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { apiTriggerSOS, apiFetchActiveSOSAlerts } from '../../api/client';
+import { apiTriggerSOS, apiFetchActiveSOSAlerts, apiResolveSOS, apiClearAllSOS } from '../../api/client';
 
 export const SecurityDispatchDashboard: React.FC = () => {
   const { t } = useLanguage();
@@ -47,49 +47,48 @@ export const SecurityDispatchDashboard: React.FC = () => {
   const [incidents, setIncidents] = useState<any[]>([]);
 
   // Sync active backend SOS alerts on mount & on interval (polling for real live SOS alerts)
-  useEffect(() => {
-    async function loadAlerts() {
-      const fetched = await apiFetchActiveSOSAlerts();
-      if (fetched && Array.isArray(fetched)) {
-        const mapped = fetched.map((alert: any) => ({
-          id: alert.id,
-          title: `Active SOS Distress Signal - ${alert.user_name}`,
-          category: 'SOS Distress Signal',
-          severity: 'critical',
-          location: alert.location_name || 'Campus Yelahanka Gate 2 (13.1332° N, 77.5670° E)',
-          helpOriginLocation: alert.help_origin_location || 'QRT Command Post 1 - Main Gate (13.1310° N, 77.5650° E)',
-          helpOriginName: (alert.help_origin_location || 'QRT Command Post 1 - Main Gate').split('(')[0].trim(),
-          helpOriginCoords: alert.help_origin_location?.includes('(')
-            ? alert.help_origin_location.split('(')[1].replace(')', '')
-            : '13.1310° N, 77.5650° E',
-          transitDistance: alert.transit_distance || '420 meters (ETA 90s)',
-          time: alert.created_at ? new Date(alert.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just Now',
-          slaCountdown: '01:00',
-          slaBreached: false,
-          lifecycle: alert.status || 'Active Dispatch',
-          assignedOfficer: alert.assigned_unit || 'Officer Vikram S. (QRT Alpha)',
-          caller: `Student (${alert.user_name || 'Aanya Sharma'})`,
-          aiScore: 99,
-          notes: 'Real SOS emergency telemetry received from live trigger device.',
-        }));
+  const loadAlerts = async () => {
+    const fetched = await apiFetchActiveSOSAlerts();
+    if (fetched && Array.isArray(fetched)) {
+      const mapped = fetched.map((alert: any) => ({
+        id: alert.id,
+        title: `Active SOS Distress Signal - ${alert.user_name}`,
+        category: 'SOS Distress Signal',
+        severity: 'critical',
+        location: alert.location_name || 'Campus Yelahanka Gate 2 (13.1332° N, 77.5670° E)',
+        helpOriginLocation: alert.help_origin_location || 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
+        helpOriginName: (alert.help_origin_location || 'QRT Command Base #1 - Main Gate').split('(')[0].trim(),
+        helpOriginCoords: alert.help_origin_location?.includes('(')
+          ? alert.help_origin_location.split('(')[1].replace(')', '')
+          : '13.1310° N, 77.5650° E',
+        transitDistance: alert.transit_distance || '420 meters (ETA 90s)',
+        time: alert.created_at ? new Date(alert.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just Now',
+        slaCountdown: '01:00',
+        slaBreached: false,
+        lifecycle: alert.status || 'Active Dispatch',
+        assignedOfficer: alert.assigned_unit || 'Officer Vikram S. (QRT Alpha)',
+        caller: `Student (${alert.user_name || 'Aanya Sharma'})`,
+        aiScore: 99,
+        notes: 'Real SOS emergency telemetry received from live trigger device.',
+      }));
 
-        setIncidents((prev) => {
-          // Preserve user-updated lifecycle stages for active alerts
-          const updated = mapped.map((newItem: any) => {
-            const existing = prev.find((p) => p.id === newItem.id);
-            return existing ? { ...newItem, lifecycle: existing.lifecycle, assignedOfficer: existing.assignedOfficer } : newItem;
-          });
-          // Also keep any freshly triggered local SOS alerts that might not have landed in DB yet
-          prev.forEach((item) => {
-            if (!updated.some((u: any) => u.id === item.id)) {
-              updated.push(item);
-            }
-          });
-          return updated;
+      setIncidents((prev) => {
+        // Filter out resolved or cancelled alerts
+        const updated = mapped.map((newItem: any) => {
+          const existing = prev.find((p) => p.id === newItem.id);
+          return existing ? { ...newItem, lifecycle: existing.lifecycle, assignedOfficer: existing.assignedOfficer } : newItem;
         });
-      }
+        prev.forEach((item) => {
+          if (!updated.some((u: any) => u.id === item.id) && item.lifecycle !== 'Resolved' && item.lifecycle !== 'RESOLVED') {
+            updated.push(item);
+          }
+        });
+        return updated.filter((item: any) => item.lifecycle !== 'Resolved' && item.lifecycle !== 'RESOLVED');
+      });
     }
+  };
 
+  useEffect(() => {
     loadAlerts();
     const pollInterval = setInterval(loadAlerts, 3000);
     return () => clearInterval(pollInterval);
@@ -139,7 +138,32 @@ export const SecurityDispatchDashboard: React.FC = () => {
     setSelectedIncident(newRecord);
   };
 
+  const handleResolveSOS = async (id: string) => {
+    try {
+      await apiResolveSOS(id);
+    } catch (e) {}
+
+    setIncidents((prev) => prev.filter((inc) => inc.id !== id));
+    if (selectedIncident && selectedIncident.id === id) {
+      setSelectedIncident(null);
+    }
+  };
+
+  const handleClearAllSOS = async () => {
+    try {
+      await apiClearAllSOS();
+    } catch (e) {}
+
+    setIncidents([]);
+    setSelectedIncident(null);
+  };
+
   const updateLifecycle = (id: string, newStage: string) => {
+    if (newStage === 'Resolved' || newStage === 'RESOLVED') {
+      handleResolveSOS(id);
+      return;
+    }
+
     setIncidents((prev) =>
       prev.map((inc) => (inc.id === id ? { ...inc, lifecycle: newStage } : inc))
     );
@@ -240,6 +264,12 @@ CONFIDENTIAL - OFFICIAL CAMPUS SECURITY DISPATCH LOG
               className="flex items-center gap-2 px-4 py-2.5 bg-crimson-600 hover:bg-crimson-700 text-white rounded-2xl text-xs font-bold transition-all shadow-warm-md border border-crimson-400/40"
             >
               <AlertTriangle className="w-4 h-4 animate-pulse" /> Trigger Real SOS Alert & Test Telemetry
+            </button>
+            <button
+              onClick={handleClearAllSOS}
+              className="flex items-center gap-1.5 px-3.5 py-2.5 bg-espresso-800 hover:bg-espresso-700 text-sand-200 rounded-2xl text-xs font-semibold transition-all border border-espresso-700"
+            >
+              <Trash2 className="w-3.5 h-3.5 text-sand-400" /> Clear Past Test Logs
             </button>
           </div>
         </div>

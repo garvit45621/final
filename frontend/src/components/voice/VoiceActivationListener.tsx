@@ -12,6 +12,7 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
   const [isSupported, setIsSupported] = useState<boolean>(true);
   const [permissionGranted, setPermissionGranted] = useState<boolean>(false);
   const recognitionRef = useRef<any>(null);
+  const lastTriggerTimeRef = useRef<number>(0);
 
   useEffect(() => {
     const SpeechRecognition =
@@ -65,6 +66,12 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
           const hasTrigger = keywords.some((kw) => cleaned.includes(kw));
 
           if (hasTrigger) {
+            const now = Date.now();
+            if (now - lastTriggerTimeRef.current < 15000) {
+              console.log('[VOICE SOS] Ignored duplicate trigger within 15s cooldown');
+              return;
+            }
+            lastTriggerTimeRef.current = now;
             console.log('[VOICE SOS ACTIVATED]', cleaned);
             
             // Helper function to dispatch SOS with coordinates

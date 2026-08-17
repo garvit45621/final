@@ -18,10 +18,14 @@ function getTwilioClient() {
   return null;
 }
 
-// GET /api/sos/active - List active SOS distress alerts
+// GET /api/sos/active - List active SOS distress alerts (Excludes RESOLVED and CANCELLED by default)
 router.get('/active', (req, res) => {
   try {
-    const alerts = db.prepare('SELECT * FROM sos_alerts ORDER BY created_at DESC').all();
+    const showAll = req.query.all === 'true';
+    const query = showAll
+      ? 'SELECT * FROM sos_alerts ORDER BY created_at DESC LIMIT 50'
+      : "SELECT * FROM sos_alerts WHERE status NOT IN ('RESOLVED', 'CANCELLED') ORDER BY created_at DESC LIMIT 30";
+    const alerts = db.prepare(query).all();
     return res.json({ success: true, alerts });
   } catch (error) {
     return res.status(500).json({ error: error.message });
@@ -43,10 +47,32 @@ router.post('/trigger', async (req, res) => {
     transit_distance,
   } = req.body;
 
+  const targetUserId = user_id || 'SURAKSHA-2026-8941';
+
+  // Deduplicate triggers from the same user within the last 15 seconds
+  try {
+    const recent = db
+      .prepare(
+        "SELECT * FROM sos_alerts WHERE user_id = ? AND status = 'ACTIVE_DISPATCH' AND created_at >= datetime('now', '-15 seconds') ORDER BY created_at DESC LIMIT 1"
+      )
+      .get(targetUserId);
+
+    if (recent) {
+      return res.status(200).json({
+        success: true,
+        deduplicated: true,
+        sosAlert: recent,
+        message: 'Duplicate SOS trigger within 15s window merged.',
+      });
+    }
+  } catch (dedupErr) {
+    console.warn('[DB DEDUP CHECK]', dedupErr.message);
+  }
+
   const id = `SOS-${Date.now()}`;
   const alertRecord = {
     id,
-    user_id: user_id || 'SURAKSHA-2026-8941',
+    user_id: targetUserId,
     user_name: user_name || 'Aanya Sharma',
     latitude: latitude || 13.1332,
     longitude: longitude || 77.5670,
@@ -91,8 +117,6 @@ router.post('/trigger', async (req, res) => {
     let whatsappStatus = 'SKIPPED (Missing credentials or whatsapp number)';
 
     if (client) {
-      const sosMessageText = `🚨 SURAKSHA EMERGENCY SOS DISTRESS ALERT 🚨\nStudent: ${alertRecord.user_name} (${alertRecord.user_id})\nDistress Location: ${alertRecord.location_name}\nHelp Dispatched From: ${alertRecord.help_origin_location}\nTransit: ${alertRecord.transit_distance}\nGPS Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}\nStatus: QRT Alpha Unit En Route (ETA 90s)`;
-
       // 1. Dispatch SMS
       if (fromPhone) {
         try {
@@ -144,12 +168,35 @@ router.post('/trigger', async (req, res) => {
   }
 });
 
+// POST /api/sos/clear-all - Purge all past test SOS alerts
+router.post('/clear-all', (req, res) => {
+  try {
+    const stmt = db.prepare('DELETE FROM sos_alerts');
+    const info = stmt.run();
+    return res.json({ success: true, message: `Cleared ${info.changes} SOS alerts.` });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+// POST /api/sos/:id/resolve - Mark SOS alert as resolved
+router.post('/:id/resolve', (req, res) => {
+  const { id } = req.params;
+  try {
+    const stmt = db.prepare("UPDATE sos_alerts SET status = 'RESOLVED' WHERE id = ?");
+    stmt.run(id);
+    return res.json({ success: true, message: `SOS ${id} marked as RESOLVED.` });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
 // POST /api/sos/:id/cancel - Cancel SOS signal (false alarm)
 router.post('/:id/cancel', (req, res) => {
   const { id } = req.params;
   try {
-    const stmt = db.prepare('UPDATE sos_alerts SET status = ? WHERE id = ?');
-    stmt.run('CANCELLED', id);
+    const stmt = db.prepare("UPDATE sos_alerts SET status = 'CANCELLED' WHERE id = ?");
+    stmt.run(id);
     return res.json({ success: true, message: `SOS ${id} cancelled.` });
   } catch (error) {
     return res.status(500).json({ error: error.message });

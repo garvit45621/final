@@ -107,6 +107,28 @@ export async function apiFetchActiveSOSAlerts() {
   return null;
 }
 
+// Resolve SOS Alert
+export async function apiResolveSOS(id: string) {
+  try {
+    const res = await fetch(`${BASE_URL}/api/sos/${id}/resolve`, { method: 'POST' });
+    if (res.ok) return await res.json();
+  } catch (err) {
+    console.warn('[API Client] Server offline resolving SOS');
+  }
+  return { success: true };
+}
+
+// Clear All Past SOS Alerts (Test/Purge Action)
+export async function apiClearAllSOS() {
+  try {
+    const res = await fetch(`${BASE_URL}/api/sos/clear-all`, { method: 'POST' });
+    if (res.ok) return await res.json();
+  } catch (err) {
+    console.warn('[API Client] Server offline clearing SOS records');
+  }
+  return { success: true };
+}
+
 // 4. File Incident Report
 export async function apiCreateIncident(payload: IncidentPayload) {
   try {
