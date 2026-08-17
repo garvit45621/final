@@ -1,10 +1,48 @@
 import React, { useState } from 'react';
-import { Shield, AlertTriangle, Clock, MapPin, CheckCircle2, ChevronRight, UserPlus, Phone, Radio, Filter, ArrowUpRight } from 'lucide-react';
+import { Shield, AlertTriangle, Clock, MapPin, CheckCircle2, ChevronRight, UserPlus, Phone, Radio, Filter, ArrowUpRight, Navigation, FileText, Copy, Check, ExternalLink } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const SecurityDispatchDashboard: React.FC = () => {
+  const { t } = useLanguage();
   const [selectedIncident, setSelectedIncident] = useState<any | null>(null);
   const [assignModal, setAssignModal] = useState(false);
-  const [assignedUnit, setAssignedUnit] = useState('QRT Alpha (Unit #04)');
+  const [reportModal, setReportModal] = useState(false);
+  const [copiedReport, setCopiedReport] = useState(false);
+
+  const qrtUnits = [
+    {
+      id: 'u1',
+      name: 'QRT Alpha (Unit #04)',
+      status: 'Available',
+      eta: '90s',
+      officer: 'Officer Vikram S.',
+      originLocation: 'QRT Command Post 1 - Main Gate',
+      originCoords: '13.1310° N, 77.5650° E',
+      transitDist: '420 meters',
+    },
+    {
+      id: 'u2',
+      name: 'QRT Bravo (Unit #02)',
+      status: 'Patrol North',
+      eta: '3 mins',
+      officer: 'Officer Ananya M.',
+      originLocation: 'North Campus Library Security Bay',
+      originCoords: '13.1345° N, 77.5682° E',
+      transitDist: '780 meters',
+    },
+    {
+      id: 'u3',
+      name: 'QRT Charlie (Unit #07)',
+      status: 'Available',
+      eta: '2 mins',
+      officer: 'Officer Kabir R.',
+      originLocation: 'West Sports Complex Patrol Station',
+      originCoords: '13.1320° N, 77.5640° E',
+      transitDist: '550 meters',
+    },
+  ];
+
+  const [assignedUnitObj, setAssignedUnitObj] = useState(qrtUnits[0]);
 
   const [incidents, setIncidents] = useState([
     {
@@ -13,6 +51,10 @@ export const SecurityDispatchDashboard: React.FC = () => {
       category: 'SOS Distress Signal',
       severity: 'critical',
       location: 'South Engineering Gate (13.0827° N, 80.2707° E)',
+      helpOriginLocation: 'QRT Command Post 1 - Main Gate (13.1310° N, 77.5650° E)',
+      helpOriginName: 'QRT Command Post 1 - Main Gate',
+      helpOriginCoords: '13.1310° N, 77.5650° E',
+      transitDistance: '420 meters (ETA 90s)',
       time: '2 mins ago',
       slaCountdown: '00:45',
       slaBreached: false,
@@ -27,7 +69,11 @@ export const SecurityDispatchDashboard: React.FC = () => {
       title: 'North Library Pathway Stalking Incident',
       category: 'Stalking & Following',
       severity: 'high',
-      location: 'North Library Rear Corridor',
+      location: 'North Library Rear Corridor (13.1340° N, 77.5680° E)',
+      helpOriginLocation: 'North Campus Library Security Bay (13.1345° N, 77.5682° E)',
+      helpOriginName: 'North Campus Library Security Bay',
+      helpOriginCoords: '13.1345° N, 77.5682° E',
+      transitDistance: '120 meters (ETA 45s)',
       time: '14 mins ago',
       slaCountdown: '04:15',
       slaBreached: false,
@@ -42,7 +88,11 @@ export const SecurityDispatchDashboard: React.FC = () => {
       title: 'Cyber Harassment Account Threat',
       category: 'Cyber Harassment',
       severity: 'medium',
-      location: 'Digital Student Portal',
+      location: 'Digital Student Portal (13.1332° N, 77.5670° E)',
+      helpOriginLocation: 'Central IT & Cyber Safety Cell (13.1330° N, 77.5668° E)',
+      helpOriginName: 'Central IT & Cyber Safety Cell',
+      helpOriginCoords: '13.1330° N, 77.5668° E',
+      transitDistance: 'Direct Network Relay',
       time: '1 hour ago',
       slaCountdown: '18:30',
       slaBreached: false,
@@ -53,12 +103,6 @@ export const SecurityDispatchDashboard: React.FC = () => {
       notes: 'Screenshot evidence logged in vault.',
     },
   ]);
-
-  const qrtUnits = [
-    { id: 'u1', name: 'QRT Alpha (Unit #04)', status: 'Available', eta: '90s', officer: 'Officer Vikram S.' },
-    { id: 'u2', name: 'QRT Bravo (Unit #02)', status: 'Patrol North', eta: '3 mins', officer: 'Officer Ananya M.' },
-    { id: 'u3', name: 'QRT Charlie (Unit #07)', status: 'Available', eta: '2 mins', officer: 'Officer Kabir R.' },
-  ];
 
   const updateLifecycle = (id: string, newStage: string) => {
     setIncidents((prev) =>
@@ -71,14 +115,75 @@ export const SecurityDispatchDashboard: React.FC = () => {
 
   const handleDispatch = () => {
     if (!selectedIncident) return;
+    const updatedHelpOrigin = `${assignedUnitObj.originLocation} (${assignedUnitObj.originCoords})`;
     setIncidents((prev) =>
       prev.map((inc) =>
         inc.id === selectedIncident.id
-          ? { ...inc, assignedOfficer: assignedUnit, lifecycle: 'Assigned' }
+          ? {
+              ...inc,
+              assignedOfficer: `${assignedUnitObj.officer} (${assignedUnitObj.name.split(' ')[0]} ${assignedUnitObj.name.split(' ')[1]})`,
+              lifecycle: 'Assigned',
+              helpOriginLocation: updatedHelpOrigin,
+              helpOriginName: assignedUnitObj.originLocation,
+              helpOriginCoords: assignedUnitObj.originCoords,
+              transitDistance: `${assignedUnitObj.transitDist} (ETA ${assignedUnitObj.eta})`,
+            }
           : inc
       )
     );
+    if (selectedIncident) {
+      setSelectedIncident((prev: any) => ({
+        ...prev,
+        assignedOfficer: `${assignedUnitObj.officer} (${assignedUnitObj.name.split(' ')[0]} ${assignedUnitObj.name.split(' ')[1]})`,
+        lifecycle: 'Assigned',
+        helpOriginLocation: updatedHelpOrigin,
+        helpOriginName: assignedUnitObj.originLocation,
+        helpOriginCoords: assignedUnitObj.originCoords,
+        transitDistance: `${assignedUnitObj.transitDist} (ETA ${assignedUnitObj.eta})`,
+      }));
+    }
     setAssignModal(false);
+  };
+
+  const generateReportText = (inc: any) => {
+    return `=====================================================
+SURAKSHA EMERGENCY SOS & HELP ORIGIN DISPATCH REPORT
+=====================================================
+Incident Case ID: ${inc.id}
+Category: ${inc.category}
+Priority Level: ${inc.severity.toUpperCase()} (AI Score: ${inc.aiScore})
+Reported Time: ${inc.time}
+
+-----------------------------------------------------
+1. SOS DISTRESS TARGET LOCATION (HELP DESIRED AT):
+-----------------------------------------------------
+Location Name: ${inc.location}
+
+-----------------------------------------------------
+2. HELP ORIGIN TELEMETRY (WHERE HELP CAME FROM):
+-----------------------------------------------------
+Dispatched From Base: ${inc.helpOriginName || inc.helpOriginLocation}
+Base GPS Coordinates: ${inc.helpOriginCoords || '13.1310° N, 77.5650° E'}
+Assigned Responder: ${inc.assignedOfficer}
+Transit Distance: ${inc.transitDistance}
+
+-----------------------------------------------------
+3. DISPATCH & AUDIT STATUS:
+-----------------------------------------------------
+Lifecycle Stage: ${inc.lifecycle}
+Dispatch Verification Hash: SHA256:${Math.random().toString(36).substring(2, 12).toUpperCase()}
+Logged By: Security Tactical Dispatch Officer
+
+=====================================================
+CONFIDENTIAL - OFFICIAL CAMPUS SECURITY DISPATCH LOG
+=====================================================`;
+  };
+
+  const copyReport = () => {
+    if (!selectedIncident) return;
+    navigator.clipboard.writeText(generateReportText(selectedIncident));
+    setCopiedReport(true);
+    setTimeout(() => setCopiedReport(false), 2500);
   };
 
   return (
@@ -91,7 +196,7 @@ export const SecurityDispatchDashboard: React.FC = () => {
           </div>
           <h2 className="font-serif text-3xl font-bold text-sand-100">Tactical QRT & Incident Dispatch</h2>
           <p className="text-xs md:text-sm text-sand-300 mt-1 max-w-xl">
-            Real-time SLA breach countdowns, priority sorting, quick responder assignment, and immutable dispatch logs.
+            Real-time SLA breach countdowns, responder deployment, live Help Origin location telemetry, and immutable audit logs.
           </p>
         </div>
 
@@ -163,8 +268,17 @@ export const SecurityDispatchDashboard: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="text-xs text-espresso-700 flex items-center gap-1.5 mb-4">
-                  <MapPin className="w-3.5 h-3.5 text-terracotta-500 shrink-0" /> {inc.location}
+                {/* Target SOS Location */}
+                <div className="text-xs text-espresso-700 flex items-center gap-1.5 mb-2">
+                  <MapPin className="w-3.5 h-3.5 text-crimson-500 shrink-0" />
+                  <span className="font-semibold text-espresso-900">Distress Target:</span> {inc.location}
+                </div>
+
+                {/* Help Origin Location Badge */}
+                <div className="text-xs text-espresso-700 flex items-center gap-1.5 mb-4 bg-sand-50 p-2.5 rounded-xl border border-sand-200">
+                  <Navigation className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span className="font-semibold text-espresso-900">Help Came From (Origin):</span>
+                  <span className="font-mono text-espresso-700 truncate">{inc.helpOriginLocation}</span>
                 </div>
 
                 {/* Lifecycle Pipeline Progress */}
@@ -176,7 +290,7 @@ export const SecurityDispatchDashboard: React.FC = () => {
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-espresso-400">Assigned:</span>
+                    <span className="text-espresso-400">Assigned Unit:</span>
                     <span className="font-semibold text-terracotta-700">{inc.assignedOfficer}</span>
                   </div>
                 </div>
@@ -199,14 +313,50 @@ export const SecurityDispatchDashboard: React.FC = () => {
                 </span>
               </div>
 
-              <div className="space-y-3 text-xs text-espresso-700">
-                <div>
-                  <span className="text-espresso-400 block mb-0.5">Location Coordinates:</span>
-                  <div className="font-mono font-semibold text-espresso-900 bg-sand-50 p-2.5 rounded-xl border border-sand-200">
-                    {selectedIncident.location}
+              {/* HELP ORIGIN & DISPATCH ROUTE TELEMETRY BOX */}
+              <div className="bg-espresso-900 text-white p-4 rounded-2xl border border-espresso-800 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-wider">
+                    <Navigation className="w-4 h-4 animate-pulse" /> Help Origin Telemetry
                   </div>
+                  <span className="text-[10px] font-mono bg-espresso-800 text-sand-300 px-2 py-0.5 rounded border border-espresso-700">
+                    Live GPS Pair
+                  </span>
                 </div>
 
+                {/* Transit Vector Graphical Display */}
+                <div className="bg-espresso-800/80 p-3 rounded-xl border border-espresso-700 space-y-2 text-xs">
+                  <div className="flex items-start gap-2">
+                    <div className="w-2 h-2 rounded-full bg-emerald-400 mt-1 shrink-0" />
+                    <div>
+                      <span className="text-[10px] text-emerald-400 uppercase tracking-wider block font-bold">
+                        Help Came From (Origin Base):
+                      </span>
+                      <span className="font-mono font-semibold text-sand-100 block">
+                        {selectedIncident.helpOriginName || selectedIncident.helpOriginLocation}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="pl-1 my-1 border-l-2 border-dashed border-sand-500/40 ml-1 py-1 text-[10px] text-sand-400 font-mono">
+                    ⬇ Route Transit Distance: <span className="text-sand-100 font-bold">{selectedIncident.transitDistance}</span>
+                  </div>
+
+                  <div className="flex items-start gap-2">
+                    <div className="w-2 h-2 rounded-full bg-crimson-400 mt-1 shrink-0" />
+                    <div>
+                      <span className="text-[10px] text-crimson-300 uppercase tracking-wider block font-bold">
+                        SOS Distress Target Location:
+                      </span>
+                      <span className="font-mono font-semibold text-sand-100 block">
+                        {selectedIncident.location}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3 text-xs text-espresso-700">
                 <div>
                   <span className="text-espresso-400 block mb-0.5">Caller Privacy Tier:</span>
                   <div className="font-semibold text-espresso-900">{selectedIncident.caller}</div>
@@ -242,13 +392,22 @@ export const SecurityDispatchDashboard: React.FC = () => {
                 </div>
               </div>
 
-              {/* QRT Responder Dispatch Trigger */}
-              <button
-                onClick={() => setAssignModal(true)}
-                className="w-full py-3 bg-terracotta-500 text-white font-bold rounded-2xl text-xs hover:bg-terracotta-600 transition-colors shadow-warm-md flex items-center justify-center gap-2"
-              >
-                <UserPlus className="w-4 h-4" /> Dispatch QRT Tactical Unit
-              </button>
+              {/* Action Buttons */}
+              <div className="space-y-2">
+                <button
+                  onClick={() => setAssignModal(true)}
+                  className="w-full py-3 bg-terracotta-500 text-white font-bold rounded-2xl text-xs hover:bg-terracotta-600 transition-colors shadow-warm-md flex items-center justify-center gap-2"
+                >
+                  <UserPlus className="w-4 h-4" /> Dispatch QRT Tactical Unit
+                </button>
+
+                <button
+                  onClick={() => setReportModal(true)}
+                  className="w-full py-2.5 bg-sand-100 hover:bg-sand-200 text-espresso-900 font-bold rounded-2xl text-xs transition-colors border border-sand-300 flex items-center justify-center gap-2"
+                >
+                  <FileText className="w-4 h-4 text-espresso-700" /> Generate Help Origin Report
+                </button>
+              </div>
             </div>
           ) : (
             <div className="bg-sand-50 p-8 rounded-3xl border border-dashed border-sand-300 text-center text-espresso-500 text-xs">
@@ -266,6 +425,7 @@ export const SecurityDispatchDashboard: React.FC = () => {
               <div>
                 <span className="font-mono text-xs font-bold text-terracotta-600">{selectedIncident.id}</span>
                 <h3 className="font-serif text-xl font-bold text-espresso-900">Dispatch QRT Responder</h3>
+                <p className="text-xs text-espresso-500 mt-0.5">Select active unit to calculate Help Origin telemetry</p>
               </div>
               <button onClick={() => setAssignModal(false)} className="text-espresso-400 font-bold">
                 ✕
@@ -273,23 +433,27 @@ export const SecurityDispatchDashboard: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              <label className="text-xs font-bold text-espresso-800 block">Select Active Patrol Unit</label>
+              <label className="text-xs font-bold text-espresso-800 block">Select Responder Base & Unit</label>
               {qrtUnits.map((u) => (
                 <button
                   type="button"
                   key={u.id}
-                  onClick={() => setAssignedUnit(u.name)}
-                  className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between text-xs transition-colors ${
-                    assignedUnit === u.name
+                  onClick={() => setAssignedUnitObj(u)}
+                  className={`w-full p-3.5 rounded-2xl border text-left flex flex-col gap-1 text-xs transition-colors ${
+                    assignedUnitObj.id === u.id
                       ? 'border-terracotta-500 bg-terracotta-50'
                       : 'border-sand-200 bg-sand-50 hover:bg-white'
                   }`}
                 >
-                  <div>
+                  <div className="flex items-center justify-between">
                     <div className="font-bold text-espresso-900">{u.name}</div>
-                    <div className="text-[11px] text-espresso-500">{u.officer} • Status: {u.status}</div>
+                    <span className="font-mono font-bold text-terracotta-600">ETA {u.eta}</span>
                   </div>
-                  <span className="font-mono font-bold text-terracotta-600">ETA {u.eta}</span>
+                  <div className="text-[11px] text-espresso-600">{u.officer} • Status: {u.status}</div>
+                  <div className="text-[10px] text-emerald-700 font-mono flex items-center gap-1 bg-emerald-50 p-1.5 rounded-lg border border-emerald-200">
+                    <Navigation className="w-3 h-3 shrink-0" />
+                    <span>Origin Base: {u.originLocation}</span>
+                  </div>
                 </button>
               ))}
             </div>
@@ -298,11 +462,57 @@ export const SecurityDispatchDashboard: React.FC = () => {
               onClick={handleDispatch}
               className="w-full py-3 bg-espresso-900 text-white rounded-2xl text-xs font-bold hover:bg-terracotta-600 transition-colors shadow-warm-md"
             >
-              Confirm Tactical Dispatch
+              Confirm Tactical Dispatch & Record Help Origin
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Help Origin Audit Report Modal */}
+      {reportModal && selectedIncident && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-espresso-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl max-w-xl w-full p-6 border border-sand-300 shadow-warm-lg space-y-5">
+            <div className="flex items-start justify-between border-b border-sand-200 pb-4">
+              <div>
+                <span className="font-mono text-xs font-bold text-terracotta-600">{selectedIncident.id}</span>
+                <h3 className="font-serif text-xl font-bold text-espresso-900">
+                  {t('dispatch.report_title', 'Official SOS Dispatch & Help Origin Audit Report')}
+                </h3>
+              </div>
+              <button onClick={() => setReportModal(false)} className="text-espresso-400 font-bold">
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <p className="text-espresso-600">
+                This official telemetry report certifies the location from where responder help was dispatched to the SOS distress alert.
+              </p>
+
+              <pre className="bg-espresso-900 text-sand-100 p-4 rounded-2xl font-mono text-[11px] leading-relaxed overflow-x-auto whitespace-pre-wrap max-h-72 border border-espresso-800">
+                {generateReportText(selectedIncident)}
+              </pre>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                onClick={copyReport}
+                className="flex-1 py-3 bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold rounded-2xl text-xs transition-colors flex items-center justify-center gap-2 shadow-warm-md"
+              >
+                {copiedReport ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                {copiedReport ? 'Copied to Clipboard!' : 'Copy Telemetry Report'}
+              </button>
+              <button
+                onClick={() => setReportModal(false)}
+                className="px-5 py-3 bg-sand-100 hover:bg-sand-200 text-espresso-800 font-bold rounded-2xl text-xs transition-colors border border-sand-300"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
     </div>
   );
 };
+

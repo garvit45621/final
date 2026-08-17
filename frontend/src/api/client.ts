@@ -9,6 +9,10 @@ export interface SOSDistressPayload {
   longitude?: number;
   location_name?: string;
   target_phone?: string;
+  help_origin_location?: string;
+  help_origin_lat?: number;
+  help_origin_lng?: number;
+  transit_distance?: string;
 }
 
 export interface IncidentPayload {
@@ -78,6 +82,10 @@ export async function apiTriggerSOS(payload?: SOSDistressPayload) {
       latitude: payload?.latitude || 13.1332,
       longitude: payload?.longitude || 77.5670,
       location_name: payload?.location_name || 'Campus Yelahanka Gate 2',
+      help_origin_location: payload?.help_origin_location || 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
+      help_origin_lat: payload?.help_origin_lat || 13.1310,
+      help_origin_lng: payload?.help_origin_lng || 77.5650,
+      transit_distance: payload?.transit_distance || '420m (ETA 90s)',
       status: 'ACTIVE_DISPATCH',
       assigned_unit: 'Officer Vikram S. (QRT Alpha)',
       eta_seconds: 90,

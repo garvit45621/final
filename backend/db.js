@@ -34,6 +34,10 @@ export function initDatabase() {
       latitude REAL NOT NULL,
       longitude REAL NOT NULL,
       location_name TEXT NOT NULL,
+      help_origin_location TEXT,
+      help_origin_lat REAL,
+      help_origin_lng REAL,
+      transit_distance TEXT,
       status TEXT NOT NULL,
       assigned_unit TEXT,
       eta_seconds INTEGER,
@@ -47,6 +51,10 @@ export function initDatabase() {
       id TEXT PRIMARY KEY,
       category TEXT NOT NULL,
       location TEXT NOT NULL,
+      help_origin_location TEXT,
+      help_origin_lat REAL,
+      help_origin_lng REAL,
+      transit_distance TEXT,
       description TEXT NOT NULL,
       date_reported TEXT NOT NULL,
       status TEXT NOT NULL,
@@ -58,6 +66,26 @@ export function initDatabase() {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);
+
+  // Migration helper for existing DB instances
+  try {
+    const sosCols = db.pragma('table_info(sos_alerts)').map((c) => c.name);
+    if (!sosCols.includes('help_origin_location')) {
+      db.exec(`ALTER TABLE sos_alerts ADD COLUMN help_origin_location TEXT`);
+      db.exec(`ALTER TABLE sos_alerts ADD COLUMN help_origin_lat REAL`);
+      db.exec(`ALTER TABLE sos_alerts ADD COLUMN help_origin_lng REAL`);
+      db.exec(`ALTER TABLE sos_alerts ADD COLUMN transit_distance TEXT`);
+    }
+    const incCols = db.pragma('table_info(incidents)').map((c) => c.name);
+    if (!incCols.includes('help_origin_location')) {
+      db.exec(`ALTER TABLE incidents ADD COLUMN help_origin_location TEXT`);
+      db.exec(`ALTER TABLE incidents ADD COLUMN help_origin_lat REAL`);
+      db.exec(`ALTER TABLE incidents ADD COLUMN help_origin_lng REAL`);
+      db.exec(`ALTER TABLE incidents ADD COLUMN transit_distance TEXT`);
+    }
+  } catch (migErr) {
+    console.warn('[DB Migration] Column check notice:', migErr.message);
+  }
 
   // 4. Dark Spots Table
   db.exec(`

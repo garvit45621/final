@@ -30,7 +30,18 @@ router.get('/active', (req, res) => {
 
 // POST /api/sos/trigger - Trigger 1-Touch SOS Distress Signal (Sends DB log + Twilio SMS & WhatsApp)
 router.post('/trigger', async (req, res) => {
-  const { user_id, user_name, latitude, longitude, location_name, target_phone } = req.body;
+  const {
+    user_id,
+    user_name,
+    latitude,
+    longitude,
+    location_name,
+    target_phone,
+    help_origin_location,
+    help_origin_lat,
+    help_origin_lng,
+    transit_distance,
+  } = req.body;
 
   const id = `SOS-${Date.now()}`;
   const alertRecord = {
@@ -40,6 +51,10 @@ router.post('/trigger', async (req, res) => {
     latitude: latitude || 13.1332,
     longitude: longitude || 77.5670,
     location_name: location_name || 'Campus Yelahanka Gate 2',
+    help_origin_location: help_origin_location || 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
+    help_origin_lat: help_origin_lat || 13.1310,
+    help_origin_lng: help_origin_lng || 77.5650,
+    transit_distance: transit_distance || '420m (ETA 90s)',
     status: 'ACTIVE_DISPATCH',
     assigned_unit: 'Officer Vikram S. (QRT Alpha)',
     eta_seconds: 90,
@@ -47,8 +62,8 @@ router.post('/trigger', async (req, res) => {
 
   try {
     const stmt = db.prepare(`
-      INSERT INTO sos_alerts (id, user_id, user_name, latitude, longitude, location_name, status, assigned_unit, eta_seconds)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO sos_alerts (id, user_id, user_name, latitude, longitude, location_name, help_origin_location, help_origin_lat, help_origin_lng, transit_distance, status, assigned_unit, eta_seconds)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     stmt.run(
       alertRecord.id,
@@ -57,6 +72,10 @@ router.post('/trigger', async (req, res) => {
       alertRecord.latitude,
       alertRecord.longitude,
       alertRecord.location_name,
+      alertRecord.help_origin_location,
+      alertRecord.help_origin_lat,
+      alertRecord.help_origin_lng,
+      alertRecord.transit_distance,
       alertRecord.status,
       alertRecord.assigned_unit,
       alertRecord.eta_seconds
@@ -72,12 +91,12 @@ router.post('/trigger', async (req, res) => {
     let whatsappStatus = 'SKIPPED (Missing credentials or whatsapp number)';
 
     if (client) {
-      const sosMessageText = `🚨 SURAKSHA EMERGENCY SOS DISTRESS ALERT 🚨\nStudent: ${alertRecord.user_name} (${alertRecord.user_id})\nLocation: ${alertRecord.location_name}\nGPS Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}\nStatus: QRT Alpha Unit En Route (ETA 90s)`;
+      const sosMessageText = `🚨 SURAKSHA EMERGENCY SOS DISTRESS ALERT 🚨\nStudent: ${alertRecord.user_name} (${alertRecord.user_id})\nDistress Location: ${alertRecord.location_name}\nHelp Dispatched From: ${alertRecord.help_origin_location}\nTransit: ${alertRecord.transit_distance}\nGPS Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}\nStatus: QRT Alpha Unit En Route (ETA 90s)`;
 
       // 1. Dispatch SMS
       if (fromPhone) {
         try {
-          const smsBody = `Sent from your Twilio trial account - SURAKSHA EMERGENCY SOS: Student ${alertRecord.user_name} (${alertRecord.user_id}) triggered distress alert at ${alertRecord.location_name}. Live Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}`;
+          const smsBody = `Sent from your Twilio trial account - SURAKSHA EMERGENCY SOS: Student ${alertRecord.user_name} (${alertRecord.user_id}) distress alert at ${alertRecord.location_name}. Help Dispatched From: ${alertRecord.help_origin_location}. Live Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}`;
           const smsResult = await client.messages.create({
             body: smsBody,
             from: fromPhone,
@@ -96,7 +115,7 @@ router.post('/trigger', async (req, res) => {
       try {
         const waFrom = waSender.startsWith('whatsapp:') ? waSender : `whatsapp:${waSender}`;
         const waTo = recipientPhone.startsWith('whatsapp:') ? recipientPhone : `whatsapp:${recipientPhone}`;
-        const waBody = `🚨 SURAKSHA EMERGENCY SOS DISTRESS ALERT 🚨\nStudent: ${alertRecord.user_name} (${alertRecord.user_id})\nLocation: ${alertRecord.location_name}\nGPS Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}\nStatus: QRT Alpha Unit En Route (ETA 90s)`;
+        const waBody = `🚨 SURAKSHA EMERGENCY SOS DISTRESS ALERT 🚨\nStudent: ${alertRecord.user_name} (${alertRecord.user_id})\nDistress Location: ${alertRecord.location_name}\nHelp Dispatched From: ${alertRecord.help_origin_location}\nTransit: ${alertRecord.transit_distance}\nGPS Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}\nStatus: QRT Alpha Unit En Route (ETA 90s)`;
         
         const waResult = await client.messages.create({
           body: waBody,

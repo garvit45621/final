@@ -79,11 +79,18 @@ const translations: Record<Language, Record<string, string>> = {
     'hub.my_cases_title': 'My Filed Reports & Case SLA Tracker',
     'hub.safe_route_title': 'Live Safe Route Map & Density Telemetry',
 
-    // SOS Emergency Takeover
+    // SOS Emergency Takeover & Dispatch Telemetry
     'sos.title': 'EMERGENCY SOS DISTRESS TRIGGERED',
     'sos.subtitle': 'Broadcasting high-precision GPS telemetry & dispatching Quick Response Team (QRT)',
     'sos.eta': 'QRT Estimated Arrival: 90 Seconds',
     'sos.cancel_btn': 'Cancel False Alarm',
+    'dispatch.help_origin': 'Help Origin Location (Dispatched From)',
+    'dispatch.help_origin_sub': 'Exact QRT base station / patrol post from where help was dispatched',
+    'dispatch.target_location': 'SOS Distress Target Location',
+    'dispatch.transit_vector': 'Transit Route Vector & Distance',
+    'dispatch.generate_report': 'Generate Help Origin Telemetry Report',
+    'dispatch.report_title': 'Official SOS Dispatch & Help Origin Audit Report',
+    'dispatch.unit_origin_post': 'Current Base Post (Help Origin):',
 
     // Common
     'common.status': 'Status:',
