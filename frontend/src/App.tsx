@@ -96,19 +96,16 @@ function MainAppContent() {
         ];
       case 'posh':
         return [
-          { id: 'posh', label: t('nav.posh', 'POSH Inquiry'), icon: Scale },
-          { id: 'report', label: t('nav.report', 'Evidence Vault'), icon: FileText },
-          { id: 'privacy', label: t('nav.privacy', 'Redaction'), icon: Lock },
+          { id: 'posh', label: t('nav.posh', 'POSH Statutory Inquiry'), icon: Scale },
           { id: 'analytics', label: t('nav.analytics', 'Statutory Metrics'), icon: BarChart3 },
+          { id: 'privacy', label: t('nav.privacy', 'Redaction & Privacy'), icon: Lock },
         ];
       case 'admin':
       case 'superadmin':
         return [
-          { id: 'admin', label: t('nav.admin', 'Prevention Engine'), icon: Cpu },
-          { id: 'dispatch', label: t('nav.dispatch', 'Dispatch Ops'), icon: Shield },
-          { id: 'posh', label: t('nav.posh', 'POSH Governance'), icon: Scale },
-          { id: 'analytics', label: t('nav.analytics', 'Analytics'), icon: BarChart3 },
-          { id: 'privacy', label: t('nav.privacy', 'Privacy Control'), icon: Lock },
+          { id: 'admin', label: t('nav.admin', 'Prevention AI Engine'), icon: Cpu },
+          { id: 'analytics', label: t('nav.analytics', 'Executive Analytics'), icon: BarChart3 },
+          { id: 'privacy', label: t('nav.privacy', 'System Governance & Audit'), icon: Lock },
         ];
     }
   };
