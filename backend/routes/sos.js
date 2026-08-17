@@ -69,6 +69,7 @@ router.post('/trigger', async (req, res) => {
     console.warn('[DB DEDUP CHECK]', dedupErr.message);
   }
 
+  const nowIso = new Date().toISOString();
   const id = `SOS-${Date.now()}`;
   const alertRecord = {
     id,
@@ -84,12 +85,13 @@ router.post('/trigger', async (req, res) => {
     status: 'ACTIVE_DISPATCH',
     assigned_unit: 'Officer Vikram S. (QRT Alpha)',
     eta_seconds: 90,
+    created_at: nowIso,
   };
 
   try {
     const stmt = db.prepare(`
-      INSERT INTO sos_alerts (id, user_id, user_name, latitude, longitude, location_name, help_origin_location, help_origin_lat, help_origin_lng, transit_distance, status, assigned_unit, eta_seconds)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO sos_alerts (id, user_id, user_name, latitude, longitude, location_name, help_origin_location, help_origin_lat, help_origin_lng, transit_distance, status, assigned_unit, eta_seconds, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     stmt.run(
       alertRecord.id,
@@ -104,7 +106,8 @@ router.post('/trigger', async (req, res) => {
       alertRecord.transit_distance,
       alertRecord.status,
       alertRecord.assigned_unit,
-      alertRecord.eta_seconds
+      alertRecord.eta_seconds,
+      alertRecord.created_at
     );
 
     // --- TWILIO SMS & WHATSAPP DISPATCH ---

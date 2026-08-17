@@ -3,6 +3,35 @@ import { Shield, AlertTriangle, Clock, MapPin, CheckCircle2, ChevronRight, UserP
 import { useLanguage } from '../../context/LanguageContext';
 import { apiTriggerSOS, apiFetchActiveSOSAlerts, apiResolveSOS, apiClearAllSOS, reverseGeocodeLocation, calculateHaversineDistance } from '../../api/client';
 
+function formatLocalTimestamp(rawTime?: string): { timeStr: string; fullStr: string; elapsedStr: string } {
+  const now = new Date();
+  if (!rawTime) {
+    const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    const fullStr = `${now.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })} at ${timeStr}`;
+    return { timeStr, fullStr, elapsedStr: '00:05' };
+  }
+
+  try {
+    let normalized = rawTime;
+    if (!rawTime.endsWith('Z') && !rawTime.includes('T') && !rawTime.includes('+')) {
+      normalized = rawTime.replace(' ', 'T') + 'Z';
+    }
+    const d = new Date(normalized);
+    if (!isNaN(d.getTime())) {
+      const timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      const fullStr = `${d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })} at ${timeStr}`;
+      const diffSec = Math.max(0, Math.floor((now.getTime() - d.getTime()) / 1000));
+      const mins = Math.floor(diffSec / 60).toString().padStart(2, '0');
+      const secs = (diffSec % 60).toString().padStart(2, '0');
+      return { timeStr, fullStr, elapsedStr: `${mins}:${secs}` };
+    }
+  } catch (e) {}
+
+  const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+  const fullStr = `${now.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })} at ${timeStr}`;
+  return { timeStr, fullStr, elapsedStr: '00:05' };
+}
+
 export const SecurityDispatchDashboard: React.FC = () => {
   const { t } = useLanguage();
   const [selectedIncident, setSelectedIncident] = useState<any | null>(null);
@@ -57,9 +86,7 @@ export const SecurityDispatchDashboard: React.FC = () => {
     const fetched = await apiFetchActiveSOSAlerts();
     if (fetched && Array.isArray(fetched)) {
       const mapped = fetched.map((alert: any) => {
-        const timeFormatted = alert.created_at
-          ? new Date(alert.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-          : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const timeData = formatLocalTimestamp(alert.created_at);
 
         return {
           id: alert.id,
@@ -73,8 +100,9 @@ export const SecurityDispatchDashboard: React.FC = () => {
             ? alert.help_origin_location.split('(')[1].replace(')', '')
             : '13.1310° N, 77.5650° E',
           transitDistance: alert.transit_distance || '420 meters (ETA 90s)',
-          time: timeFormatted,
-          slaCountdown: '01:00',
+          time: timeData.timeStr,
+          rawCreatedAt: alert.created_at,
+          slaCountdown: timeData.elapsedStr,
           slaBreached: false,
           lifecycle: alert.status || 'Active Dispatch',
           assignedOfficer: alert.assigned_unit || 'Officer Vikram S. (QRT Alpha)',
@@ -241,13 +269,14 @@ export const SecurityDispatchDashboard: React.FC = () => {
   };
 
   const generateReportText = (inc: any) => {
+    const tObj = formatLocalTimestamp(inc.rawCreatedAt || inc.createdAt);
     return `=====================================================
 SURAKSHA EMERGENCY SOS & HELP ORIGIN DISPATCH REPORT
 =====================================================
 Incident Case ID: ${inc.id}
 Category: ${inc.category}
 Priority Level: ${inc.severity.toUpperCase()} (AI Score: ${inc.aiScore})
-Reported Time: ${inc.time}
+Reported Timestamp (Local Time): ${tObj.fullStr}
 
 -----------------------------------------------------
 1. SOS DISTRESS TARGET LOCATION (HELP DESIRED AT):
@@ -266,6 +295,7 @@ Transit Distance: ${inc.transitDistance}
 3. DISPATCH & AUDIT STATUS:
 -----------------------------------------------------
 Lifecycle Stage: ${inc.lifecycle}
+Elapsed Dispatch Duration: ${tObj.elapsedStr}
 Dispatch Verification Hash: SHA256:${Math.random().toString(36).substring(2, 12).toUpperCase()}
 Logged By: Security Tactical Dispatch Officer
 
