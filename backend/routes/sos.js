@@ -162,7 +162,11 @@ router.post('/trigger', async (req, res) => {
         whatsappStatus = `SENT (SID: ${waResult.sid})`;
         console.log('[TWILIO WHATSAPP SUCCESS]', waResult.sid);
       } catch (waErr) {
-        whatsappStatus = `FAILED: ${waErr.message}`;
+        if (waErr.code === 21654 || waErr.message?.includes('ContentSid Required')) {
+          whatsappStatus = `FAILED: Twilio WhatsApp Sandbox Opt-In Required for ${recipientPhone}. Please send 'join <sandbox-keyword>' to +14155238886 from WhatsApp.`;
+        } else {
+          whatsappStatus = `FAILED: ${waErr.message}`;
+        }
         console.error('[TWILIO WHATSAPP ERROR]', waErr.message);
       }
     }
