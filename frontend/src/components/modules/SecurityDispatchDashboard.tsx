@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Shield, AlertTriangle, Clock, MapPin, CheckCircle2, ChevronRight, UserPlus, Phone, Radio, Filter, ArrowUpRight, Navigation, FileText, Copy, Check, ExternalLink, RefreshCw, Trash2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { apiTriggerSOS, apiFetchActiveSOSAlerts, apiResolveSOS, apiClearAllSOS, reverseGeocodeLocation, calculateHaversineDistance } from '../../api/client';
+import { apiTriggerSOS, apiFetchActiveSOSAlerts, apiResolveSOS, apiClearAllSOS, reverseGeocodeLocation, calculateHaversineDistance, apiFetchIncidents } from '../../api/client';
 
 function formatLocalTimestamp(rawTime?: string): { timeStr: string; fullStr: string; elapsedStr: string } {
   const now = new Date();
@@ -88,51 +88,89 @@ export const SecurityDispatchDashboard: React.FC = () => {
   const [assignedUnitObj, setAssignedUnitObj] = useState(qrtUnits[0]);
   const [incidents, setIncidents] = useState<any[]>([]);
 
-  // Sync active backend SOS alerts on mount & on interval (polling for real live SOS alerts)
+  // Sync active backend SOS alerts & manual student incidents on mount & on interval
   const loadAlerts = async () => {
-    const fetched = await apiFetchActiveSOSAlerts();
-    if (fetched && Array.isArray(fetched)) {
-      const mapped = fetched.map((alert: any) => {
-        const timeData = formatLocalTimestamp(alert.created_at);
+    const [fetchedSos, fetchedIncidents] = await Promise.all([
+      apiFetchActiveSOSAlerts(),
+      apiFetchIncidents(),
+    ]);
 
-        return {
-          id: alert.id,
-          title: `Active SOS Distress Signal - ${alert.user_name}`,
-          category: 'SOS Distress Signal',
-          severity: 'critical',
-          location: alert.location_name || 'Campus Yelahanka Gate 2 (13.1332° N, 77.5670° E)',
-          helpOriginLocation: alert.help_origin_location || 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
-          helpOriginName: (alert.help_origin_location || 'QRT Command Base #1 - Main Gate').split('(')[0].trim(),
-          helpOriginCoords: alert.help_origin_location?.includes('(')
-            ? alert.help_origin_location.split('(')[1].replace(')', '')
-            : '13.1310° N, 77.5650° E',
-          transitDistance: alert.transit_distance || '420 meters (ETA 90s)',
-          time: timeData.timeStr,
-          rawCreatedAt: alert.created_at,
-          slaCountdown: timeData.elapsedStr,
-          slaBreached: false,
-          lifecycle: alert.status || 'Active Dispatch',
-          assignedOfficer: alert.assigned_unit || 'Officer Vikram S. (QRT Alpha)',
-          caller: `Student (${alert.user_name || 'Aanya Sharma'})`,
-          aiScore: 99,
-          notes: 'Real SOS emergency telemetry received from live trigger device.',
-        };
-      });
+    const mappedSos = Array.isArray(fetchedSos)
+      ? fetchedSos.map((alert: any) => {
+          const timeData = formatLocalTimestamp(alert.created_at);
+          return {
+            id: alert.id,
+            title: `Active SOS Distress Signal - ${alert.user_name}`,
+            category: 'SOS Distress Signal',
+            severity: 'critical',
+            location: alert.location_name || 'Campus Yelahanka Gate 2 (13.1332° N, 77.5670° E)',
+            helpOriginLocation: alert.help_origin_location || 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
+            helpOriginName: (alert.help_origin_location || 'QRT Command Base #1 - Main Gate').split('(')[0].trim(),
+            helpOriginCoords: alert.help_origin_location?.includes('(')
+              ? alert.help_origin_location.split('(')[1].replace(')', '')
+              : '13.1310° N, 77.5650° E',
+            transitDistance: alert.transit_distance || '420 meters (ETA 90s)',
+            time: timeData.timeStr,
+            rawCreatedAt: alert.created_at,
+            slaCountdown: timeData.elapsedStr,
+            slaBreached: false,
+            lifecycle: alert.status || 'Active Dispatch',
+            assignedOfficer: alert.assigned_unit || 'Officer Vikram S. (QRT Alpha)',
+            caller: `Student (${alert.user_name || 'Aanya Sharma'})`,
+            aiScore: 99,
+            notes: 'Real SOS emergency telemetry received from live trigger device.',
+          };
+        })
+      : [];
 
-      setIncidents((prev) => {
-        // Filter out resolved or cancelled alerts
-        const updated = mapped.map((newItem: any) => {
-          const existing = prev.find((p) => p.id === newItem.id);
-          return existing ? { ...newItem, lifecycle: existing.lifecycle, assignedOfficer: existing.assignedOfficer } : newItem;
-        });
-        prev.forEach((item) => {
-          if (!updated.some((u: any) => u.id === item.id) && item.lifecycle !== 'Resolved' && item.lifecycle !== 'RESOLVED') {
-            updated.push(item);
-          }
-        });
-        return updated.filter((item: any) => item.lifecycle !== 'Resolved' && item.lifecycle !== 'RESOLVED');
+    const mappedStudentReports = Array.isArray(fetchedIncidents)
+      ? fetchedIncidents.map((inc: any) => {
+          const timeData = formatLocalTimestamp(inc.created_at || inc.date_reported);
+          return {
+            id: inc.id,
+            title: `Manual Student Report: ${inc.category}`,
+            category: inc.category || 'General Safety Report',
+            severity: (inc.category || '').toLowerCase().includes('harassment') || (inc.category || '').toLowerCase().includes('posh') || (inc.category || '').toLowerCase().includes('assault') ? 'critical' : 'high',
+            location: inc.location || 'Campus Main Grounds',
+            helpOriginLocation: 'Student Safety Portal App (Manual Filing)',
+            helpOriginName: 'Student Safety Portal App',
+            helpOriginCoords: '13.1332° N, 77.5670° E',
+            transitDistance: 'N/A (Student Reported Incident)',
+            time: timeData.timeStr,
+            rawCreatedAt: inc.created_at || inc.date_reported,
+            slaCountdown: inc.sla_remaining || '24h 00m',
+            slaBreached: false,
+            lifecycle: inc.status || 'In Investigation',
+            assignedOfficer: inc.assigned_officer || 'Dispatch Lead QRT',
+            caller: inc.anonymous ? 'Anonymous Student' : 'Student (Verified ID)',
+            aiScore: 88,
+            notes: inc.description || 'Student manually filed incident report via Suraksha app.',
+          };
+        })
+      : [];
+
+    const mapped = [...mappedSos, ...mappedStudentReports];
+
+    setIncidents((prev) => {
+      const updated = mapped.map((newItem: any) => {
+        const existing = prev.find((p) => p.id === newItem.id);
+        return existing
+          ? {
+              ...newItem,
+              lifecycle: existing.lifecycle,
+              assignedOfficer: existing.assignedOfficer,
+              time: newItem.time,
+              slaCountdown: newItem.slaCountdown,
+            }
+          : newItem;
       });
-    }
+      prev.forEach((item) => {
+        if (!updated.some((u: any) => u.id === item.id) && item.lifecycle !== 'Resolved' && item.lifecycle !== 'RESOLVED') {
+          updated.push(item);
+        }
+      });
+      return updated.filter((item: any) => item.lifecycle !== 'Resolved' && item.lifecycle !== 'RESOLVED');
+    });
   };
 
   useEffect(() => {

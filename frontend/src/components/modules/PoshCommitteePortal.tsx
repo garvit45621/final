@@ -1,26 +1,61 @@
-import React, { useState } from 'react';
-import { Shield, Lock, FileCheck, Scale, Send, CheckCircle2, AlertOctagon, UserCheck, MessageSquare } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Shield, Lock, FileCheck, Scale, Send, CheckCircle2, AlertOctagon, UserCheck, MessageSquare, Folder } from 'lucide-react';
+import { apiFetchIncidents } from '../../api/client';
 
 export const PoshCommitteePortal: React.FC = () => {
-  const [selectedCase, setSelectedCase] = useState<any>({
-    id: 'POSH-2026-0412',
-    complainantTier: 'Confidential (Statutory Protection)',
-    respondentRole: 'Faculty / Senior Staff',
-    category: 'Workplace & Academic Harassment',
-    dateFiled: 'Aug 02, 2026',
-    poshSection: 'Section 9 - Sexual Harassment of Women at Workplace Act (2013)',
-    presidingOfficer: 'Dr. Sunita Deshmukh (Chair, ICC)',
-    investigator: 'Prof. Ananya Roy & Adv. Vikram G.',
-    status: 'Formal Inquiry & Evidence Hearing',
-    notes: [
-      { author: 'Dr. Sunita Deshmukh', time: 'Aug 03, 11:00', text: 'Initial 7-day statutory notice issued to respondent. Confidentiality undertaking signed by all committee members.' },
-      { author: 'Prof. Ananya Roy', time: 'Aug 06, 14:30', text: 'Digital vault logs reviewed. Communication timestamps cross-verified with IT server audit trail.' },
-    ],
-  });
+  const [casesList, setCasesList] = useState<any[]>([
+    {
+      id: 'POSH-2026-0412',
+      complainantTier: 'Confidential (Statutory Protection)',
+      respondentRole: 'Faculty / Senior Staff',
+      category: 'Workplace & Academic Harassment',
+      dateFiled: 'Aug 02, 2026',
+      poshSection: 'Section 9 - Sexual Harassment of Women at Workplace Act (2013)',
+      presidingOfficer: 'Dr. Sunita Deshmukh (Chair, ICC)',
+      investigator: 'Prof. Ananya Roy & Adv. Vikram G.',
+      status: 'Formal Inquiry & Evidence Hearing',
+      notes: [
+        { author: 'Dr. Sunita Deshmukh', time: 'Aug 03, 11:00', text: 'Initial 7-day statutory notice issued to respondent. Confidentiality undertaking signed by all committee members.' },
+        { author: 'Prof. Ananya Roy', time: 'Aug 06, 14:30', text: 'Digital vault logs reviewed. Communication timestamps cross-verified with IT server audit trail.' },
+      ],
+    },
+  ]);
 
+  const [selectedCase, setSelectedCase] = useState<any>(casesList[0]);
   const [newNote, setNewNote] = useState('');
   const [findings, setFindings] = useState('');
   const [legalEscalated, setLegalEscalated] = useState(false);
+
+  useEffect(() => {
+    async function loadCases() {
+      const fetched = await apiFetchIncidents();
+      if (fetched && Array.isArray(fetched)) {
+        const mapped = fetched.map((inc: any) => ({
+          id: inc.id,
+          complainantTier: inc.anonymous ? 'Anonymous Complainant (Protected)' : 'Confidential (Statutory Protection)',
+          respondentRole: 'Reported Subject / Staff',
+          category: inc.category || 'Harassment & Safety Concern',
+          dateFiled: inc.date_reported || new Date().toLocaleDateString(),
+          poshSection: 'POSH Statutory Act 2013 Review',
+          presidingOfficer: 'Dr. Sunita Deshmukh (Chair, ICC)',
+          investigator: inc.assigned_officer || 'Prof. Ananya Roy & Adv. Vikram G.',
+          status: inc.status || 'Under ICC Review',
+          notes: [
+            { author: 'Suraksha System', time: 'Submission Time', text: inc.description || 'Student report received.' },
+          ],
+        }));
+
+        setCasesList((prev) => {
+          const combined = [...mapped];
+          prev.forEach((p) => {
+            if (!combined.some((c) => c.id === p.id)) combined.push(p);
+          });
+          return combined;
+        });
+      }
+    }
+    loadCases();
+  }, []);
 
   const handleAddNote = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,7 +65,7 @@ export const PoshCommitteePortal: React.FC = () => {
       time: 'Just now',
       text: newNote,
     };
-    setSelectedCase((prev: any) => ({ ...prev, notes: [...prev.notes, item] }));
+    setSelectedCase((prev: any) => ({ ...prev, notes: [...(prev?.notes || []), item] }));
     setNewNote('');
   };
 
@@ -136,6 +171,33 @@ export const PoshCommitteePortal: React.FC = () => {
 
         {/* Legal Escalation & Formal Findings Side Card */}
         <div className="lg:col-span-1 space-y-6">
+          {/* Active POSH Cases Selector Queue */}
+          <div className="bg-white p-6 rounded-3xl border border-sand-300 shadow-warm-md space-y-4">
+            <h3 className="font-serif text-xl font-bold text-espresso-900 flex items-center gap-2">
+              <Folder className="w-5 h-5 text-terracotta-500" /> Active Submitted Cases ({casesList.length})
+            </h3>
+            <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+              {casesList.map((c) => (
+                <div
+                  key={c.id}
+                  onClick={() => setSelectedCase(c)}
+                  className={`p-3 rounded-2xl border text-xs cursor-pointer transition-all ${
+                    selectedCase?.id === c.id
+                      ? 'border-terracotta-500 bg-sand-50 font-bold'
+                      : 'border-sand-200 bg-white hover:border-sand-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-espresso-900 mb-0.5">
+                    <span className="font-mono text-[11px] text-terracotta-600">{c.id}</span>
+                    <span className="text-[10px] bg-sand-200 px-2 py-0.5 rounded-full font-semibold">{c.status}</span>
+                  </div>
+                  <div className="text-espresso-800 font-medium truncate">{c.category}</div>
+                  <div className="text-[10px] text-espresso-500 mt-0.5">{c.dateFiled}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="bg-white p-6 rounded-3xl border border-sand-300 shadow-warm-md space-y-4">
             <h3 className="font-serif text-xl font-bold text-espresso-900">Formal Findings & Resolution Log</h3>
 
