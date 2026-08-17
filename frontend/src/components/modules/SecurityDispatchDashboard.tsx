@@ -5,30 +5,37 @@ import { apiTriggerSOS, apiFetchActiveSOSAlerts, apiResolveSOS, apiClearAllSOS, 
 
 function formatLocalTimestamp(rawTime?: string): { timeStr: string; fullStr: string; elapsedStr: string } {
   const now = new Date();
+  const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
+
   if (!rawTime) {
-    const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-    const fullStr = `${now.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })} at ${timeStr}`;
+    const timeStr = now.toLocaleTimeString('en-US', { timeZone: userTz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    const fullStr = `${now.toLocaleDateString('en-US', { timeZone: userTz, month: 'short', day: '2-digit', year: 'numeric' })} at ${timeStr}`;
     return { timeStr, fullStr, elapsedStr: '00:05' };
   }
 
   try {
-    let normalized = rawTime;
-    if (!rawTime.endsWith('Z') && !rawTime.includes('T') && !rawTime.includes('+')) {
-      normalized = rawTime.replace(' ', 'T') + 'Z';
+    let normalized = String(rawTime).trim();
+
+    // If SQLite timestamp "YYYY-MM-DD HH:MM:SS" without timezone specifier, append Z so JS parses as UTC
+    if (!normalized.endsWith('Z') && !normalized.includes('T') && !normalized.includes('+')) {
+      normalized = normalized.replace(' ', 'T') + 'Z';
     }
+
     const d = new Date(normalized);
     if (!isNaN(d.getTime())) {
-      const timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-      const fullStr = `${d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })} at ${timeStr}`;
+      const timeStr = d.toLocaleTimeString('en-US', { timeZone: userTz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      const fullStr = `${d.toLocaleDateString('en-US', { timeZone: userTz, month: 'short', day: '2-digit', year: 'numeric' })} at ${timeStr}`;
       const diffSec = Math.max(0, Math.floor((now.getTime() - d.getTime()) / 1000));
       const mins = Math.floor(diffSec / 60).toString().padStart(2, '0');
       const secs = (diffSec % 60).toString().padStart(2, '0');
       return { timeStr, fullStr, elapsedStr: `${mins}:${secs}` };
     }
-  } catch (e) {}
+  } catch (e) {
+    console.warn('[TIMESTAMP FORMAT ERROR]', e);
+  }
 
-  const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-  const fullStr = `${now.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })} at ${timeStr}`;
+  const timeStr = now.toLocaleTimeString('en-US', { timeZone: userTz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+  const fullStr = `${now.toLocaleDateString('en-US', { timeZone: userTz, month: 'short', day: '2-digit', year: 'numeric' })} at ${timeStr}`;
   return { timeStr, fullStr, elapsedStr: '00:05' };
 }
 

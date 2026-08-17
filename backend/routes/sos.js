@@ -25,7 +25,17 @@ router.get('/active', (req, res) => {
     const query = showAll
       ? 'SELECT * FROM sos_alerts ORDER BY created_at DESC LIMIT 50'
       : "SELECT * FROM sos_alerts WHERE status NOT IN ('RESOLVED', 'CANCELLED') ORDER BY created_at DESC LIMIT 30";
-    const alerts = db.prepare(query).all();
+    const rawAlerts = db.prepare(query).all();
+    const alerts = rawAlerts.map((alert) => {
+      let isoCreated = alert.created_at;
+      if (isoCreated && !isoCreated.endsWith('Z') && !isoCreated.includes('T') && !isoCreated.includes('+')) {
+        isoCreated = isoCreated.replace(' ', 'T') + 'Z';
+      }
+      return {
+        ...alert,
+        created_at: isoCreated,
+      };
+    });
     return res.json({ success: true, alerts });
   } catch (error) {
     return res.status(500).json({ error: error.message });
