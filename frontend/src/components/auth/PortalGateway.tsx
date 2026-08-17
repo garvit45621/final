@@ -124,29 +124,6 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
         </div>
       ),
     },
-    {
-      id: 'superadmin' as UserRole,
-      title: t('role.superadmin', 'Super Admin Governance Engine'),
-      badge: t('role.superadmin_badge', 'Institutional Governance'),
-      icon: Key,
-      desc: t('role.superadmin_desc', 'Full audit log trail, institution-wide policy configuration, multi-portal user delegation, and statutory compliance certification.'),
-      color: 'bg-terracotta-50/90 hover:bg-terracotta-100/80 border-terracotta-300 text-espresso-900',
-      titleColor: 'text-espresso-900',
-      descColor: 'text-espresso-800',
-      accentColor: 'bg-terracotta-600 text-white',
-      demoUser: { name: 'Dr. K. V. Ramesh (Principal)', id: 'EXEC-GOV-01' },
-      previewComponent: (
-        <div className="bg-white/90 p-3 rounded-2xl border border-terracotta-200 text-xs space-y-2 text-espresso-900 shadow-warm-sm">
-          <div className="flex items-center justify-between text-[11px] font-bold">
-            <span className="flex items-center gap-1 text-terracotta-800"><Key className="w-3.5 h-3.5 text-terracotta-600" /> Full Audit Trail</span>
-            <span className="text-terracotta-800 bg-terracotta-100 px-2 py-0.5 rounded-md font-mono text-[10px] border border-terracotta-300">Immutable</span>
-          </div>
-          <div className="bg-terracotta-50 p-2.5 rounded-xl border border-terracotta-200 text-[11px] text-espresso-900 font-bold">
-            Institutional Audit Verified • Zero Security Violations
-          </div>
-        </div>
-      ),
-    },
   ];
 
   const handlePortalSubmit = (e: React.FormEvent) => {
