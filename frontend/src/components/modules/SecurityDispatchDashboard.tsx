@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, AlertTriangle, Clock, MapPin, CheckCircle2, ChevronRight, UserPlus, Phone, Radio, Filter, ArrowUpRight, Navigation, FileText, Copy, Check, ExternalLink, RefreshCw, Trash2 } from 'lucide-react';
+import { Shield, AlertTriangle, Clock, MapPin, CheckCircle2, ChevronRight, UserPlus, Phone, Radio, Filter, ArrowUpRight, Navigation, FileText, Copy, Check, ExternalLink, RefreshCw, Trash2, LightbulbOff } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { apiTriggerSOS, apiFetchActiveSOSAlerts, apiResolveSOS, apiClearAllSOS, reverseGeocodeLocation, calculateHaversineDistance, apiFetchIncidents } from '../../api/client';
+import { apiTriggerSOS, apiFetchActiveSOSAlerts, apiResolveSOS, apiClearAllSOS, reverseGeocodeLocation, calculateHaversineDistance, apiFetchIncidents, apiFetchDarkSpots } from '../../api/client';
 
 function formatLocalTimestamp(rawTime?: string): { timeStr: string; fullStr: string; elapsedStr: string } {
   const now = new Date();
@@ -88,11 +88,12 @@ export const SecurityDispatchDashboard: React.FC = () => {
   const [assignedUnitObj, setAssignedUnitObj] = useState(qrtUnits[0]);
   const [incidents, setIncidents] = useState<any[]>([]);
 
-  // Sync active backend SOS alerts & manual student incidents on mount & on interval
+  // Sync active backend SOS alerts, manual student incidents & dark spots on mount & on interval
   const loadAlerts = async () => {
-    const [fetchedSos, fetchedIncidents] = await Promise.all([
+    const [fetchedSos, fetchedIncidents, fetchedDarkSpots] = await Promise.all([
       apiFetchActiveSOSAlerts(),
       apiFetchIncidents(),
+      apiFetchDarkSpots(),
     ]);
 
     const mappedSos = Array.isArray(fetchedSos)
@@ -149,7 +150,33 @@ export const SecurityDispatchDashboard: React.FC = () => {
         })
       : [];
 
-    const mapped = [...mappedSos, ...mappedStudentReports];
+    const mappedDarkSpots = Array.isArray(fetchedDarkSpots)
+      ? fetchedDarkSpots.map((ds: any) => {
+          const timeData = formatLocalTimestamp(ds.reported_at);
+          return {
+            id: ds.id,
+            title: `Dark Spot Hazard: ${ds.title || 'Unlit Area'}`,
+            category: 'Dark Spot Infrastructure Hazard',
+            severity: (ds.severity || 'high').toLowerCase(),
+            location: ds.location || 'Campus Rear Ground',
+            helpOriginLocation: 'Campus Infrastructure Hazard Monitoring',
+            helpOriginName: 'Campus Estate & Electrical Dispatch',
+            helpOriginCoords: '13.1332° N, 77.5670° E',
+            transitDistance: 'Maintenance Dispatch Needed',
+            time: timeData.timeStr,
+            rawCreatedAt: ds.reported_at,
+            slaCountdown: '12h 00m',
+            slaBreached: false,
+            lifecycle: ds.status || 'Pending Clearance',
+            assignedOfficer: 'Campus Electrical Maintenance Div',
+            caller: 'Campus Infrastructure Report',
+            aiScore: 82,
+            notes: ds.description || `Low light area reported (Lumens: ${ds.lumens || 15}).`,
+          };
+        })
+      : [];
+
+    const mapped = [...mappedSos, ...mappedStudentReports, ...mappedDarkSpots];
 
     setIncidents((prev) => {
       const updated = mapped.map((newItem: any) => {

@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { LightbulbOff, EyeOff, Lock, AlertTriangle, ThumbsUp, Send, CheckCircle2, MapPin, Wrench } from 'lucide-react';
+import { apiReportDarkSpot, apiFetchDarkSpots } from '../../api/client';
 
 export const InfrastructureSpotReporter: React.FC = () => {
-  const [hazards, setHazards] = useState([
+  const [hazards, setHazards] = useState<any[]>([
     {
       id: 'HAZ-101',
       title: 'Broken LED Fixtures & Complete Darkness',
@@ -47,6 +48,35 @@ export const InfrastructureSpotReporter: React.FC = () => {
   const [newLocation, setNewLocation] = useState('');
   const [showSuccess, setShowSuccess] = useState(false);
 
+  useEffect(() => {
+    async function loadDarkSpots() {
+      const fetched = await apiFetchDarkSpots();
+      if (fetched && Array.isArray(fetched)) {
+        const mapped = fetched.map((ds: any) => ({
+          id: ds.id,
+          title: ds.title || 'Unlit Corridor Area',
+          category: ds.title?.includes('CCTV') ? 'Broken CCTV / Vision Block' : ds.title?.includes('Lock') ? 'Broken Locks' : 'Broken Lights',
+          location: ds.location || 'Campus Rear Ground',
+          upvotes: 1,
+          userVoted: true,
+          status: ds.status || 'Pending Clearance',
+          assignedTeam: 'Estate & Infrastructure Dispatch',
+          severity: (ds.severity || 'high').toLowerCase(),
+          date: ds.reported_at ? new Date(ds.reported_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now',
+        }));
+
+        setHazards((prev) => {
+          const combined = [...mapped];
+          prev.forEach((p) => {
+            if (!combined.some((c) => c.id === p.id)) combined.push(p);
+          });
+          return combined;
+        });
+      }
+    }
+    loadDarkSpots();
+  }, []);
+
   const toggleUpvote = (id: string) => {
     setHazards((prev) =>
       prev.map((h) => {
@@ -62,12 +92,13 @@ export const InfrastructureSpotReporter: React.FC = () => {
     );
   };
 
-  const handleAddHazard = (e: React.FormEvent) => {
+  const handleAddHazard = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle || !newLocation) return;
 
+    const newId = `DS-${Date.now().toString().slice(-3)}`;
     const newItem = {
-      id: `HAZ-${Math.floor(100 + Math.random() * 900)}`,
+      id: newId,
       title: newTitle,
       category: newCategory,
       location: newLocation,
@@ -78,6 +109,18 @@ export const InfrastructureSpotReporter: React.FC = () => {
       severity: 'medium',
       date: 'Just now',
     };
+
+    try {
+      await apiReportDarkSpot({
+        title: newTitle,
+        location: newLocation,
+        lumens: 15,
+        severity: 'High',
+        description: `Dark spot reported under category: ${newCategory}`,
+      });
+    } catch (err) {
+      console.warn('[DARK SPOT API]', err);
+    }
 
     setHazards([newItem, ...hazards]);
     setNewTitle('');

@@ -226,6 +226,31 @@ export async function apiReportDarkSpot(payload: DarkSpotPayload) {
   return { success: true, darkSpot: { id: `DS-${Date.now().toString().slice(-3)}`, ...payload } };
 }
 
+// Fetch Dark Spots
+export async function apiFetchDarkSpots() {
+  try {
+    const res = await fetch(`${BASE_URL}/api/darkspots`);
+    if (res.ok) {
+      const data = await res.json();
+      return data.darkSpots;
+    }
+  } catch (err) {
+    console.warn('[API Client] Server offline fetching dark spots');
+  }
+  return null;
+}
+
+// Clear / Resolve Dark Spot
+export async function apiClearDarkSpot(id: string) {
+  try {
+    const res = await fetch(`${BASE_URL}/api/darkspots/${id}/clear`, { method: 'PATCH' });
+    if (res.ok) return await res.json();
+  } catch (err) {
+    console.warn('[API Client] Server offline clearing dark spot');
+  }
+  return { success: true };
+}
+
 // 7. Fetch Safety Analytics
 export async function apiFetchAnalytics() {
   try {

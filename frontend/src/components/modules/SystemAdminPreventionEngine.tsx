@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ShieldCheck, Cpu, Database, AlertTriangle, CheckCircle2, Zap, Lock, RefreshCw, FileText } from 'lucide-react';
+import { apiFetchDarkSpots, apiFetchIncidents } from '../../api/client';
 
 export const SystemAdminPreventionEngine: React.FC = () => {
   const [safetyIndex, setSafetyIndex] = useState(94);
-  const [plans, setPlans] = useState([
+  const [plans, setPlans] = useState<any[]>([
     {
       id: 'PLAN-01',
       pattern: 'Cluster of 3 harassment alerts near Library Gate between 20:00 - 23:30',
@@ -22,12 +23,59 @@ export const SystemAdminPreventionEngine: React.FC = () => {
     },
   ]);
 
-  const auditLogs = [
+  const [auditLogs, setAuditLogs] = useState<any[]>([
     { id: 'LOG-9901', actor: 'Officer Vikram S.', role: 'Security QRT', action: 'SOS Signal Dispatched', caseId: 'INC-9002', timestamp: '2026-08-13 17:55:02', ip: '10.14.2.88 (Masked)' },
     { id: 'LOG-9902', actor: 'Student #SRK-8941', role: 'Student User', action: 'Report Submitted (Confidential)', caseId: 'CASE-8941', timestamp: '2026-08-13 16:40:15', ip: '10.14.9.12 (Masked)' },
     { id: 'LOG-9903', actor: 'Dr. Sunita Deshmukh', role: 'POSH ICC Chair', action: 'Encrypted Committee Note Added', caseId: 'POSH-0412', timestamp: '2026-08-13 14:10:00', ip: '10.14.1.04 (Masked)' },
     { id: 'LOG-9904', actor: 'System Automated Engine', role: 'Prevention AI', action: 'Intervention Plan Generated', caseId: 'PLAN-02', timestamp: '2026-08-13 12:00:00', ip: 'Internal Cron Daemon' },
-  ];
+  ]);
+
+  useEffect(() => {
+    async function loadEngineData() {
+      const [fetchedDarkSpots, fetchedIncidents] = await Promise.all([
+        apiFetchDarkSpots(),
+        apiFetchIncidents(),
+      ]);
+
+      if (fetchedDarkSpots && Array.isArray(fetchedDarkSpots)) {
+        const darkSpotPlans = fetchedDarkSpots.map((ds: any) => ({
+          id: `PLAN-${ds.id}`,
+          pattern: `Reported Dark Spot: ${ds.title || 'Unlit Pathway'} at ${ds.location || 'Campus Grounds'}`,
+          confidence: '92% Urgency Threshold',
+          generatedAction: `Dispatch Electrical Maintenance & Install High-Lumen Solar LED Fixtures at ${ds.location}`,
+          status: ds.status === 'Resolved' ? 'Approved & Active' : 'Pending Admin Confirmation',
+          date: ds.reported_at ? new Date(ds.reported_at).toLocaleDateString() : 'Today',
+        }));
+
+        const darkSpotLogs = fetchedDarkSpots.map((ds: any, idx: number) => ({
+          id: `LOG-DS-${1000 + idx}`,
+          actor: 'Student Community',
+          role: 'Campus User',
+          action: 'Dark Spot Infrastructure Reported',
+          caseId: ds.id,
+          timestamp: ds.reported_at ? new Date(ds.reported_at).toLocaleString() : 'Just Now',
+          ip: '10.14.8.42 (Masked)',
+        }));
+
+        setPlans((prev) => {
+          const combined = [...darkSpotPlans];
+          prev.forEach((p) => {
+            if (!combined.some((c) => c.id === p.id)) combined.push(p);
+          });
+          return combined;
+        });
+
+        setAuditLogs((prev) => {
+          const combined = [...darkSpotLogs];
+          prev.forEach((p) => {
+            if (!combined.some((c) => c.id === p.id)) combined.push(p);
+          });
+          return combined;
+        });
+      }
+    }
+    loadEngineData();
+  }, []);
 
   const handleApprovePlan = (id: string) => {
     setPlans((prev) =>
