@@ -176,7 +176,16 @@ export const SecurityDispatchDashboard: React.FC = () => {
         })
       : [];
 
-    const mapped = [...mappedSos, ...mappedStudentReports, ...mappedDarkSpots];
+    const mapped = [...mappedSos, ...mappedStudentReports, ...mappedDarkSpots].sort((a: any, b: any) => {
+      // 1. Prioritize active SOS Distress Signals at the very top
+      if (a.category === 'SOS Distress Signal' && b.category !== 'SOS Distress Signal') return -1;
+      if (b.category === 'SOS Distress Signal' && a.category !== 'SOS Distress Signal') return 1;
+
+      // 2. Sort newest timestamp first
+      const timeA = a.rawCreatedAt ? new Date(a.rawCreatedAt).getTime() : 0;
+      const timeB = b.rawCreatedAt ? new Date(b.rawCreatedAt).getTime() : 0;
+      return timeB - timeA;
+    });
 
     setIncidents((prev) => {
       const updated = mapped.map((newItem: any) => {
@@ -196,7 +205,16 @@ export const SecurityDispatchDashboard: React.FC = () => {
           updated.push(item);
         }
       });
-      return updated.filter((item: any) => item.lifecycle !== 'Resolved' && item.lifecycle !== 'RESOLVED');
+      const filtered = updated.filter((item: any) => item.lifecycle !== 'Resolved' && item.lifecycle !== 'RESOLVED');
+
+      // Always sort filtered incidents so latest SOS signal is at the top (index 0)
+      return filtered.sort((a: any, b: any) => {
+        if (a.category === 'SOS Distress Signal' && b.category !== 'SOS Distress Signal') return -1;
+        if (b.category === 'SOS Distress Signal' && a.category !== 'SOS Distress Signal') return 1;
+        const timeA = a.rawCreatedAt ? new Date(a.rawCreatedAt).getTime() : 0;
+        const timeB = b.rawCreatedAt ? new Date(b.rawCreatedAt).getTime() : 0;
+        return timeB - timeA;
+      });
     });
   };
 
