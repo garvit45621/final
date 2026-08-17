@@ -93,6 +93,20 @@ export async function apiTriggerSOS(payload?: SOSDistressPayload) {
   };
 }
 
+// Fetch Active SOS Alerts
+export async function apiFetchActiveSOSAlerts() {
+  try {
+    const res = await fetch(`${BASE_URL}/api/sos/active`);
+    if (res.ok) {
+      const data = await res.json();
+      return data.alerts;
+    }
+  } catch (err) {
+    console.warn('[API Client] Server offline fetching active SOS alerts');
+  }
+  return null;
+}
+
 // 4. File Incident Report
 export async function apiCreateIncident(payload: IncidentPayload) {
   try {

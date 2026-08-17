@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { Shield, AlertTriangle, Clock, MapPin, CheckCircle2, ChevronRight, UserPlus, Phone, Radio, Filter, ArrowUpRight, Navigation, FileText, Copy, Check, ExternalLink } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Shield, AlertTriangle, Clock, MapPin, CheckCircle2, ChevronRight, UserPlus, Phone, Radio, Filter, ArrowUpRight, Navigation, FileText, Copy, Check, ExternalLink, RefreshCw } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { apiTriggerSOS, apiFetchActiveSOSAlerts } from '../../api/client';
 
 export const SecurityDispatchDashboard: React.FC = () => {
   const { t } = useLanguage();
@@ -44,7 +45,7 @@ export const SecurityDispatchDashboard: React.FC = () => {
 
   const [assignedUnitObj, setAssignedUnitObj] = useState(qrtUnits[0]);
 
-  const [incidents, setIncidents] = useState([
+  const defaultIncidents = [
     {
       id: 'INC-9002',
       title: 'South Engineering Gate SOS Signal',
@@ -102,7 +103,96 @@ export const SecurityDispatchDashboard: React.FC = () => {
       aiScore: 45,
       notes: 'Screenshot evidence logged in vault.',
     },
-  ]);
+  ];
+
+  const [incidents, setIncidents] = useState<any[]>(defaultIncidents);
+
+  // Sync active backend SOS alerts on mount & set default selected incident
+  useEffect(() => {
+    async function loadAlerts() {
+      const fetched = await apiFetchActiveSOSAlerts();
+      if (fetched && fetched.length > 0) {
+        const mapped = fetched.map((alert: any) => ({
+          id: alert.id,
+          title: `Active SOS Distress Signal - ${alert.user_name}`,
+          category: 'SOS Distress Signal',
+          severity: 'critical',
+          location: alert.location_name || 'Campus Yelahanka Gate 2 (13.1332° N, 77.5670° E)',
+          helpOriginLocation: alert.help_origin_location || 'QRT Command Post 1 - Main Gate (13.1310° N, 77.5650° E)',
+          helpOriginName: (alert.help_origin_location || 'QRT Command Post 1 - Main Gate').split('(')[0].trim(),
+          helpOriginCoords: alert.help_origin_location?.includes('(')
+            ? alert.help_origin_location.split('(')[1].replace(')', '')
+            : '13.1310° N, 77.5650° E',
+          transitDistance: alert.transit_distance || '420 meters (ETA 90s)',
+          time: 'Just Now',
+          slaCountdown: '01:00',
+          slaBreached: false,
+          lifecycle: alert.status || 'Active Dispatch',
+          assignedOfficer: alert.assigned_unit || 'Officer Vikram S. (QRT Alpha)',
+          caller: `Student (${alert.user_name || 'Aanya Sharma'})`,
+          aiScore: 99,
+          notes: 'Active SOS telemetry received from mobile device.',
+        }));
+        setIncidents((prev) => {
+          const combined = [...mapped];
+          prev.forEach((item) => {
+            if (!combined.some((c) => c.id === item.id)) {
+              combined.push(item);
+            }
+          });
+          return combined;
+        });
+        if (mapped.length > 0) {
+          setSelectedIncident(mapped[0]);
+        }
+      }
+    }
+    loadAlerts();
+  }, []);
+
+  useEffect(() => {
+    if (!selectedIncident && incidents.length > 0) {
+      setSelectedIncident(incidents[0]);
+    }
+  }, [incidents, selectedIncident]);
+
+  const handleSimulateLiveSOS = async () => {
+    const newId = `SOS-${Date.now().toString().slice(-4)}`;
+    const newRecord = {
+      id: newId,
+      title: 'Voice / Emergency SOS Signal Triggered',
+      category: 'SOS Distress Signal',
+      severity: 'critical',
+      location: 'South Engineering Gate (13.0827° N, 80.2707° E)',
+      helpOriginLocation: 'QRT Command Post 1 - Main Gate (13.1310° N, 77.5650° E)',
+      helpOriginName: 'QRT Command Post 1 - Main Gate',
+      helpOriginCoords: '13.1310° N, 77.5650° E',
+      transitDistance: '420 meters (ETA 90s)',
+      time: 'Just Now',
+      slaCountdown: '01:00',
+      slaBreached: false,
+      lifecycle: 'Active Dispatch',
+      assignedOfficer: 'Officer Vikram S. (QRT Alpha)',
+      caller: 'Live Distress Broadcast',
+      aiScore: 99,
+      notes: 'Live SOS telemetry received from mobile device. Help dispatched from QRT Post #1.',
+    };
+
+    try {
+      await apiTriggerSOS({
+        location_name: newRecord.location,
+        help_origin_location: newRecord.helpOriginLocation,
+        help_origin_lat: 13.1310,
+        help_origin_lng: 77.5650,
+        transit_distance: newRecord.transitDistance,
+      });
+    } catch (e) {
+      console.warn('Backend offline, using local dispatch update');
+    }
+
+    setIncidents((prev) => [newRecord, ...prev]);
+    setSelectedIncident(newRecord);
+  };
 
   const updateLifecycle = (id: string, newStage: string) => {
     setIncidents((prev) =>
@@ -198,6 +288,15 @@ CONFIDENTIAL - OFFICIAL CAMPUS SECURITY DISPATCH LOG
           <p className="text-xs md:text-sm text-sand-300 mt-1 max-w-xl">
             Real-time SLA breach countdowns, responder deployment, live Help Origin location telemetry, and immutable audit logs.
           </p>
+
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button
+              onClick={handleSimulateLiveSOS}
+              className="flex items-center gap-2 px-4 py-2.5 bg-crimson-600 hover:bg-crimson-700 text-white rounded-2xl text-xs font-bold transition-all shadow-warm-md border border-crimson-400/40"
+            >
+              <AlertTriangle className="w-4 h-4 animate-pulse" /> Trigger Live SOS & Test Help Origin
+            </button>
+          </div>
         </div>
 
         {/* Tactical Metrics Badges & Radar Graphic */}

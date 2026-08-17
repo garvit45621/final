@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertOctagon, PhoneCall, ShieldAlert, X, MapPin, Radio, CheckCircle2 } from 'lucide-react';
+import { AlertOctagon, PhoneCall, ShieldAlert, X, MapPin, Radio, CheckCircle2, Navigation } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useLanguage } from '../../context/LanguageContext';
+import { apiTriggerSOS } from '../../api/client';
 
 interface SOSLiquidTakeoverProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
           if (prev <= 1) {
             clearInterval(interval);
             setIsTriggered(true);
+            apiTriggerSOS();
             confetti({ particleCount: 40, spread: 60, origin: { y: 0.6 } });
             return 0;
           }
@@ -119,18 +121,24 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
               {/* Real-Time Live Telemetry Box */}
               <div className="w-full bg-white/10 backdrop-blur-md rounded-3xl p-6 border border-white/20 text-left space-y-4 mb-8">
                 <div className="flex items-center justify-between text-xs border-b border-white/15 pb-3">
-                  <span className="text-white/70">GPS Telemetry:</span>
+                  <span className="text-white/70">Distress Location:</span>
                   <span className="font-mono font-bold text-white flex items-center gap-1">
                     <MapPin className="w-3.5 h-3.5 text-white/90" /> 13.1332° N, 77.5670° E (Campus Yelahanka Gate 2)
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs border-b border-white/15 pb-3">
-                  <span className="text-white/70">Assigned Unit:</span>
+                  <span className="text-white/70">Help Dispatched From (Origin):</span>
+                  <span className="font-mono font-bold text-emerald-200 flex items-center gap-1">
+                    <Navigation className="w-3.5 h-3.5 text-emerald-300" /> QRT Base #1 - Main Gate (13.1310° N, 77.5650° E)
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs border-b border-white/15 pb-3">
+                  <span className="text-white/70">Assigned Responder:</span>
                   <span className="font-semibold text-white">Officer Vikram S. (QRT Alpha)</span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-white/70">Estimated Arrival:</span>
-                  <span className="font-bold text-white bg-white/20 px-2.5 py-1 rounded-full">90 Seconds</span>
+                  <span className="text-white/70">Transit & Arrival ETA:</span>
+                  <span className="font-bold text-white bg-white/20 px-2.5 py-1 rounded-full">420m • 90 Seconds</span>
                 </div>
               </div>
 
