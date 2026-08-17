@@ -91,7 +91,6 @@ function MainAppContent() {
       case 'officer':
         return [
           { id: 'dispatch', label: t('nav.dispatch', 'Tactical Dispatch'), icon: Shield },
-          { id: 'hub', label: t('nav.hub', 'Incident Stream'), icon: Home },
           { id: 'darkspot', label: t('nav.darkspot', 'Dark Spots'), icon: Lightbulb },
           { id: 'analytics', label: t('nav.analytics', 'SLA Analytics'), icon: BarChart3 },
         ];
