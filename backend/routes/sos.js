@@ -147,27 +147,34 @@ router.post('/trigger', async (req, res) => {
         }
       }
 
-      // 2. Dispatch WhatsApp
-      const waSender = process.env.TWILIO_WHATSAPP_NUMBER || 'whatsapp:+14155238886';
-      try {
-        const waFrom = waSender.startsWith('whatsapp:') ? waSender : `whatsapp:${waSender}`;
-        const waTo = recipientPhone.startsWith('whatsapp:') ? recipientPhone : `whatsapp:${recipientPhone}`;
-        const waBody = `🚨 SURAKSHA EMERGENCY SOS DISTRESS ALERT 🚨\nStudent: ${alertRecord.user_name} (${alertRecord.user_id})\nDistress Location: ${alertRecord.location_name}\nHelp Dispatched From: ${alertRecord.help_origin_location}\nTransit: ${alertRecord.transit_distance}\nGPS Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}\nStatus: QRT Alpha Unit En Route (ETA 90s)`;
-        
-        const waResult = await client.messages.create({
-          body: waBody,
-          from: waFrom,
-          to: waTo,
-        });
-        whatsappStatus = `SENT (SID: ${waResult.sid})`;
-        console.log('[TWILIO WHATSAPP SUCCESS]', waResult.sid);
-      } catch (waErr) {
-        if (waErr.code === 21654 || waErr.message?.includes('ContentSid Required')) {
-          whatsappStatus = `FAILED: Twilio WhatsApp Sandbox Opt-In Required for ${recipientPhone}. Please send 'join <sandbox-keyword>' to +14155238886 from WhatsApp.`;
-        } else {
-          whatsappStatus = `FAILED: ${waErr.message}`;
+      // 2. Dispatch WhatsApp (Require TWILIO_WHATSAPP_NUMBER in production; Sandbox fallback in dev)
+      const isProduction = process.env.NODE_ENV === 'production';
+      const waSender = fromWhatsApp || (!isProduction ? 'whatsapp:+14155238886' : null);
+
+      if (waSender) {
+        try {
+          const waFrom = waSender.startsWith('whatsapp:') ? waSender : `whatsapp:${waSender}`;
+          const waTo = recipientPhone.startsWith('whatsapp:') ? recipientPhone : `whatsapp:${recipientPhone}`;
+          const waBody = `🚨 SURAKSHA EMERGENCY SOS DISTRESS ALERT 🚨\nStudent: ${alertRecord.user_name} (${alertRecord.user_id})\nDistress Location: ${alertRecord.location_name}\nHelp Dispatched From: ${alertRecord.help_origin_location}\nTransit: ${alertRecord.transit_distance}\nGPS Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}\nStatus: QRT Alpha Unit En Route (ETA 90s)`;
+          
+          const waResult = await client.messages.create({
+            body: waBody,
+            from: waFrom,
+            to: waTo,
+          });
+          whatsappStatus = `SENT (SID: ${waResult.sid})`;
+          console.log('[TWILIO WHATSAPP SUCCESS]', waResult.sid);
+        } catch (waErr) {
+          if (waErr.code === 21654 || waErr.message?.includes('ContentSid Required')) {
+            whatsappStatus = `FAILED: Twilio WhatsApp Sandbox Opt-In Required for ${recipientPhone}. Please send 'join <sandbox-keyword>' to +14155238886 from WhatsApp.`;
+          } else {
+            whatsappStatus = `FAILED: ${waErr.message}`;
+          }
+          console.error('[TWILIO WHATSAPP ERROR]', waErr.message);
         }
-        console.error('[TWILIO WHATSAPP ERROR]', waErr.message);
+      } else {
+        whatsappStatus = 'SKIPPED (TWILIO_WHATSAPP_NUMBER required in production environment)';
+        console.warn('[TWILIO WHATSAPP CONFIG]', whatsappStatus);
       }
     }
 
