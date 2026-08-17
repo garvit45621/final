@@ -124,7 +124,7 @@ router.post('/trigger', async (req, res) => {
     const client = getTwilioClient();
     const fromPhone = process.env.TWILIO_PHONE_NUMBER;
     const fromWhatsApp = process.env.TWILIO_WHATSAPP_NUMBER;
-    const recipientPhone = target_phone || process.env.EMERGENCY_RECIPIENT_PHONE || '+918079041997';
+    const recipientPhone = '+918079041997';
 
     let smsStatus = 'SKIPPED (Missing credentials or phone number)';
     let whatsappStatus = 'SKIPPED (Missing credentials or whatsapp number)';
