@@ -15,8 +15,9 @@ async function runTest() {
   // Test 1: SMS
   try {
     console.log('\n--- 1. Testing SMS ---');
+    const smsBody = `Sent from your Twilio trial account - SURAKSHA EMERGENCY SOS: Student distress alert at Campus Gate. Live Map: https://maps.google.com/?q=13.1332,77.5670`;
     const sms = await client.messages.create({
-      body: 'Your verification code is 123456.',
+      body: smsBody,
       from: fromPhone,
       to: recipientPhone,
     });
