@@ -148,7 +148,7 @@ router.post('/trigger', async (req, res) => {
       }
 
       // 2. Dispatch WhatsApp
-      const waSender = process.env.TWILIO_WHATSAPP_NUMBER || 'whatsapp:+17372212163';
+      const waSender = process.env.TWILIO_WHATSAPP_NUMBER || 'whatsapp:+14155238886';
       try {
         const waFrom = waSender.startsWith('whatsapp:') ? waSender : `whatsapp:${waSender}`;
         const waTo = recipientPhone.startsWith('whatsapp:') ? recipientPhone : `whatsapp:${recipientPhone}`;
