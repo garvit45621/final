@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Shield, AlertTriangle, Clock, MapPin, CheckCircle2, ChevronRight, UserPlus, Phone, Radio, Filter, ArrowUpRight, Navigation, FileText, Copy, Check, ExternalLink, RefreshCw, Trash2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { apiTriggerSOS, apiFetchActiveSOSAlerts, apiResolveSOS, apiClearAllSOS } from '../../api/client';
+import { apiTriggerSOS, apiFetchActiveSOSAlerts, apiResolveSOS, apiClearAllSOS, reverseGeocodeLocation, calculateHaversineDistance } from '../../api/client';
 
 export const SecurityDispatchDashboard: React.FC = () => {
   const { t } = useLanguage();
@@ -19,6 +19,8 @@ export const SecurityDispatchDashboard: React.FC = () => {
       officer: 'Officer Vikram S.',
       originLocation: 'QRT Command Post 1 - Main Gate',
       originCoords: '13.1310° N, 77.5650° E',
+      originLat: 13.1310,
+      originLng: 77.5650,
       transitDist: '420 meters',
     },
     {
@@ -29,6 +31,8 @@ export const SecurityDispatchDashboard: React.FC = () => {
       officer: 'Officer Ananya M.',
       originLocation: 'North Campus Library Security Bay',
       originCoords: '13.1345° N, 77.5682° E',
+      originLat: 13.1345,
+      originLng: 77.5682,
       transitDist: '780 meters',
     },
     {
@@ -39,6 +43,8 @@ export const SecurityDispatchDashboard: React.FC = () => {
       officer: 'Officer Kabir R.',
       originLocation: 'West Sports Complex Patrol Station',
       originCoords: '13.1320° N, 77.5640° E',
+      originLat: 13.1320,
+      originLng: 77.5640,
       transitDist: '550 meters',
     },
   ];
@@ -50,27 +56,33 @@ export const SecurityDispatchDashboard: React.FC = () => {
   const loadAlerts = async () => {
     const fetched = await apiFetchActiveSOSAlerts();
     if (fetched && Array.isArray(fetched)) {
-      const mapped = fetched.map((alert: any) => ({
-        id: alert.id,
-        title: `Active SOS Distress Signal - ${alert.user_name}`,
-        category: 'SOS Distress Signal',
-        severity: 'critical',
-        location: alert.location_name || 'Campus Yelahanka Gate 2 (13.1332° N, 77.5670° E)',
-        helpOriginLocation: alert.help_origin_location || 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
-        helpOriginName: (alert.help_origin_location || 'QRT Command Base #1 - Main Gate').split('(')[0].trim(),
-        helpOriginCoords: alert.help_origin_location?.includes('(')
-          ? alert.help_origin_location.split('(')[1].replace(')', '')
-          : '13.1310° N, 77.5650° E',
-        transitDistance: alert.transit_distance || '420 meters (ETA 90s)',
-        time: alert.created_at ? new Date(alert.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just Now',
-        slaCountdown: '01:00',
-        slaBreached: false,
-        lifecycle: alert.status || 'Active Dispatch',
-        assignedOfficer: alert.assigned_unit || 'Officer Vikram S. (QRT Alpha)',
-        caller: `Student (${alert.user_name || 'Aanya Sharma'})`,
-        aiScore: 99,
-        notes: 'Real SOS emergency telemetry received from live trigger device.',
-      }));
+      const mapped = fetched.map((alert: any) => {
+        const timeFormatted = alert.created_at
+          ? new Date(alert.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+          : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        return {
+          id: alert.id,
+          title: `Active SOS Distress Signal - ${alert.user_name}`,
+          category: 'SOS Distress Signal',
+          severity: 'critical',
+          location: alert.location_name || 'Campus Yelahanka Gate 2 (13.1332° N, 77.5670° E)',
+          helpOriginLocation: alert.help_origin_location || 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
+          helpOriginName: (alert.help_origin_location || 'QRT Command Base #1 - Main Gate').split('(')[0].trim(),
+          helpOriginCoords: alert.help_origin_location?.includes('(')
+            ? alert.help_origin_location.split('(')[1].replace(')', '')
+            : '13.1310° N, 77.5650° E',
+          transitDistance: alert.transit_distance || '420 meters (ETA 90s)',
+          time: timeFormatted,
+          slaCountdown: '01:00',
+          slaBreached: false,
+          lifecycle: alert.status || 'Active Dispatch',
+          assignedOfficer: alert.assigned_unit || 'Officer Vikram S. (QRT Alpha)',
+          caller: `Student (${alert.user_name || 'Aanya Sharma'})`,
+          aiScore: 99,
+          notes: 'Real SOS emergency telemetry received from live trigger device.',
+        };
+      });
 
       setIncidents((prev) => {
         // Filter out resolved or cancelled alerts
@@ -101,18 +113,40 @@ export const SecurityDispatchDashboard: React.FC = () => {
   }, [incidents, selectedIncident]);
 
   const handleSimulateLiveSOS = async () => {
+    let lat = 13.1332;
+    let lng = 77.5670;
+    let locName = 'Campus Yelahanka Gate 2 (13.1332° N, 77.5670° E)';
+    let transitText = '420 meters (ETA 90s)';
+
+    if (navigator.geolocation) {
+      try {
+        const pos: any = await new Promise((res, rej) =>
+          navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 5000 })
+        );
+        lat = Number(pos.coords.latitude.toFixed(4));
+        lng = Number(pos.coords.longitude.toFixed(4));
+        locName = await reverseGeocodeLocation(lat, lng);
+        const dist = calculateHaversineDistance(13.1310, 77.5650, lat, lng);
+        transitText = dist.text;
+      } catch (e) {
+        console.warn('[GPS GET CURRENT]', e);
+      }
+    }
+
     const newId = `SOS-${Date.now().toString().slice(-4)}`;
+    const currentTimeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
     const newRecord = {
       id: newId,
       title: 'Voice / Touch Emergency SOS Signal',
       category: 'SOS Distress Signal',
       severity: 'critical',
-      location: 'South Engineering Gate (13.0827° N, 80.2707° E)',
+      location: locName,
       helpOriginLocation: 'QRT Command Post 1 - Main Gate (13.1310° N, 77.5650° E)',
       helpOriginName: 'QRT Command Post 1 - Main Gate',
       helpOriginCoords: '13.1310° N, 77.5650° E',
-      transitDistance: '420 meters (ETA 90s)',
-      time: 'Just Now',
+      transitDistance: transitText,
+      time: currentTimeStr,
       slaCountdown: '01:00',
       slaBreached: false,
       lifecycle: 'Active Dispatch',
@@ -124,6 +158,8 @@ export const SecurityDispatchDashboard: React.FC = () => {
 
     try {
       await apiTriggerSOS({
+        latitude: lat,
+        longitude: lng,
         location_name: newRecord.location,
         help_origin_location: newRecord.helpOriginLocation,
         help_origin_lat: 13.1310,

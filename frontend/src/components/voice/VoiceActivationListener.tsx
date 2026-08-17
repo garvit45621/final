@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Mic, MicOff, ShieldCheck, AlertCircle } from 'lucide-react';
-import { apiTriggerSOS } from '../../api/client';
+import { apiTriggerSOS, reverseGeocodeLocation, calculateHaversineDistance } from '../../api/client';
 
 interface VoiceActivationListenerProps {
   onSOSDispatched: () => void;
@@ -75,13 +75,17 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
             console.log('[VOICE SOS ACTIVATED]', cleaned);
             
             // Helper function to dispatch SOS with coordinates
-            const dispatchWithCoords = (lat: number, lng: number, locName: string) => {
+            const dispatchWithCoords = async (lat: number, lng: number, fallbackLoc: string) => {
+              const locationName = await reverseGeocodeLocation(lat, lng);
+              const transit = calculateHaversineDistance(13.1310, 77.5650, lat, lng);
+
               apiTriggerSOS({
                 user_id: 'BMS-2026-8941',
                 user_name: 'Aanya Sharma',
                 latitude: lat,
                 longitude: lng,
-                location_name: locName,
+                location_name: locationName || fallbackLoc,
+                transit_distance: transit.text,
                 target_phone: '+918079041997',
               });
               onSOSDispatched();

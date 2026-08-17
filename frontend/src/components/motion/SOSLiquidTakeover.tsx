@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { AlertOctagon, PhoneCall, ShieldAlert, X, MapPin, Radio, CheckCircle2, Navigation } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useLanguage } from '../../context/LanguageContext';
-import { apiTriggerSOS } from '../../api/client';
+import { apiTriggerSOS, reverseGeocodeLocation, calculateHaversineDistance } from '../../api/client';
 
 interface SOSLiquidTakeoverProps {
   isOpen: boolean;
@@ -14,6 +14,37 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
   const { t } = useLanguage();
   const [countdown, setCountdown] = useState(5);
   const [isTriggered, setIsTriggered] = useState(false);
+  const [liveLocationText, setLiveLocationText] = useState<string>('Acquiring live GPS coordinates...');
+  const [liveCoords, setLiveCoords] = useState<{ lat: number; lng: number }>({ lat: 13.1332, lng: 77.5670 });
+  const [liveTransitText, setLiveTransitText] = useState<string>('Calculating live transit route...');
+
+  // Fetch real device location as soon as overlay opens
+  useEffect(() => {
+    if (isOpen) {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            const lat = Number(pos.coords.latitude.toFixed(4));
+            const lng = Number(pos.coords.longitude.toFixed(4));
+            setLiveCoords({ lat, lng });
+
+            const locationName = await reverseGeocodeLocation(lat, lng);
+            setLiveLocationText(locationName);
+
+            // Compute real distance to QRT Post #1 (13.1310, 77.5650)
+            const dist = calculateHaversineDistance(13.1310, 77.5650, lat, lng);
+            setLiveTransitText(dist.text);
+          },
+          (err) => {
+            console.warn('[LIVE GPS PERMISSION]', err.message);
+            setLiveLocationText('Campus Yelahanka Gate 2 (13.1332° N, 77.5670° E)');
+            setLiveTransitText('420m (ETA 90s)');
+          },
+          { enableHighAccuracy: true, timeout: 6000 }
+        );
+      }
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     let interval: any;
@@ -25,7 +56,15 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
           if (prev <= 1) {
             clearInterval(interval);
             setIsTriggered(true);
-            apiTriggerSOS();
+
+            apiTriggerSOS({
+              latitude: liveCoords.lat,
+              longitude: liveCoords.lng,
+              location_name: liveLocationText,
+              transit_distance: liveTransitText,
+              help_origin_location: 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
+            });
+
             confetti({ particleCount: 40, spread: 60, origin: { y: 0.6 } });
             return 0;
           }
@@ -34,7 +73,7 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [isOpen]);
+  }, [isOpen, liveCoords, liveLocationText, liveTransitText]);
 
   if (!isOpen) return null;
 
@@ -123,13 +162,13 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
                 <div className="flex items-center justify-between text-xs border-b border-white/15 pb-3">
                   <span className="text-white/70">Distress Location:</span>
                   <span className="font-mono font-bold text-white flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-white/90" /> 13.1332° N, 77.5670° E (Campus Yelahanka Gate 2)
+                    <MapPin className="w-3.5 h-3.5 text-white/90 shrink-0" /> {liveLocationText}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs border-b border-white/15 pb-3">
                   <span className="text-white/70">Help Dispatched From (Origin):</span>
                   <span className="font-mono font-bold text-emerald-200 flex items-center gap-1">
-                    <Navigation className="w-3.5 h-3.5 text-emerald-300" /> QRT Base #1 - Main Gate (13.1310° N, 77.5650° E)
+                    <Navigation className="w-3.5 h-3.5 text-emerald-300 shrink-0" /> QRT Base #1 - Main Gate (13.1310° N, 77.5650° E)
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs border-b border-white/15 pb-3">
@@ -138,7 +177,7 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-white/70">Transit & Arrival ETA:</span>
-                  <span className="font-bold text-white bg-white/20 px-2.5 py-1 rounded-full">420m • 90 Seconds</span>
+                  <span className="font-bold text-white bg-white/20 px-2.5 py-1 rounded-full">{liveTransitText}</span>
                 </div>
               </div>
 

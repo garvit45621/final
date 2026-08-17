@@ -1,6 +1,55 @@
 // Suraksha API Client
-
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+
+// Reverse Geocoding Helper via OpenStreetMap Nominatim
+export async function reverseGeocodeLocation(lat: number, lng: number): Promise<string> {
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`, {
+      headers: { 'User-Agent': 'SurakshaCampusSafetyApp/1.0' },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.display_name) {
+        const parts = data.display_name.split(',');
+        const shortArea = parts.slice(0, 3).join(',').trim();
+        return `${shortArea} (${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E)`;
+      }
+    }
+  } catch (e) {
+    console.warn('[REVERSE GEOCODE FALLBACK]', e);
+  }
+  return `GPS Telemetry: ${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E`;
+}
+
+// Haversine distance calculator between 2 GPS coordinates
+export function calculateHaversineDistance(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+): { meters: number; text: string; etaSeconds: number } {
+  const R = 6371e3; // Earth radius in meters
+  const φ1 = (lat1 * Math.PI) / 180;
+  const φ2 = (lat2 * Math.PI) / 180;
+  const Δφ = ((lat2 - lat1) * Math.PI) / 180;
+  const Δλ = ((lon2 - lon1) * Math.PI) / 180;
+
+  const a =
+    Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+    Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const meters = Math.round(R * c);
+
+  let text = '';
+  if (meters < 1000) {
+    text = `${meters}m`;
+  } else {
+    text = `${(meters / 1000).toFixed(2)} km`;
+  }
+
+  const etaSeconds = Math.max(30, Math.round(meters / 15));
+  return { meters, text: `${text} (ETA ${etaSeconds}s)`, etaSeconds };
+}
 
 export interface SOSDistressPayload {
   user_id?: string;
