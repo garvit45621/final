@@ -280,41 +280,50 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
           </div>
         </div>
 
-        {/* Bento Box Feature Highlights Bar */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white/90 backdrop-blur-md p-5 rounded-3xl border border-sand-300 shadow-warm-sm space-y-2">
-            <div className="flex items-center gap-2 font-serif font-bold text-base text-espresso-900">
-              <div className="p-2 bg-crimson-100 text-crimson-600 rounded-xl">
-                <Radio className="w-4 h-4 animate-pulse" />
+        {/* Hand-Drawn Sketched Feature Pillars */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="bg-crimson-50/90 p-5 rounded-3xl border-3 border-dashed border-espresso-900 shadow-warm-sm space-y-2.5 rotate-[-1deg] hover:rotate-0 transition-transform">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 font-serif font-black text-base text-espresso-900">
+                <span className="text-xl">🚨</span>
+                <span>1-Touch & Voice SOS</span>
               </div>
-              1-Touch & Voice SOS
+              <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-crimson-500 text-white border border-espresso-900 shadow-warm-xs">
+                Green API Active
+              </span>
             </div>
-            <p className="text-xs text-espresso-600 leading-relaxed">
-              Instant hands-free emergency distress signals with WhatsApp Green API dispatch to QRT officers.
+            <p className="text-xs text-espresso-800 font-semibold leading-relaxed">
+              Speak <em>"Help"</em> or tap SOS to trigger sub-second WhatsApp emergency alerts to QRT patrol units.
             </p>
           </div>
 
-          <div className="bg-white/90 backdrop-blur-md p-5 rounded-3xl border border-sand-300 shadow-warm-sm space-y-2">
-            <div className="flex items-center gap-2 font-serif font-bold text-base text-espresso-900">
-              <div className="p-2 bg-terracotta-100 text-terracotta-600 rounded-xl">
-                <Users className="w-4 h-4" />
+          <div className="bg-terracotta-50/90 p-5 rounded-3xl border-3 border-dashed border-espresso-900 shadow-warm-sm space-y-2.5 rotate-[1deg] hover:rotate-0 transition-transform">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 font-serif font-black text-base text-espresso-900">
+                <span className="text-xl">👥</span>
+                <span>Community Watch (+1)</span>
               </div>
-              Community Watch (+1)
+              <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-terracotta-500 text-white border border-espresso-900 shadow-warm-xs">
+                Peer Upvoting
+              </span>
             </div>
-            <p className="text-xs text-espresso-600 leading-relaxed">
-              Crowdsourced hazard reporting with peer upvotes (+1) to auto-escalate dark spots to facilities.
+            <p className="text-xs text-espresso-800 font-semibold leading-relaxed">
+              Crowdsourced hazard reporting where community <strong>+1 upvotes</strong> auto-escalate dark spots to facilities.
             </p>
           </div>
 
-          <div className="bg-white/90 backdrop-blur-md p-5 rounded-3xl border border-sand-300 shadow-warm-sm space-y-2">
-            <div className="flex items-center gap-2 font-serif font-bold text-base text-espresso-900">
-              <div className="p-2 bg-emerald-100 text-emerald-700 rounded-xl">
-                <Scale className="w-4 h-4" />
+          <div className="bg-emerald-50/90 p-5 rounded-3xl border-3 border-dashed border-espresso-900 shadow-warm-sm space-y-2.5 rotate-[-1deg] hover:rotate-0 transition-transform">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 font-serif font-black text-base text-espresso-900">
+                <span className="text-xl">⚖️</span>
+                <span>Confidential POSH Vault</span>
               </div>
-              Confidential POSH Vault
+              <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-600 text-white border border-espresso-900 shadow-warm-xs">
+                Zero-Knowledge
+              </span>
             </div>
-            <p className="text-xs text-espresso-600 leading-relaxed">
-              Statutory POSH Act 2013 legal compliance with zero-knowledge encrypted committee inquiries.
+            <p className="text-xs text-espresso-800 font-semibold leading-relaxed">
+              Statutory POSH Act 2013 legal compliance with encrypted, anonymous committee inquiry tracking.
             </p>
           </div>
         </div>
