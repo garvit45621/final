@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, Bell, AlertTriangle, Lock, Cpu, BarChart3, User, Sparkles, Navigation, Globe, MapPin, LogOut, Scale, Building, Key, Home, FileText, Lightbulb, Radio } from 'lucide-react';
+import { Shield, Bell, AlertTriangle, Lock, Cpu, BarChart3, User, Sparkles, Navigation, Globe, MapPin, LogOut, Scale, Building, Key, Home, FileText, Lightbulb, Radio, Users } from 'lucide-react';
 import { UserRole } from './components/modules/RoleSimulatorBar';
 import { PortalGateway } from './components/auth/PortalGateway';
 import { StudentSafetyHub } from './components/modules/StudentSafetyHub';
@@ -10,6 +10,7 @@ import { PoshCommitteePortal } from './components/modules/PoshCommitteePortal';
 import { SystemAdminPreventionEngine } from './components/modules/SystemAdminPreventionEngine';
 import { SafetyAnalyticsHub } from './components/modules/SafetyAnalyticsHub';
 import { PrivacyProtectionCenter } from './components/modules/PrivacyProtectionCenter';
+import { CommunityWatchFeed } from './components/modules/CommunityWatchFeed';
 import { NotificationDrawer } from './components/modules/NotificationDrawer';
 import { SOSLiquidTakeover } from './components/motion/SOSLiquidTakeover';
 import { AmbientMetaballs } from './components/canvas/AmbientMetaballs';
@@ -21,6 +22,7 @@ export type NavTab =
   | 'hub'
   | 'report'
   | 'darkspot'
+  | 'community'
   | 'dispatch'
   | 'posh'
   | 'admin'
@@ -83,6 +85,7 @@ function MainAppContent() {
       case 'student':
         return [
           { id: 'hub', label: t('nav.hub', 'Safety Hub'), icon: Home },
+          { id: 'community', label: 'Community Watch', icon: Users },
           { id: 'report', label: t('nav.report', 'Report Incident'), icon: FileText },
           { id: 'darkspot', label: t('nav.darkspot', 'Dark Spot'), icon: Lightbulb },
           { id: 'analytics', label: t('nav.analytics', 'Analytics'), icon: BarChart3 },
@@ -91,12 +94,14 @@ function MainAppContent() {
       case 'officer':
         return [
           { id: 'dispatch', label: t('nav.dispatch', 'Tactical Dispatch'), icon: Shield },
+          { id: 'community', label: 'Community Watch Desk', icon: Users },
           { id: 'darkspot', label: t('nav.darkspot', 'Dark Spots'), icon: Lightbulb },
           { id: 'analytics', label: t('nav.analytics', 'SLA Analytics'), icon: BarChart3 },
         ];
       case 'posh':
         return [
           { id: 'posh', label: t('nav.posh', 'POSH Statutory Inquiry'), icon: Scale },
+          { id: 'community', label: 'Community Trend Desk', icon: Users },
           { id: 'analytics', label: t('nav.analytics', 'Statutory Metrics'), icon: BarChart3 },
           { id: 'privacy', label: t('nav.privacy', 'Redaction & Privacy'), icon: Lock },
         ];
@@ -104,6 +109,7 @@ function MainAppContent() {
       case 'superadmin':
         return [
           { id: 'admin', label: t('nav.admin', 'Prevention AI Engine'), icon: Cpu },
+          { id: 'community', label: 'Community Endorsement Hub', icon: Users },
           { id: 'analytics', label: t('nav.analytics', 'Executive Analytics'), icon: BarChart3 },
           { id: 'privacy', label: t('nav.privacy', 'System Governance & Audit'), icon: Lock },
         ];
@@ -219,7 +225,9 @@ function MainAppContent() {
           <IncidentReportWizard onComplete={() => setActiveTab('hub')} />
         )}
 
-        {activeTab === 'darkspot' && <InfrastructureSpotReporter />}
+        {activeTab === 'community' && (
+          <CommunityWatchFeed role={authenticatedUser.role} />
+        )}
 
         {activeTab === 'dispatch' && <SecurityDispatchDashboard />}
 

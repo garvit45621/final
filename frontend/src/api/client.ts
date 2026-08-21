@@ -312,3 +312,80 @@ export async function apiFetchAnalytics() {
     avg_sla_minutes: 18,
   };
 }
+
+export interface CommunityReportPayload {
+  title: string;
+  category: string;
+  location: string;
+  latitude?: number;
+  longitude?: number;
+  severity?: string;
+  reported_by_role?: string;
+}
+
+// 8. Fetch Crowdsourced Community Watch Feed
+export async function apiFetchCommunityFeed() {
+  try {
+    const res = await fetch(`${BASE_URL}/api/community/feed`);
+    if (res.ok) {
+      const data = await res.json();
+      return data.items;
+    }
+  } catch (err) {
+    console.warn('[API Client] Server offline fetching community feed');
+  }
+  return null;
+}
+
+// 9. Upvote / Endorse (+1) Community Watch Item
+export async function apiUpvoteCommunityReport(id: string, user_id?: string) {
+  try {
+    const res = await fetch(`${BASE_URL}/api/community/upvote`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, user_id }),
+    });
+    if (res.ok) return await res.json();
+  } catch (err) {
+    console.warn('[API Client] Server offline upvoting report');
+  }
+  return { success: true, upvotes_count: 1 };
+}
+
+// 10. Create Crowdsourced Community Watch Report
+export async function apiCreateCommunityReport(payload: CommunityReportPayload) {
+  try {
+    const res = await fetch(`${BASE_URL}/api/community/report`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) return await res.json();
+  } catch (err) {
+    console.warn('[API Client] Server offline creating community report');
+  }
+  return {
+    success: true,
+    report: {
+      id: `CW-${Date.now().toString().slice(-4)}`,
+      upvotes_count: 1,
+      status: 'Under Review',
+      ...payload,
+    },
+  };
+}
+
+// 11. Verify / Update Community Watch Report (Officer / Admin)
+export async function apiVerifyCommunityReport(id: string, verification_update: string, status?: string) {
+  try {
+    const res = await fetch(`${BASE_URL}/api/community/${id}/verify`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ verification_update, status }),
+    });
+    if (res.ok) return await res.json();
+  } catch (err) {
+    console.warn('[API Client] Server offline updating verification');
+  }
+  return { success: true };
+}

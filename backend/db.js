@@ -127,6 +127,25 @@ export function initDatabase() {
     )
   `);
 
+  // 7. Community Watch & Crowdsourced Monitoring Table
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS community_watch (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      category TEXT NOT NULL,
+      location TEXT NOT NULL,
+      latitude REAL,
+      longitude REAL,
+      upvotes_count INTEGER DEFAULT 1,
+      upvoted_by_users TEXT DEFAULT '[]',
+      severity TEXT NOT NULL,
+      status TEXT NOT NULL,
+      reported_by_role TEXT NOT NULL,
+      verification_update TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
   // Seed Initial Demo Users if Empty
   const userCount = db.prepare('SELECT COUNT(*) as count FROM users').get();
   if (userCount.count === 0) {
@@ -210,6 +229,62 @@ export function initDatabase() {
       VALUES (?, ?, ?, ?, ?)
     `);
     insertMetrics.run('METRIC-01', 94, 4, 100, 18);
+
+  }
+
+  // Seed Community Watch Records if empty
+  const cwCount = db.prepare('SELECT COUNT(*) as count FROM community_watch').get();
+  if (cwCount.count === 0) {
+    console.log('[DB] Seeding default community watch records...');
+    const insertCommunityWatch = db.prepare(`
+      INSERT INTO community_watch (id, title, category, location, latitude, longitude, upvotes_count, upvoted_by_users, severity, status, reported_by_role, verification_update)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    insertCommunityWatch.run(
+      'CW-201',
+      'Unlit Pathway near North Library',
+      'Infrastructure Hazard',
+      'North Library Rear Walkway',
+      13.1340,
+      77.5682,
+      14,
+      JSON.stringify(['BMS-2026-8941', 'STUDENT-7712', 'STUDENT-3319']),
+      'High Risk',
+      'In Investigation',
+      'student',
+      'Officer Vikram S.: QRT Unit Alpha dispatched on-site. Temporary solar floodlight requested from Estates Office.'
+    );
+
+    insertCommunityWatch.run(
+      'CW-202',
+      'Suspicious Activity near South Parking Gate 3',
+      'Security Concern',
+      'South Block Parking Gate 3',
+      13.1315,
+      77.5660,
+      8,
+      JSON.stringify(['STUDENT-4412', 'STUDENT-9910']),
+      'Medium Risk',
+      'Under Review',
+      'student',
+      'Dispatch Base #1: CCTV camera feed #08 re-aligned to monitor entry area continuously.'
+    );
+
+    insertCommunityWatch.run(
+      'CW-203',
+      'Hostel Block B Rear Motion Sensor Offline',
+      'Infrastructure Hazard',
+      'Hostel Block B Perimeter',
+      13.1355,
+      77.5645,
+      22,
+      JSON.stringify(['BMS-2026-8941', 'STUDENT-1102', 'STUDENT-8821', 'STUDENT-4401']),
+      'High Risk',
+      'Resolved',
+      'student',
+      'Facilities Team: Motion sensor and dual high-lumen solar LED replace completed. Area luminance restored.'
+    );
   }
 
   console.log('[DB] Database tables ready.');
