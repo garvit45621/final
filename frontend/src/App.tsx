@@ -229,6 +229,8 @@ function MainAppContent() {
           <CommunityWatchFeed role={authenticatedUser.role} />
         )}
 
+        {activeTab === 'darkspot' && <InfrastructureSpotReporter />}
+
         {activeTab === 'dispatch' && <SecurityDispatchDashboard />}
 
         {activeTab === 'posh' && <PoshCommitteePortal />}
