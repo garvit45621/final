@@ -18,6 +18,34 @@ function getTwilioClient() {
   return null;
 }
 
+// Helper for Green API WhatsApp Dispatch
+async function sendGreenApiWhatsApp(messageBody, targetPhone) {
+  const idInstance = process.env.GREENAPI_ID_INSTANCE;
+  const apiTokenInstance = process.env.GREENAPI_API_TOKEN_INSTANCE;
+  if (!idInstance || !apiTokenInstance) return null;
+
+  const phoneClean = (targetPhone || process.env.GREENAPI_PHONE || '918079041997').replace(/[^0-9]/g, '');
+  const url = `https://api.green-api.com/waInstance${idInstance}/sendMessage/${apiTokenInstance}`;
+
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chatId: `${phoneClean}@c.us`,
+        message: messageBody,
+      }),
+    });
+    const data = await response.json();
+    if (data && data.idMessage) {
+      return { success: true, idMessage: data.idMessage };
+    }
+    return { success: false, error: JSON.stringify(data) };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
 // GET /api/sos/active - List active SOS distress alerts (Excludes RESOLVED and CANCELLED by default)
 router.get('/active', (req, res) => {
   try {
@@ -120,24 +148,35 @@ router.post('/trigger', async (req, res) => {
       alertRecord.created_at
     );
 
-    // --- TWILIO SMS & WHATSAPP DISPATCH ---
+    // --- EMERGENCY DISPATCH (GREEN API WHATSAPP + TWILIO SMS) ---
+    const recipientPhone = target_phone || process.env.GREENAPI_PHONE || process.env.EMERGENCY_RECIPIENT_PHONE || '+918079041997';
+    const waBody = `🚨 *SURAKSHA EMERGENCY SOS DISTRESS ALERT* 🚨\n\n*Student:* ${alertRecord.user_name} (${alertRecord.user_id})\n*Distress Location:* ${alertRecord.location_name}\n*Help Dispatched From:* ${alertRecord.help_origin_location}\n*Transit Distance:* ${alertRecord.transit_distance}\n*GPS Live Map:* https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}\n*Status:* QRT Alpha Unit En Route (ETA 90s)`;
+
+    let whatsappStatus = 'SKIPPED (Missing Green API or Twilio credentials)';
+    let smsStatus = 'SKIPPED (Missing Twilio credentials)';
+
+    // 1. Primary: Dispatch WhatsApp via Green API
+    const greenApiRes = await sendGreenApiWhatsApp(waBody, recipientPhone);
+    if (greenApiRes && greenApiRes.success) {
+      whatsappStatus = `SENT via Green API (ID: ${greenApiRes.idMessage})`;
+      console.log('[GREEN API WHATSAPP SUCCESS]', greenApiRes.idMessage);
+    } else if (greenApiRes && !greenApiRes.success) {
+      console.warn('[GREEN API WHATSAPP WARNING]', greenApiRes.error);
+    }
+
+    // 2. Secondary: Dispatch Twilio SMS & fallback WhatsApp
     const client = getTwilioClient();
     const fromPhone = process.env.TWILIO_PHONE_NUMBER;
     const fromWhatsApp = process.env.TWILIO_WHATSAPP_NUMBER;
-    const recipientPhone = '+918079041997';
-
-    let smsStatus = 'SKIPPED (Missing credentials or phone number)';
-    let whatsappStatus = 'SKIPPED (Missing credentials or whatsapp number)';
 
     if (client) {
-      // 1. Dispatch SMS
       if (fromPhone) {
         try {
-          const smsBody = `Sent from your Twilio trial account - SURAKSHA EMERGENCY SOS: Student ${alertRecord.user_name} (${alertRecord.user_id}) distress alert at ${alertRecord.location_name}. Help Dispatched From: ${alertRecord.help_origin_location}. Live Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}`;
+          const smsBody = `SURAKSHA EMERGENCY SOS: Student ${alertRecord.user_name} (${alertRecord.user_id}) alert at ${alertRecord.location_name}. Help: ${alertRecord.help_origin_location}. Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}`;
           const smsResult = await client.messages.create({
             body: smsBody,
             from: fromPhone,
-            to: recipientPhone,
+            to: recipientPhone.startsWith('+') ? recipientPhone : `+${recipientPhone}`,
           });
           smsStatus = `SENT (SID: ${smsResult.sid})`;
           console.log('[TWILIO SMS SUCCESS]', smsResult.sid);
@@ -147,34 +186,21 @@ router.post('/trigger', async (req, res) => {
         }
       }
 
-      // 2. Dispatch WhatsApp (Require TWILIO_WHATSAPP_NUMBER in production; Sandbox fallback in dev)
-      const isProduction = process.env.NODE_ENV === 'production';
-      const waSender = fromWhatsApp || (!isProduction ? 'whatsapp:+14155238886' : null);
-
-      if (waSender) {
+      if (!whatsappStatus.startsWith('SENT via Green API') && fromWhatsApp) {
         try {
-          const waFrom = waSender.startsWith('whatsapp:') ? waSender : `whatsapp:${waSender}`;
+          const waFrom = fromWhatsApp.startsWith('whatsapp:') ? fromWhatsApp : `whatsapp:${fromWhatsApp}`;
           const waTo = recipientPhone.startsWith('whatsapp:') ? recipientPhone : `whatsapp:${recipientPhone}`;
-          const waBody = `🚨 SURAKSHA EMERGENCY SOS DISTRESS ALERT 🚨\nStudent: ${alertRecord.user_name} (${alertRecord.user_id})\nDistress Location: ${alertRecord.location_name}\nHelp Dispatched From: ${alertRecord.help_origin_location}\nTransit: ${alertRecord.transit_distance}\nGPS Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}\nStatus: QRT Alpha Unit En Route (ETA 90s)`;
-          
           const waResult = await client.messages.create({
             body: waBody,
             from: waFrom,
             to: waTo,
           });
-          whatsappStatus = `SENT (SID: ${waResult.sid})`;
+          whatsappStatus = `SENT via Twilio (SID: ${waResult.sid})`;
           console.log('[TWILIO WHATSAPP SUCCESS]', waResult.sid);
         } catch (waErr) {
-          if (waErr.code === 21654 || waErr.message?.includes('ContentSid Required')) {
-            whatsappStatus = `FAILED: Twilio WhatsApp Sandbox Opt-In Required for ${recipientPhone}. Please send 'join <sandbox-keyword>' to +14155238886 from WhatsApp.`;
-          } else {
-            whatsappStatus = `FAILED: ${waErr.message}`;
-          }
+          whatsappStatus = `FAILED (Twilio): ${waErr.message}`;
           console.error('[TWILIO WHATSAPP ERROR]', waErr.message);
         }
-      } else {
-        whatsappStatus = 'SKIPPED (TWILIO_WHATSAPP_NUMBER required in production environment)';
-        console.warn('[TWILIO WHATSAPP CONFIG]', whatsappStatus);
       }
     }
 

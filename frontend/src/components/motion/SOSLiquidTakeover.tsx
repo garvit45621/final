@@ -62,6 +62,7 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
               longitude: liveCoords.lng,
               location_name: liveLocationText,
               transit_distance: liveTransitText,
+              target_phone: '918079041997',
               help_origin_location: 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
             });
 
