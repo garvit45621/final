@@ -1,11 +1,38 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, User, Lock, Scale, Building, Sparkles, Key, CheckCircle2, ArrowRight, Radio, Globe, MapPin, Eye, Activity, Cpu, AlertTriangle, Zap, Server } from 'lucide-react';
+import {
+  Shield,
+  User,
+  Lock,
+  Scale,
+  Building,
+  Sparkles,
+  Key,
+  CheckCircle2,
+  ArrowRight,
+  Radio,
+  Globe,
+  MapPin,
+  Eye,
+  Activity,
+  Cpu,
+  AlertTriangle,
+  Zap,
+  Server,
+  ThumbsUp,
+  PhoneCall,
+  Play,
+  Check,
+  RefreshCw,
+  TrendingUp,
+  Layers,
+  Users
+} from 'lucide-react';
 import { UserRole } from '../modules/RoleSimulatorBar';
 import { AmbientMetaballs } from '../canvas/AmbientMetaballs';
 import { NaturalCampusGuardCard } from '../motion/NaturalCampusGuardCard';
 import { TiltCard } from '../motion/TiltCard';
 import { useLanguage, Language } from '../../context/LanguageContext';
-import { checkServerHealth } from '../../api/client';
+import { checkServerHealth, sendDirectGreenApiWhatsApp } from '../../api/client';
 
 interface PortalGatewayProps {
   onLogin: (role: UserRole, userDetails: { name: string; id: string }) => void;
@@ -17,12 +44,71 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
   const { t, languages } = useLanguage();
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [isBackendConnected, setIsBackendConnected] = useState<boolean | null>(null);
+  const [activePreviewRole, setActivePreviewRole] = useState<UserRole>('student');
+
+  // Interactive Live Simulator State
+  const [simMode, setSimMode] = useState<'idle' | 'sos' | 'darkspot' | 'upvote' | 'posh'>('idle');
+  const [simStatusText, setSimStatusText] = useState<string>('');
+  const [simProgress, setSimProgress] = useState<number>(0);
+  const [testUpvoteCount, setTestUpvoteCount] = useState<number>(14);
 
   useEffect(() => {
     checkServerHealth().then((online) => {
       setIsBackendConnected(online);
     });
   }, []);
+
+  // Live Simulator Action Handler
+  const runSimulation = (mode: 'sos' | 'darkspot' | 'upvote' | 'posh') => {
+    setSimMode(mode);
+    setSimProgress(15);
+
+    if (mode === 'sos') {
+      setSimStatusText('⚡ Activating 1-Touch Emergency Signal...');
+      setTimeout(() => {
+        setSimProgress(60);
+        setSimStatusText('📡 GPS Location Acquired (13.1332° N, 77.5670° E) • Dispatching QRT Unit Alpha...');
+      }, 600);
+      setTimeout(() => {
+        setSimProgress(100);
+        setSimStatusText('✅ Green API WhatsApp Emergency Alert Sent to +91 8079041997! (ETA 90s)');
+        // Trigger live test broadcast to WhatsApp
+        sendDirectGreenApiWhatsApp({
+          user_name: 'Aanya Sharma (Portal Demo)',
+          location_name: 'Campus Central Plaza (Interactive Demo Test)',
+          latitude: 13.1332,
+          longitude: 77.5670,
+        });
+      }, 1400);
+    } else if (mode === 'darkspot') {
+      setSimStatusText('🔍 Scanning campus luminance & CCTV sensor data...');
+      setTimeout(() => {
+        setSimProgress(65);
+        setSimStatusText('⚠️ Dark Spot Detected: North Library Rear Path (Lumens: 12 - High Risk)');
+      }, 600);
+      setTimeout(() => {
+        setSimProgress(100);
+        setSimStatusText('🛠️ Maintenance Work Order Created & Auto-Assigned to Estates Team');
+      }, 1300);
+    } else if (mode === 'upvote') {
+      setTestUpvoteCount((prev) => prev + 1);
+      setSimStatusText('👍 Community Endorsement (+1) Recorded!');
+      setTimeout(() => {
+        setSimProgress(100);
+        setSimStatusText(`🔥 Community Escalation Level Raised: Total Votes = ${testUpvoteCount + 1}`);
+      }, 500);
+    } else if (mode === 'posh') {
+      setSimStatusText('🔐 Encrypting sensitive statutory evidence...');
+      setTimeout(() => {
+        setSimProgress(70);
+        setSimStatusText('🛡️ Zero-Knowledge DPDP 2023 Shield Applied • Identity Redacted');
+      }, 600);
+      setTimeout(() => {
+        setSimProgress(100);
+        setSimStatusText('⚖️ Statutory Inquiry Logged in POSH Committee Vault (90-Day SLA)');
+      }, 1400);
+    }
+  };
 
   // Form states
   const [studentId, setStudentId] = useState('BMS-2026-8941');
@@ -37,20 +123,21 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
       title: t('role.student', 'Student & Public Safety Portal'),
       badge: t('role.student_badge', 'Student / Public Access'),
       icon: User,
-      desc: t('role.student_desc', '1-Touch SOS emergency distress, confidential POSH reporting, dark spot reporting, and my cases SLA status tracker.'),
+      desc: t('role.student_desc', '1-Touch SOS emergency distress, confidential POSH reporting, dark spot reporting, and community watch feed.'),
       color: 'bg-white hover:bg-sand-50 border-sand-300',
       titleColor: 'text-espresso-900',
       descColor: 'text-espresso-700',
       accentColor: 'bg-terracotta-500 text-white',
       demoUser: { name: 'Aanya Sharma', id: 'BMS-2026-8941' },
       previewComponent: (
-        <div className="bg-sand-100/90 p-3 rounded-2xl border border-sand-300 text-xs space-y-2">
+        <div className="bg-sand-100/90 p-3.5 rounded-2xl border border-sand-300 text-xs space-y-2">
           <div className="flex items-center justify-between text-[11px] font-bold text-espresso-900">
-            <span className="flex items-center gap-1"><Shield className="w-3.5 h-3.5 text-terracotta-600" /> Student Protection</span>
-            <span className="text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md font-mono text-[10px] border border-emerald-200">Active QRT</span>
+            <span className="flex items-center gap-1.5"><Shield className="w-4 h-4 text-terracotta-600" /> Student Protection</span>
+            <span className="text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md font-mono text-[10px] border border-emerald-200">Active QRT Guard</span>
           </div>
-          <div className="bg-white p-2.5 rounded-xl border border-sand-300 text-[11px] font-semibold text-espresso-800 shadow-warm-sm">
-            Emergency 1-Touch SOS Broadcast • Confidential POSH Vault
+          <div className="bg-white p-2.5 rounded-xl border border-sand-300 text-[11px] font-semibold text-espresso-800 shadow-warm-sm flex items-center justify-between">
+            <span>Instant 1-Touch SOS • Community Watch</span>
+            <span className="px-2 py-0.5 bg-crimson-500 text-white rounded font-bold text-[9px]">LIVE</span>
           </div>
         </div>
       ),
@@ -67,13 +154,14 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
       accentColor: 'bg-crimson-500 text-white',
       demoUser: { name: 'Officer Vikram Singh', id: 'QRT-ALPHA-04' },
       previewComponent: (
-        <div className="bg-espresso-800/90 p-3 rounded-2xl border border-espresso-700 text-xs space-y-2 text-sand-100">
+        <div className="bg-espresso-800/90 p-3.5 rounded-2xl border border-espresso-700 text-xs space-y-2 text-sand-100">
           <div className="flex items-center justify-between text-[11px] font-bold">
-            <span className="flex items-center gap-1 text-crimson-400"><Radio className="w-3.5 h-3.5 animate-pulse" /> Dispatch Ops</span>
-            <span className="text-crimson-300 bg-crimson-950 px-2 py-0.5 rounded-md font-mono text-[10px] border border-crimson-500/40">ETA: 90s</span>
+            <span className="flex items-center gap-1.5 text-crimson-400"><Radio className="w-4 h-4 animate-pulse" /> Tactical Dispatch Ops</span>
+            <span className="text-crimson-300 bg-crimson-950 px-2.5 py-0.5 rounded-md font-mono text-[10px] border border-crimson-500/40">ETA: 90s</span>
           </div>
-          <div className="bg-espresso-950 p-2.5 rounded-xl border border-espresso-800 text-[11px] font-mono text-sand-200 font-semibold shadow-warm-sm">
-            Unit #04 Alpha: En Route to Library Rear Pathway
+          <div className="bg-espresso-950 p-2.5 rounded-xl border border-espresso-800 text-[11px] font-mono text-sand-200 font-semibold shadow-warm-sm flex items-center justify-between">
+            <span>Unit #04 Alpha: En Route to Library</span>
+            <Activity className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
           </div>
         </div>
       ),
@@ -90,13 +178,14 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
       accentColor: 'bg-emerald-700 text-white',
       demoUser: { name: 'Dr. Sunita Deshmukh', id: 'ICC-CHAIR-01' },
       previewComponent: (
-        <div className="bg-white/90 p-3 rounded-2xl border border-emerald-200 text-xs space-y-2 text-emerald-900 shadow-warm-sm">
+        <div className="bg-white/90 p-3.5 rounded-2xl border border-emerald-200 text-xs space-y-2 text-emerald-900 shadow-warm-sm">
           <div className="flex items-center justify-between text-[11px] font-bold">
-            <span className="flex items-center gap-1 text-emerald-800"><Scale className="w-3.5 h-3.5 text-emerald-700" /> POSH Vault</span>
+            <span className="flex items-center gap-1.5 text-emerald-800"><Scale className="w-4 h-4 text-emerald-700" /> POSH Inquiry Vault</span>
             <span className="text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md font-mono text-[10px] border border-emerald-300">90-Day SLA</span>
           </div>
-          <div className="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 text-[11px] text-emerald-900 font-bold">
-            Inquiry Protocol #2026-8712: Evidence Hearing Scheduled
+          <div className="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 text-[11px] text-emerald-900 font-bold flex items-center justify-between">
+            <span>Case #2026-8712: Evidence Validated</span>
+            <Lock className="w-3.5 h-3.5 text-emerald-700" />
           </div>
         </div>
       ),
@@ -113,13 +202,14 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
       accentColor: 'bg-espresso-900 text-white',
       demoUser: { name: 'Er. Rajesh Kumar', id: 'INFRA-HEAD-09' },
       previewComponent: (
-        <div className="bg-white/90 p-3 rounded-2xl border border-sand-300 text-xs space-y-2 shadow-warm-sm">
+        <div className="bg-white/90 p-3.5 rounded-2xl border border-sand-300 text-xs space-y-2 shadow-warm-sm">
           <div className="flex items-center justify-between text-[11px] font-bold text-espresso-900">
-            <span className="flex items-center gap-1"><Cpu className="w-3.5 h-3.5 text-espresso-700" /> Prevention Engine</span>
-            <span className="text-terracotta-800 bg-terracotta-100 px-2 py-0.5 rounded-md font-mono text-[10px] border border-terracotta-200">Risk Index 94</span>
+            <span className="flex items-center gap-1.5"><Cpu className="w-4 h-4 text-espresso-700" /> Prevention AI Engine</span>
+            <span className="text-terracotta-800 bg-terracotta-100 px-2 py-0.5 rounded-md font-mono text-[10px] border border-terracotta-200">Index 94</span>
           </div>
-          <div className="bg-sand-100 p-2.5 rounded-xl border border-sand-300 text-[11px] text-espresso-900 font-bold">
-            High-Lumen Patrol Deployment: Engineering Block B
+          <div className="bg-sand-100 p-2.5 rounded-xl border border-sand-300 text-[11px] text-espresso-900 font-bold flex items-center justify-between">
+            <span>Infra Repair Orders: 100% Cleared</span>
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
           </div>
         </div>
       ),
@@ -140,27 +230,29 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
       <AmbientMetaballs speed={0.5} />
 
       {/* Real-time Campus Safety Ticker Header */}
-      <div className="relative z-20 max-w-7xl mx-auto w-full bg-espresso-900 text-sand-100 rounded-2xl py-2 px-4 shadow-warm-md flex flex-wrap items-center justify-between gap-3 text-xs mb-4 border border-espresso-800">
-        <div className="flex items-center gap-2 font-mono">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          <span className="text-sand-300 font-bold">{t('app.telemetry', 'Central Bengaluru Campus Telemetry:')}</span>
-          <span className="text-terracotta-400">{t('app.active_qrt', 'Active QRT Units: 04')}</span>
-          <span className="hidden md:inline text-sand-500">•</span>
-          <span className="hidden md:inline text-emerald-400">{t('app.posh_verified', 'POSH Compliance: 100% Verified')}</span>
-          <span className="hidden md:inline text-sand-500">•</span>
-          <span className="hidden lg:flex items-center gap-1 text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-md border border-emerald-500/30">
-            <Server className="w-3 h-3 text-emerald-400" />
-            Backend: {isBackendConnected === true ? 'Connected (REST API)' : isBackendConnected === false ? 'Offline Mode' : 'Connecting...'}
+      <div className="relative z-20 max-w-7xl mx-auto w-full bg-espresso-900 text-sand-100 rounded-2xl py-2.5 px-4 shadow-warm-md flex flex-wrap items-center justify-between gap-3 text-xs mb-4 border border-espresso-800">
+        <div className="flex flex-wrap items-center gap-3 font-mono">
+          <span className="flex items-center gap-1.5 text-emerald-400 font-bold">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+            LIVE TELEMETRY:
+          </span>
+          <span className="text-sand-200">{t('app.active_qrt', 'QRT Patrol Units: 04 Active')}</span>
+          <span className="text-sand-500">•</span>
+          <span className="text-terracotta-400">{t('app.posh_verified', 'POSH Compliance: 100% Verified')}</span>
+          <span className="text-sand-500">•</span>
+          <span className="flex items-center gap-1 text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-md border border-emerald-500/30">
+            <Server className="w-3.5 h-3.5 text-emerald-400" />
+            Backend: {isBackendConnected === true ? 'Connected (REST API)' : isBackendConnected === false ? 'Offline Mode (Local Fallback)' : 'Connecting...'}
           </span>
         </div>
 
         {/* Language Selection */}
-        <div className="flex items-center gap-2 text-xs font-semibold bg-espresso-800 px-3 py-1 rounded-xl border border-espresso-700">
+        <div className="flex items-center gap-2 text-xs font-semibold bg-espresso-800 px-3 py-1.5 rounded-xl border border-espresso-700">
           <Globe className="w-3.5 h-3.5 text-terracotta-400" />
           <select
             value={currentLang}
             onChange={(e) => onLangChange(e.target.value as Language)}
-            className="bg-transparent text-sand-100 font-medium focus:outline-none cursor-pointer"
+            className="bg-transparent text-sand-100 font-medium focus:outline-none cursor-pointer text-xs"
           >
             {languages.map((l) => (
               <option key={l.id} value={l.id} className="bg-espresso-900">
@@ -171,43 +263,135 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
         </div>
       </div>
 
-      {/* Main Gateway Content with Suraksha Brand Banner */}
+      {/* Main Gateway Content */}
       <div className="relative z-20 max-w-7xl mx-auto w-full py-4 space-y-8">
         {/* Brand Logo & Website Title Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 px-6 rounded-2xl bg-white/90 backdrop-blur-md border border-sand-300 shadow-warm-sm">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-terracotta-500 text-white flex items-center justify-center font-serif font-bold text-2xl shadow-warm-md shrink-0">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 px-6 rounded-3xl bg-white/95 backdrop-blur-md border border-sand-300 shadow-warm-md">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-terracotta-500 text-white flex items-center justify-center font-serif font-bold text-3xl shadow-warm-md shrink-0">
               S
             </div>
             <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="font-serif font-bold text-2xl md:text-3xl text-espresso-900 tracking-tight leading-none">
+              <div className="flex items-center gap-3">
+                <h1 className="font-serif font-bold text-3xl md:text-4xl text-espresso-900 tracking-tight leading-none">
                   Suraksha
                 </h1>
-                <span className="text-xs font-sans font-extrabold px-3 py-0.5 rounded-full bg-terracotta-100 text-terracotta-800 border border-terracotta-200 uppercase tracking-wider">
+                <span className="text-xs font-sans font-extrabold px-3 py-1 rounded-full bg-terracotta-100 text-terracotta-800 border border-terracotta-200 uppercase tracking-wider shadow-warm-xs">
                   Campus Protected
                 </span>
               </div>
-              <p className="text-xs text-espresso-600 font-semibold mt-1">
-                Campus Safety & Protection Ecosystem • Central Bengaluru Campus
+              <p className="text-xs text-espresso-600 font-semibold mt-1.5 flex items-center gap-2">
+                <span>Community-Based Reporting & Campus Safety Ecosystem</span>
+                <span className="text-espresso-400">•</span>
+                <span className="text-terracotta-700 font-bold">Central Bengaluru Campus</span>
               </p>
             </div>
           </div>
 
-          <div className="hidden md:flex items-center gap-2 text-xs font-mono text-espresso-700 bg-sand-100 px-3 py-1.5 rounded-xl border border-sand-300">
-            <Shield className="w-4 h-4 text-terracotta-600" />
-            <span>Statutory POSH Act 2013 & DPDP Compliant</span>
+          <div className="flex items-center gap-3">
+            <div className="hidden md:flex items-center gap-2 text-xs font-mono text-espresso-800 bg-sand-100 px-3.5 py-2 rounded-2xl border border-sand-300 shadow-warm-xs">
+              <Shield className="w-4 h-4 text-terracotta-600" />
+              <span>Statutory POSH Act 2013 & DPDP Compliant</span>
+            </div>
+          </div>
+        </div>
+
+        {/* --- INTERACTIVE LIVE CAMPUS SAFETY SIMULATOR BANNER --- */}
+        <div className="overflow-hidden rounded-3xl bg-espresso-900 border-2 border-espresso-800 p-6 sm:p-8 text-sand-100 shadow-warm-xl relative">
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            {/* Left Content */}
+            <div className="lg:col-span-6 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-terracotta-500/20 text-terracotta-300 text-xs font-extrabold uppercase tracking-wider border border-terracotta-500/40">
+                <Zap className="w-4 h-4 text-terracotta-400 animate-pulse" /> Interactive Safety Playground
+              </div>
+
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold leading-tight text-white">
+                Test Suraksha Live Safeguards
+              </h2>
+
+              <p className="text-xs sm:text-sm text-sand-300 leading-relaxed">
+                Click any interactive button below to simulate real-time emergency dispatching, community upvoting, and zero-knowledge evidence encryption live in your browser:
+              </p>
+
+              {/* Interactive Buttons Bar */}
+              <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                <button
+                  onClick={() => runSimulation('sos')}
+                  className="px-4 py-2.5 rounded-xl bg-crimson-500 hover:bg-crimson-600 text-white font-bold text-xs shadow-crimson-glow transition-all flex items-center gap-2"
+                >
+                  <AlertTriangle className="w-4 h-4" /> 1-Touch SOS Trigger
+                </button>
+                <button
+                  onClick={() => runSimulation('upvote')}
+                  className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-warm-sm transition-all flex items-center gap-2"
+                >
+                  <ThumbsUp className="w-4 h-4" /> Community +1 Upvote
+                </button>
+                <button
+                  onClick={() => runSimulation('darkspot')}
+                  className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-warm-sm transition-all flex items-center gap-2"
+                >
+                  <Cpu className="w-4 h-4" /> Dark Spot AI Scan
+                </button>
+                <button
+                  onClick={() => runSimulation('posh')}
+                  className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-warm-sm transition-all flex items-center gap-2"
+                >
+                  <Lock className="w-4 h-4" /> Encrypt POSH Vault
+                </button>
+              </div>
+            </div>
+
+            {/* Right Live Simulation Output Box */}
+            <div className="lg:col-span-6">
+              <div className="bg-espresso-950/90 rounded-2xl border border-espresso-700 p-5 shadow-2xl space-y-4">
+                <div className="flex items-center justify-between text-xs border-b border-espresso-800 pb-3">
+                  <span className="font-mono font-bold text-terracotta-400 flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-emerald-400 animate-pulse" /> Live Simulation Terminal
+                  </span>
+                  <span className="font-mono text-[10px] text-sand-400">Green API / REST Active</span>
+                </div>
+
+                {simMode === 'idle' ? (
+                  <div className="py-8 text-center text-xs text-sand-400 space-y-2">
+                    <Play className="w-8 h-8 text-sand-500 mx-auto animate-bounce" />
+                    <p className="font-semibold text-sand-300">Click any trigger button on the left to test live safety dispatching.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {/* Status Message */}
+                    <div className="bg-espresso-900 p-3.5 rounded-xl border border-espresso-800 text-xs font-mono text-sand-100 font-semibold space-y-1">
+                      <div>{simStatusText}</div>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-[10px] font-mono text-sand-400">
+                        <span>Execution Pipeline</span>
+                        <span>{simProgress}%</span>
+                      </div>
+                      <div className="w-full h-2 bg-espresso-800 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-terracotta-500 to-emerald-400 transition-all duration-300"
+                          style={{ width: `${simProgress}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Hero Section showcasing Suraksha */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white/80 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-sand-300 shadow-warm-lg">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-sand-300 shadow-warm-lg">
           <div className="lg:col-span-7 space-y-4 text-center lg:text-left">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-terracotta-100 text-terracotta-800 text-xs font-extrabold uppercase tracking-wider border border-terracotta-200 shadow-warm-sm">
-              <Radio className="w-4 h-4 text-terracotta-600 animate-pulse" /> {t('gateway.auth_badge', 'Authentication & Role Gateway')}
+              <Radio className="w-4 h-4 text-terracotta-600 animate-pulse" /> {t('gateway.auth_badge', 'Role-Tailored Safety Portals')}
             </div>
             <h2 className="font-serif text-3xl sm:text-5xl font-bold text-espresso-900 leading-tight">
-              Suraksha Role Portals
+              Select Authorized Safety Portal
             </h2>
             <p className="text-xs md:text-sm text-espresso-700 leading-relaxed">
               {t('gateway.hero_desc', 'Choose your authorized safety portal below. Each portal features isolated zero-knowledge encryption, custom telemetry views, and statutory POSH Act governance.')}
@@ -311,7 +495,6 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
                     className="w-full p-3 bg-sand-50 border border-sand-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-terracotta-500 font-mono"
                     required
                   />
-                  <span className="text-[10px] text-espresso-400 mt-1 block">Includes Anonymous Mode option inside</span>
                 </div>
               )}
 
@@ -325,7 +508,6 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
                     className="w-full p-3 bg-sand-50 border border-sand-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-crimson-500 font-mono"
                     required
                   />
-                  <span className="text-[10px] text-espresso-400 mt-1 block">Verifies QRT Operational Clearance</span>
                 </div>
               )}
 
@@ -339,7 +521,6 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
                     className="w-full p-3 bg-sand-50 border border-sand-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono"
                     required
                   />
-                  <span className="text-[10px] text-espresso-400 mt-1 block">Statutory POSH Act 2013 Authorized</span>
                 </div>
               )}
 
@@ -353,21 +534,6 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
                     className="w-full p-3 bg-sand-50 border border-sand-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-ochre-500 font-mono"
                     required
                   />
-                  <span className="text-[10px] text-espresso-400 mt-1 block">Estate & Facilities Admin Access</span>
-                </div>
-              )}
-
-              {selectedRole === 'superadmin' && (
-                <div>
-                  <label className="font-bold text-espresso-800 block mb-1">Super Admin Security Passkey</label>
-                  <input
-                    type="password"
-                    value={superKey}
-                    onChange={(e) => setSuperKey(e.target.value)}
-                    className="w-full p-3 bg-sand-50 border border-sand-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-espresso-900 font-mono"
-                    required
-                  />
-                  <span className="text-[10px] text-espresso-400 mt-1 block">Platform System-Wide Master Key</span>
                 </div>
               )}
 
