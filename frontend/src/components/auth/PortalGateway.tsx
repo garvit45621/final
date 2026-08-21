@@ -281,88 +281,88 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
         </div>
 
         {/* Hand-Drawn Doodle Strip Feature Banner Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto py-2">
           {/* Card 1: SOS Doodle Comic Strip */}
-          <div className="bg-white rounded-3xl p-5 border-4 border-dashed border-espresso-900 shadow-warm-md space-y-3 rotate-[-1.5deg] hover:rotate-0 hover:scale-105 transition-all cursor-default relative overflow-hidden group">
-            <div className="flex items-center justify-between border-b-2 border-dashed border-sand-300 pb-2">
-              <span className="text-xs font-serif font-black text-espresso-900 flex items-center gap-1.5">
+          <div className="bg-white/95 rounded-2xl p-4 border-2 border-dashed border-espresso-900 shadow-warm-sm space-y-2.5 hover:scale-102 transition-all cursor-default relative overflow-hidden group">
+            <div className="flex items-center justify-between border-b border-dashed border-sand-300 pb-1.5">
+              <span className="text-[11px] font-serif font-black text-espresso-900 flex items-center gap-1">
                 ✏️ 1-Touch & Voice SOS
               </span>
-              <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-crimson-500 text-white border border-espresso-900 shadow-warm-xs">
+              <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-crimson-500 text-white border border-espresso-900 shadow-warm-xs">
                 Green API Active
               </span>
             </div>
 
             {/* Doodle Comic Strip Banner */}
-            <div className="relative h-28 sm:h-32 w-full rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 shadow-inner">
+            <div className="relative h-20 sm:h-24 w-full rounded-xl overflow-hidden border border-espresso-900 bg-sand-50 shadow-inner">
               <img
                 src="/assets/doodle_sos.jpg"
                 alt="Hand-Drawn SOS Doodle Strip"
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
               />
-              <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-md px-2.5 py-0.5 rounded-xl border border-espresso-900 text-[10px] font-black text-espresso-900 shadow-sm">
+              <div className="absolute bottom-1.5 left-1.5 bg-white/95 backdrop-blur-md px-2 py-0.5 rounded-lg border border-espresso-900 text-[9px] font-black text-espresso-900 shadow-sm">
                 💬 "HELP SURAKSHA!"
               </div>
             </div>
 
-            <p className="text-xs text-espresso-800 font-bold leading-snug">
-              Say <em>"Help"</em> or tap SOS → Sub-second Green API WhatsApp emergency dispatch to QRT officers!
+            <p className="text-[11px] text-espresso-800 font-bold leading-tight">
+              Say <em>"Help"</em> or tap SOS → Sub-second Green API WhatsApp emergency dispatch!
             </p>
           </div>
 
           {/* Card 2: Community Doodle Comic Strip */}
-          <div className="bg-white rounded-3xl p-5 border-4 border-dashed border-espresso-900 shadow-warm-md space-y-3 rotate-[1.5deg] hover:rotate-0 hover:scale-105 transition-all cursor-default relative overflow-hidden group">
-            <div className="flex items-center justify-between border-b-2 border-dashed border-sand-300 pb-2">
-              <span className="text-xs font-serif font-black text-espresso-900 flex items-center gap-1.5">
+          <div className="bg-white/95 rounded-2xl p-4 border-2 border-dashed border-espresso-900 shadow-warm-sm space-y-2.5 hover:scale-102 transition-all cursor-default relative overflow-hidden group">
+            <div className="flex items-center justify-between border-b border-dashed border-sand-300 pb-1.5">
+              <span className="text-[11px] font-serif font-black text-espresso-900 flex items-center gap-1">
                 ✏️ Community Watch (+1)
               </span>
-              <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-terracotta-500 text-white border border-espresso-900 shadow-warm-xs">
+              <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-terracotta-500 text-white border border-espresso-900 shadow-warm-xs">
                 Peer Upvoting
               </span>
             </div>
 
             {/* Doodle Comic Strip Banner */}
-            <div className="relative h-28 sm:h-32 w-full rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 shadow-inner">
+            <div className="relative h-20 sm:h-24 w-full rounded-xl overflow-hidden border border-espresso-900 bg-sand-50 shadow-inner">
               <img
                 src="/assets/doodle_community.jpg"
                 alt="Hand-Drawn Community Doodle Strip"
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
               />
-              <div className="absolute bottom-2 left-2 bg-emerald-400 text-espresso-950 px-2.5 py-0.5 rounded-xl border border-espresso-900 text-[10px] font-black shadow-sm">
+              <div className="absolute bottom-1.5 left-1.5 bg-emerald-400 text-espresso-950 px-2 py-0.5 rounded-lg border border-espresso-900 text-[9px] font-black shadow-sm">
                 👍 +1 Community Watch
               </div>
             </div>
 
-            <p className="text-xs text-espresso-800 font-bold leading-snug">
-              Crowdsourced hazard reporting where community <strong>+1 upvotes</strong> auto-escalate dark spots to facilities!
+            <p className="text-[11px] text-espresso-800 font-bold leading-tight">
+              Crowdsourced hazard reporting where community <strong>+1 upvotes</strong> escalate dark spots!
             </p>
           </div>
 
           {/* Card 3: POSH Doodle Comic Strip */}
-          <div className="bg-white rounded-3xl p-5 border-4 border-dashed border-espresso-900 shadow-warm-md space-y-3 rotate-[-1deg] hover:rotate-0 hover:scale-105 transition-all cursor-default relative overflow-hidden group">
-            <div className="flex items-center justify-between border-b-2 border-dashed border-sand-300 pb-2">
-              <span className="text-xs font-serif font-black text-espresso-900 flex items-center gap-1.5">
+          <div className="bg-white/95 rounded-2xl p-4 border-2 border-dashed border-espresso-900 shadow-warm-sm space-y-2.5 hover:scale-102 transition-all cursor-default relative overflow-hidden group">
+            <div className="flex items-center justify-between border-b border-dashed border-sand-300 pb-1.5">
+              <span className="text-[11px] font-serif font-black text-espresso-900 flex items-center gap-1">
                 ✏️ Confidential POSH Vault
               </span>
-              <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-600 text-white border border-espresso-900 shadow-warm-xs">
+              <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-600 text-white border border-espresso-900 shadow-warm-xs">
                 Zero-Knowledge
               </span>
             </div>
 
             {/* Doodle Comic Strip Banner */}
-            <div className="relative h-28 sm:h-32 w-full rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 shadow-inner">
+            <div className="relative h-20 sm:h-24 w-full rounded-xl overflow-hidden border border-espresso-900 bg-sand-50 shadow-inner">
               <img
                 src="/assets/doodle_posh.jpg"
                 alt="Hand-Drawn POSH Legal Scale Doodle Strip"
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
               />
-              <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-md px-2.5 py-0.5 rounded-xl border border-espresso-900 text-[10px] font-black text-espresso-900 shadow-sm">
+              <div className="absolute bottom-1.5 left-1.5 bg-white/95 backdrop-blur-md px-2 py-0.5 rounded-lg border border-espresso-900 text-[9px] font-black text-espresso-900 shadow-sm">
                 ⚖️ 90-Day Legal SLA
               </div>
             </div>
 
-            <p className="text-xs text-espresso-800 font-bold leading-snug">
-              Statutory POSH Act 2013 legal compliance with encrypted, zero-knowledge anonymous committee inquiry logs!
+            <p className="text-[11px] text-espresso-800 font-bold leading-tight">
+              Statutory POSH Act 2013 legal compliance with zero-knowledge anonymous committee inquiry logs!
             </p>
           </div>
         </div>
