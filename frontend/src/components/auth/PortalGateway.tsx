@@ -293,7 +293,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
               </span>
             </div>
 
-            <div className="relative h-44 rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 flex items-center justify-center p-2">
+            <div className="relative h-28 rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 flex items-center justify-center p-1.5">
               <img
                 src="/assets/doodle_sos.jpg"
                 alt="Hand-Drawn SOS Doodle Sticker"
@@ -317,7 +317,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
               </span>
             </div>
 
-            <div className="relative h-44 rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 flex items-center justify-center p-2">
+            <div className="relative h-28 rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 flex items-center justify-center p-1.5">
               <img
                 src="/assets/doodle_community.jpg"
                 alt="Hand-Drawn Community Doodle Sticker"
@@ -341,7 +341,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
               </span>
             </div>
 
-            <div className="relative h-44 rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 flex items-center justify-center p-2">
+            <div className="relative h-28 rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 flex items-center justify-center p-1.5">
               <img
                 src="/assets/doodle_posh.jpg"
                 alt="Hand-Drawn POSH Legal Scale Doodle Sticker"
