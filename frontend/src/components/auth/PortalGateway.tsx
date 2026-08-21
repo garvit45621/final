@@ -280,50 +280,77 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
           </div>
         </div>
 
-        {/* Hand-Drawn Sketched Feature Pillars */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="bg-crimson-50/90 p-5 rounded-3xl border-3 border-dashed border-espresso-900 shadow-warm-sm space-y-2.5 rotate-[-1deg] hover:rotate-0 transition-transform">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 font-serif font-black text-base text-espresso-900">
-                <span className="text-xl">🚨</span>
-                <span>1-Touch & Voice SOS</span>
-              </div>
+        {/* Authentic Hand-Drawn Doodle Sticker Feature Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Card 1: SOS Doodle Sticker */}
+          <div className="bg-white rounded-3xl p-5 border-4 border-dashed border-espresso-900 shadow-warm-md space-y-3 rotate-[-1.5deg] hover:rotate-0 hover:scale-105 transition-all cursor-default relative overflow-hidden group">
+            <div className="flex items-center justify-between border-b-2 border-dashed border-sand-300 pb-2">
+              <span className="text-xs font-serif font-black text-espresso-900 flex items-center gap-1.5">
+                ✏️ 1-Touch & Voice SOS
+              </span>
               <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-crimson-500 text-white border border-espresso-900 shadow-warm-xs">
                 Green API Active
               </span>
             </div>
-            <p className="text-xs text-espresso-800 font-semibold leading-relaxed">
-              Speak <em>"Help"</em> or tap SOS to trigger sub-second WhatsApp emergency alerts to QRT patrol units.
+
+            <div className="relative h-44 rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 flex items-center justify-center p-2">
+              <img
+                src="/assets/doodle_sos.jpg"
+                alt="Hand-Drawn SOS Doodle Sticker"
+                className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+              />
+            </div>
+
+            <p className="text-xs text-espresso-800 font-bold leading-snug">
+              Say <em>"Help"</em> or tap SOS → Sub-second Green API WhatsApp emergency dispatch to QRT officers!
             </p>
           </div>
 
-          <div className="bg-terracotta-50/90 p-5 rounded-3xl border-3 border-dashed border-espresso-900 shadow-warm-sm space-y-2.5 rotate-[1deg] hover:rotate-0 transition-transform">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 font-serif font-black text-base text-espresso-900">
-                <span className="text-xl">👥</span>
-                <span>Community Watch (+1)</span>
-              </div>
+          {/* Card 2: Community Doodle Sticker */}
+          <div className="bg-white rounded-3xl p-5 border-4 border-dashed border-espresso-900 shadow-warm-md space-y-3 rotate-[1.5deg] hover:rotate-0 hover:scale-105 transition-all cursor-default relative overflow-hidden group">
+            <div className="flex items-center justify-between border-b-2 border-dashed border-sand-300 pb-2">
+              <span className="text-xs font-serif font-black text-espresso-900 flex items-center gap-1.5">
+                ✏️ Community Watch (+1)
+              </span>
               <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-terracotta-500 text-white border border-espresso-900 shadow-warm-xs">
                 Peer Upvoting
               </span>
             </div>
-            <p className="text-xs text-espresso-800 font-semibold leading-relaxed">
-              Crowdsourced hazard reporting where community <strong>+1 upvotes</strong> auto-escalate dark spots to facilities.
+
+            <div className="relative h-44 rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 flex items-center justify-center p-2">
+              <img
+                src="/assets/doodle_community.jpg"
+                alt="Hand-Drawn Community Doodle Sticker"
+                className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+              />
+            </div>
+
+            <p className="text-xs text-espresso-800 font-bold leading-snug">
+              Crowdsourced hazard reporting where community <strong>+1 upvotes</strong> auto-escalate dark spots to facilities!
             </p>
           </div>
 
-          <div className="bg-emerald-50/90 p-5 rounded-3xl border-3 border-dashed border-espresso-900 shadow-warm-sm space-y-2.5 rotate-[-1deg] hover:rotate-0 transition-transform">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 font-serif font-black text-base text-espresso-900">
-                <span className="text-xl">⚖️</span>
-                <span>Confidential POSH Vault</span>
-              </div>
+          {/* Card 3: POSH Doodle Sticker */}
+          <div className="bg-white rounded-3xl p-5 border-4 border-dashed border-espresso-900 shadow-warm-md space-y-3 rotate-[-1deg] hover:rotate-0 hover:scale-105 transition-all cursor-default relative overflow-hidden group">
+            <div className="flex items-center justify-between border-b-2 border-dashed border-sand-300 pb-2">
+              <span className="text-xs font-serif font-black text-espresso-900 flex items-center gap-1.5">
+                ✏️ Confidential POSH Vault
+              </span>
               <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-600 text-white border border-espresso-900 shadow-warm-xs">
                 Zero-Knowledge
               </span>
             </div>
-            <p className="text-xs text-espresso-800 font-semibold leading-relaxed">
-              Statutory POSH Act 2013 legal compliance with encrypted, anonymous committee inquiry tracking.
+
+            <div className="relative h-44 rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 flex items-center justify-center p-2">
+              <img
+                src="/assets/doodle_posh.jpg"
+                alt="Hand-Drawn POSH Legal Scale Doodle Sticker"
+                className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+              />
+            </div>
+
+            <p className="text-xs text-espresso-800 font-bold leading-snug">
+              Statutory POSH Act 2013 legal compliance with encrypted, zero-knowledge anonymous committee inquiry logs!
             </p>
           </div>
         </div>
