@@ -74,36 +74,36 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
             lastTriggerTimeRef.current = now;
             console.log('[VOICE SOS ACTIVATED]', cleaned);
             
-            // Helper function to dispatch SOS with coordinates
-            const dispatchWithCoords = async (lat: number, lng: number, fallbackLoc: string) => {
-              const locationName = await reverseGeocodeLocation(lat, lng);
+            // Helper function to dispatch SOS instantly with coordinates
+            const dispatchWithCoords = (lat: number, lng: number, defaultLocName: string) => {
               const transit = calculateHaversineDistance(13.1310, 77.5650, lat, lng);
 
+              // ⚡ INSTANT DISPATCH TO BACKEND (Sub-second execution)
               apiTriggerSOS({
                 user_id: 'BMS-2026-8941',
                 user_name: 'Aanya Sharma',
                 latitude: lat,
                 longitude: lng,
-                location_name: locationName || fallbackLoc,
+                location_name: defaultLocName,
                 transit_distance: transit.text,
-                target_phone: '+918079041997',
+                target_phone: '918079041997',
               });
               onSOSDispatched();
             };
 
-            // Fetch live device GPS location
+            // Fetch live device GPS location with fast 1.5s timeout
             if (navigator.geolocation) {
               navigator.geolocation.getCurrentPosition(
                 (pos) => {
                   const lat = Number(pos.coords.latitude.toFixed(4));
                   const lng = Number(pos.coords.longitude.toFixed(4));
-                  dispatchWithCoords(lat, lng, `GPS Telemetry: ${lat}° N, ${lng}° E (Voice SOS: "${cleaned}")`);
+                  dispatchWithCoords(lat, lng, `Campus Location (${lat}° N, ${lng}° E)`);
                 },
                 (err) => {
-                  console.warn('[GPS FALLBACK]', err.message);
+                  console.warn('[GPS FAST FALLBACK]', err.message);
                   dispatchWithCoords(13.1332, 77.5670, `Voice SOS Trigger ("${cleaned}") - Yelahanka Gate 2`);
                 },
-                { enableHighAccuracy: true, timeout: 5000 }
+                { enableHighAccuracy: false, timeout: 1500, maximumAge: 10000 }
               );
             } else {
               dispatchWithCoords(13.1332, 77.5670, `Voice SOS Trigger ("${cleaned}") - Yelahanka Gate 2`);

@@ -148,29 +148,16 @@ router.post('/trigger', async (req, res) => {
       alertRecord.created_at
     );
 
-    // --- EMERGENCY DISPATCH (GREEN API WHATSAPP + TWILIO SMS) ---
+    // --- EMERGENCY DISPATCH (PARALLEL FAST DISPATCH VIA GREEN API & TWILIO) ---
     const recipientPhone = target_phone || process.env.GREENAPI_PHONE || process.env.EMERGENCY_RECIPIENT_PHONE || '+918079041997';
     const waBody = `🚨 *SURAKSHA EMERGENCY SOS DISTRESS ALERT* 🚨\n\n*Student:* ${alertRecord.user_name} (${alertRecord.user_id})\n*Distress Location:* ${alertRecord.location_name}\n*Help Dispatched From:* ${alertRecord.help_origin_location}\n*Transit Distance:* ${alertRecord.transit_distance}\n*GPS Live Map:* https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}\n*Status:* QRT Alpha Unit En Route (ETA 90s)`;
 
-    let whatsappStatus = 'SKIPPED (Missing Green API or Twilio credentials)';
-    let smsStatus = 'SKIPPED (Missing Twilio credentials)';
-
-    // 1. Primary: Dispatch WhatsApp via Green API
-    const greenApiRes = await sendGreenApiWhatsApp(waBody, recipientPhone);
-    if (greenApiRes && greenApiRes.success) {
-      whatsappStatus = `SENT via Green API (ID: ${greenApiRes.idMessage})`;
-      console.log('[GREEN API WHATSAPP SUCCESS]', greenApiRes.idMessage);
-    } else if (greenApiRes && !greenApiRes.success) {
-      console.warn('[GREEN API WHATSAPP WARNING]', greenApiRes.error);
-    }
-
-    // 2. Secondary: Dispatch Twilio SMS & fallback WhatsApp
-    const client = getTwilioClient();
-    const fromPhone = process.env.TWILIO_PHONE_NUMBER;
-    const fromWhatsApp = process.env.TWILIO_WHATSAPP_NUMBER;
-
-    if (client) {
-      if (fromPhone) {
+    // Fire Green API & Twilio dispatches in parallel for instant sub-second response
+    const greenApiPromise = sendGreenApiWhatsApp(waBody, recipientPhone);
+    const twilioSmsPromise = (async () => {
+      const client = getTwilioClient();
+      const fromPhone = process.env.TWILIO_PHONE_NUMBER;
+      if (client && fromPhone) {
         try {
           const smsBody = `SURAKSHA EMERGENCY SOS: Student ${alertRecord.user_name} (${alertRecord.user_id}) alert at ${alertRecord.location_name}. Help: ${alertRecord.help_origin_location}. Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}`;
           const smsResult = await client.messages.create({
@@ -178,30 +165,25 @@ router.post('/trigger', async (req, res) => {
             from: fromPhone,
             to: recipientPhone.startsWith('+') ? recipientPhone : `+${recipientPhone}`,
           });
-          smsStatus = `SENT (SID: ${smsResult.sid})`;
           console.log('[TWILIO SMS SUCCESS]', smsResult.sid);
+          return `SENT (SID: ${smsResult.sid})`;
         } catch (smsErr) {
-          smsStatus = `FAILED: ${smsErr.message}`;
           console.error('[TWILIO SMS ERROR]', smsErr.message);
+          return `FAILED: ${smsErr.message}`;
         }
       }
+      return 'SKIPPED (Missing Twilio credentials)';
+    })();
 
-      if (!whatsappStatus.startsWith('SENT via Green API') && fromWhatsApp) {
-        try {
-          const waFrom = fromWhatsApp.startsWith('whatsapp:') ? fromWhatsApp : `whatsapp:${fromWhatsApp}`;
-          const waTo = recipientPhone.startsWith('whatsapp:') ? recipientPhone : `whatsapp:${recipientPhone}`;
-          const waResult = await client.messages.create({
-            body: waBody,
-            from: waFrom,
-            to: waTo,
-          });
-          whatsappStatus = `SENT via Twilio (SID: ${waResult.sid})`;
-          console.log('[TWILIO WHATSAPP SUCCESS]', waResult.sid);
-        } catch (waErr) {
-          whatsappStatus = `FAILED (Twilio): ${waErr.message}`;
-          console.error('[TWILIO WHATSAPP ERROR]', waErr.message);
-        }
-      }
+    const [greenApiRes, smsStatus] = await Promise.all([greenApiPromise, twilioSmsPromise]);
+
+    let whatsappStatus = 'SKIPPED';
+    if (greenApiRes && greenApiRes.success) {
+      whatsappStatus = `SENT via Green API (ID: ${greenApiRes.idMessage})`;
+      console.log('[GREEN API WHATSAPP SUCCESS]', greenApiRes.idMessage);
+    } else if (greenApiRes && !greenApiRes.success) {
+      console.warn('[GREEN API WHATSAPP WARNING]', greenApiRes.error);
+      whatsappStatus = `FAILED (Green API): ${greenApiRes.error}`;
     }
 
     return res.status(201).json({

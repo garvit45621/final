@@ -18,20 +18,32 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
   const [liveCoords, setLiveCoords] = useState<{ lat: number; lng: number }>({ lat: 13.1332, lng: 77.5670 });
   const [liveTransitText, setLiveTransitText] = useState<string>('Calculating live transit route...');
 
-  // Fetch real device location as soon as overlay opens
+  // Instantly trigger Green API WhatsApp SOS dispatch on overlay open
   useEffect(() => {
     if (isOpen) {
+      setIsTriggered(true);
+      setCountdown(0);
+
+      // Instant dispatch to backend
+      apiTriggerSOS({
+        latitude: liveCoords.lat,
+        longitude: liveCoords.lng,
+        location_name: liveLocationText,
+        transit_distance: liveTransitText,
+        target_phone: '918079041997',
+        help_origin_location: 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
+      });
+
+      confetti({ particleCount: 40, spread: 60, origin: { y: 0.6 } });
+
+      // Fast GPS acquisition
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
-          async (pos) => {
+          (pos) => {
             const lat = Number(pos.coords.latitude.toFixed(4));
             const lng = Number(pos.coords.longitude.toFixed(4));
             setLiveCoords({ lat, lng });
 
-            const locationName = await reverseGeocodeLocation(lat, lng);
-            setLiveLocationText(locationName);
-
-            // Compute real distance to QRT Post #1 (13.1310, 77.5650)
             const dist = calculateHaversineDistance(13.1310, 77.5650, lat, lng);
             setLiveTransitText(dist.text);
           },
@@ -40,41 +52,11 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
             setLiveLocationText('Campus Yelahanka Gate 2 (13.1332° N, 77.5670° E)');
             setLiveTransitText('420m (ETA 90s)');
           },
-          { enableHighAccuracy: true, timeout: 6000 }
+          { enableHighAccuracy: false, timeout: 1500 }
         );
       }
     }
   }, [isOpen]);
-
-  useEffect(() => {
-    let interval: any;
-    if (isOpen) {
-      setCountdown(5);
-      setIsTriggered(false);
-      interval = setInterval(() => {
-        setCountdown((prev) => {
-          if (prev <= 1) {
-            clearInterval(interval);
-            setIsTriggered(true);
-
-            apiTriggerSOS({
-              latitude: liveCoords.lat,
-              longitude: liveCoords.lng,
-              location_name: liveLocationText,
-              transit_distance: liveTransitText,
-              target_phone: '918079041997',
-              help_origin_location: 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
-            });
-
-            confetti({ particleCount: 40, spread: 60, origin: { y: 0.6 } });
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    }
-    return () => clearInterval(interval);
-  }, [isOpen, liveCoords, liveLocationText, liveTransitText]);
 
   if (!isOpen) return null;
 
