@@ -280,9 +280,9 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
           </div>
         </div>
 
-        {/* Authentic Hand-Drawn Doodle Sticker Feature Cards */}
+        {/* Hand-Drawn Doodle Strip Feature Banner Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Card 1: SOS Doodle Sticker */}
+          {/* Card 1: SOS Doodle Comic Strip */}
           <div className="bg-white rounded-3xl p-5 border-4 border-dashed border-espresso-900 shadow-warm-md space-y-3 rotate-[-1.5deg] hover:rotate-0 hover:scale-105 transition-all cursor-default relative overflow-hidden group">
             <div className="flex items-center justify-between border-b-2 border-dashed border-sand-300 pb-2">
               <span className="text-xs font-serif font-black text-espresso-900 flex items-center gap-1.5">
@@ -293,12 +293,16 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
               </span>
             </div>
 
-            <div className="relative h-20 rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 flex items-center justify-center p-1">
+            {/* Doodle Comic Strip Banner */}
+            <div className="relative h-28 sm:h-32 w-full rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 shadow-inner">
               <img
                 src="/assets/doodle_sos.jpg"
-                alt="Hand-Drawn SOS Doodle Sticker"
-                className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+                alt="Hand-Drawn SOS Doodle Strip"
+                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
               />
+              <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-md px-2.5 py-0.5 rounded-xl border border-espresso-900 text-[10px] font-black text-espresso-900 shadow-sm">
+                💬 "HELP SURAKSHA!"
+              </div>
             </div>
 
             <p className="text-xs text-espresso-800 font-bold leading-snug">
@@ -306,7 +310,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
             </p>
           </div>
 
-          {/* Card 2: Community Doodle Sticker */}
+          {/* Card 2: Community Doodle Comic Strip */}
           <div className="bg-white rounded-3xl p-5 border-4 border-dashed border-espresso-900 shadow-warm-md space-y-3 rotate-[1.5deg] hover:rotate-0 hover:scale-105 transition-all cursor-default relative overflow-hidden group">
             <div className="flex items-center justify-between border-b-2 border-dashed border-sand-300 pb-2">
               <span className="text-xs font-serif font-black text-espresso-900 flex items-center gap-1.5">
@@ -317,12 +321,16 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
               </span>
             </div>
 
-            <div className="relative h-20 rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 flex items-center justify-center p-1">
+            {/* Doodle Comic Strip Banner */}
+            <div className="relative h-28 sm:h-32 w-full rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 shadow-inner">
               <img
                 src="/assets/doodle_community.jpg"
-                alt="Hand-Drawn Community Doodle Sticker"
-                className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+                alt="Hand-Drawn Community Doodle Strip"
+                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
               />
+              <div className="absolute bottom-2 left-2 bg-emerald-400 text-espresso-950 px-2.5 py-0.5 rounded-xl border border-espresso-900 text-[10px] font-black shadow-sm">
+                👍 +1 Community Watch
+              </div>
             </div>
 
             <p className="text-xs text-espresso-800 font-bold leading-snug">
@@ -330,7 +338,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
             </p>
           </div>
 
-          {/* Card 3: POSH Doodle Sticker */}
+          {/* Card 3: POSH Doodle Comic Strip */}
           <div className="bg-white rounded-3xl p-5 border-4 border-dashed border-espresso-900 shadow-warm-md space-y-3 rotate-[-1deg] hover:rotate-0 hover:scale-105 transition-all cursor-default relative overflow-hidden group">
             <div className="flex items-center justify-between border-b-2 border-dashed border-sand-300 pb-2">
               <span className="text-xs font-serif font-black text-espresso-900 flex items-center gap-1.5">
@@ -341,12 +349,16 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
               </span>
             </div>
 
-            <div className="relative h-20 rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 flex items-center justify-center p-1">
+            {/* Doodle Comic Strip Banner */}
+            <div className="relative h-28 sm:h-32 w-full rounded-2xl overflow-hidden border-2 border-espresso-900 bg-sand-50 shadow-inner">
               <img
                 src="/assets/doodle_posh.jpg"
-                alt="Hand-Drawn POSH Legal Scale Doodle Sticker"
-                className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+                alt="Hand-Drawn POSH Legal Scale Doodle Strip"
+                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
               />
+              <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-md px-2.5 py-0.5 rounded-xl border border-espresso-900 text-[10px] font-black text-espresso-900 shadow-sm">
+                ⚖️ 90-Day Legal SLA
+              </div>
             </div>
 
             <p className="text-xs text-espresso-800 font-bold leading-snug">
