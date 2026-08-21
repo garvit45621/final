@@ -60,15 +60,25 @@ router.post('/upvote', (req, res) => {
     upvotedUsers.push(userId);
     const newCount = existing.upvotes_count + 1;
 
+    // Auto-escalate status if upvotes reach high priority threshold
+    let newStatus = existing.status;
+    let newUpdate = existing.verification_update;
+    if (newCount >= 3 && existing.status === 'Under Review') {
+      newStatus = 'QRT Priority Escalated';
+      newUpdate = `Community Watch AI: Auto-escalated to QRT Priority Queue due to high community upvotes (${newCount} endorsements).`;
+    }
+
     const stmt = db.prepare(
-      'UPDATE community_watch SET upvotes_count = ?, upvoted_by_users = ? WHERE id = ?'
+      'UPDATE community_watch SET upvotes_count = ?, upvoted_by_users = ?, status = ?, verification_update = ? WHERE id = ?'
     );
-    stmt.run(newCount, JSON.stringify(upvotedUsers), id);
+    stmt.run(newCount, JSON.stringify(upvotedUsers), newStatus, newUpdate, id);
 
     return res.json({
       success: true,
       id,
       upvotes_count: newCount,
+      status: newStatus,
+      verification_update: newUpdate,
       message: 'Community endorsement (+1) recorded.',
     });
   } catch (error) {
@@ -107,7 +117,7 @@ router.post('/report', (req, res) => {
       sev,
       'Under Review',
       role,
-      'Community Watch AI: Report logged & flagged for QRT patrol verification.'
+      'Community Watch AI: Report logged & flagged across all role portals.'
     );
 
     return res.status(201).json({
@@ -123,6 +133,8 @@ router.post('/report', (req, res) => {
         severity: sev,
         status: 'Under Review',
         reported_by_role: role,
+        verification_update: 'Community Watch AI: Report logged & flagged across all role portals.',
+        created_at: new Date().toISOString()
       },
     });
   } catch (error) {
@@ -130,10 +142,10 @@ router.post('/report', (req, res) => {
   }
 });
 
-// PATCH /api/community/:id/verify - Officer / Admin verification status update
+// PATCH /api/community/:id/verify - Officer / POSH / Admin verification & action workflow
 router.patch('/:id/verify', (req, res) => {
   const { id } = req.params;
-  const { verification_update, status } = req.body;
+  const { verification_update, status, action_role } = req.body;
 
   try {
     const existing = db.prepare('SELECT * FROM community_watch WHERE id = ?').get(id);
@@ -151,6 +163,9 @@ router.patch('/:id/verify', (req, res) => {
 
     return res.json({
       success: true,
+      id,
+      status: newStatus,
+      verification_update: newUpdate,
       message: `Report ${id} updated to ${newStatus}.`,
     });
   } catch (error) {
