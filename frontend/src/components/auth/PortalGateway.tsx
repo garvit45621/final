@@ -3,7 +3,7 @@ import { Shield, User, Lock, Scale, Building, Sparkles, Key, CheckCircle2, Arrow
 import { UserRole } from '../modules/RoleSimulatorBar';
 import { AmbientMetaballs } from '../canvas/AmbientMetaballs';
 import { NaturalCampusGuardCard } from '../motion/NaturalCampusGuardCard';
-import { InteractiveCampusMiniMap } from '../canvas/InteractiveCampusMiniMap';
+import { SurakshaMascotBuddy } from '../motion/SurakshaMascotBuddy';
 import { TiltCard } from '../motion/TiltCard';
 import { useLanguage, Language } from '../../context/LanguageContext';
 import { checkServerHealth } from '../../api/client';
@@ -220,8 +220,8 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
           </div>
         </div>
 
-        {/* Live Interactive Campus Safety Mini-Map Widget */}
-        <InteractiveCampusMiniMap />
+        {/* Fun Mascot Companion & Playful Interactive Mini-Game Widget */}
+        <SurakshaMascotBuddy />
 
         {/* Portals Selection Grid with Interactive Mini Components & 3D Tilt */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
