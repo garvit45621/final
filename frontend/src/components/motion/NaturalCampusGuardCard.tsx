@@ -87,7 +87,7 @@ export const NaturalCampusGuardCard: React.FC = () => {
           <img
             src="/assets/doodle_guard.jpg"
             alt="Campus Safety Doodle Illustration"
-            className="w-full h-36 object-cover hover:scale-105 transition-transform duration-500"
+            className="w-full h-28 object-cover hover:scale-105 transition-transform duration-500"
           />
 
           {/* Speech Bubble Overlay */}
