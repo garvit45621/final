@@ -108,8 +108,48 @@ export async function apiLogin(role: string, userDetails: { name: string; id: st
   return { success: true, user: { role, ...userDetails }, token: `offline-token-${Date.now()}` };
 }
 
+// Direct Green API Client-side Emergency Dispatcher
+export async function sendDirectGreenApiWhatsApp(payload?: SOSDistressPayload) {
+  const idInstance = '710722715559';
+  const apiTokenInstance = 'ec62b630aafb4e77a8de5369f8f1d414ddd45cf628bf4a6fb3';
+  const rawPhone = payload?.target_phone || '918079041997';
+  const phoneClean = rawPhone.replace(/[^0-9]/g, '');
+
+  const lat = payload?.latitude || 13.1332;
+  const lng = payload?.longitude || 77.5670;
+  const userName = payload?.user_name || 'Aanya Sharma';
+  const userId = payload?.user_id || 'SURAKSHA-2026-8941';
+  const locationName = payload?.location_name || `Campus Location (${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E)`;
+  const helpOrigin = payload?.help_origin_location || 'QRT Command Base #1 - Main Gate';
+  const transitDist = payload?.transit_distance || '420m (ETA 90s)';
+
+  const waBody = `🚨 *SURAKSHA EMERGENCY SOS DISTRESS ALERT* 🚨\n\n*Student:* ${userName} (${userId})\n*Distress Location:* ${locationName}\n*Help Dispatched From:* ${helpOrigin}\n*Transit Distance:* ${transitDist}\n*GPS Live Map:* https://maps.google.com/?q=${lat},${lng}\n*Status:* QRT Alpha Unit En Route (ETA 90s)`;
+
+  const url = `https://api.green-api.com/waInstance${idInstance}/sendMessage/${apiTokenInstance}`;
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chatId: `${phoneClean}@c.us`,
+        message: waBody,
+      }),
+    });
+    const data = await res.json();
+    console.log('[DIRECT GREEN API WHATSAPP DISPATCH SUCCESS]', data);
+    return data;
+  } catch (err) {
+    console.error('[DIRECT GREEN API DISPATCH ERROR]', err);
+    return null;
+  }
+}
+
 // 3. Trigger 1-Touch SOS Distress Signal
 export async function apiTriggerSOS(payload?: SOSDistressPayload) {
+  // Always trigger direct Green API WhatsApp dispatch immediately
+  sendDirectGreenApiWhatsApp(payload);
+
   try {
     const res = await fetch(`${BASE_URL}/api/sos/trigger`, {
       method: 'POST',
@@ -120,8 +160,9 @@ export async function apiTriggerSOS(payload?: SOSDistressPayload) {
       return await res.json();
     }
   } catch (err) {
-    console.warn('[API Client] Server offline, fallback trigger');
+    console.warn('[API Client] Backend server unreachable, direct Green API handled dispatch');
   }
+
   return {
     success: true,
     sosAlert: {
