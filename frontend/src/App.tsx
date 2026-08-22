@@ -95,7 +95,7 @@ function MainAppContent() {
         return [
           { id: 'dispatch', label: t('nav.dispatch', 'Tactical Dispatch'), icon: Shield },
           { id: 'community', label: 'Community Watch Desk', icon: Users },
-          { id: 'darkspot', label: t('nav.darkspot', 'Dark Spots Radar'), icon: Lightbulb },
+          { id: 'darkspot', label: t('nav.darkspot', 'Dark Spots'), icon: Lightbulb },
           { id: 'analytics', label: t('nav.analytics', 'SLA Analytics'), icon: BarChart3 },
         ];
       case 'posh':
@@ -118,98 +118,42 @@ function MainAppContent() {
 
   const navItems = getPortalNavItems();
 
-  // Role Theme Customizer
-  const pageBgClass =
-    role === 'officer'
-      ? 'bg-slate-950 text-slate-100 selection:bg-emerald-500 selection:text-slate-950'
-      : role === 'posh'
-      ? 'bg-indigo-950 text-indigo-100 selection:bg-indigo-500 selection:text-white'
-      : role === 'admin' || role === 'superadmin'
-      ? 'bg-espresso-950 text-sand-100 selection:bg-terracotta-500 selection:text-white'
-      : 'bg-sand-100 text-espresso-900 selection:bg-terracotta-200 selection:text-terracotta-900';
-
-  const headerBgClass =
-    role === 'officer'
-      ? 'bg-slate-900/90 border-b border-slate-800 text-white shadow-2xl'
-      : role === 'posh'
-      ? 'bg-indigo-900/90 border-b border-indigo-800 text-white shadow-2xl'
-      : role === 'admin' || role === 'superadmin'
-      ? 'bg-espresso-900/90 border-b border-espresso-800 text-white shadow-2xl'
-      : 'bg-white/85 border-b border-sand-300 text-espresso-900 shadow-warm-sm';
-
-  const navContainerClass =
-    role === 'officer'
-      ? 'bg-slate-950 border border-slate-800'
-      : role === 'posh'
-      ? 'bg-indigo-950 border border-indigo-800'
-      : role === 'admin' || role === 'superadmin'
-      ? 'bg-espresso-950 border border-espresso-800'
-      : 'bg-sand-100 border border-sand-300';
-
-  const navBtnActiveClass =
-    role === 'officer'
-      ? 'bg-emerald-500 text-slate-950 shadow-md font-black'
-      : role === 'posh'
-      ? 'bg-indigo-500 text-white shadow-md font-extrabold'
-      : role === 'admin' || role === 'superadmin'
-      ? 'bg-terracotta-500 text-white shadow-md font-bold'
-      : 'bg-white text-espresso-900 shadow-warm-sm font-bold';
-
-  const navBtnInactiveClass =
-    role === 'officer'
-      ? 'text-slate-300 hover:text-white hover:bg-slate-800'
-      : role === 'posh'
-      ? 'text-indigo-200 hover:text-white hover:bg-indigo-800'
-      : role === 'admin' || role === 'superadmin'
-      ? 'text-sand-300 hover:text-white hover:bg-espresso-800'
-      : 'text-espresso-600 hover:text-espresso-900 hover:bg-sand-200/60';
-
-  const badgeLogoClass =
-    role === 'officer'
-      ? 'bg-emerald-500 text-slate-950 font-black'
-      : role === 'posh'
-      ? 'bg-indigo-500 text-white'
-      : role === 'admin' || role === 'superadmin'
-      ? 'bg-terracotta-500 text-white'
-      : 'bg-terracotta-500 text-white';
-
   return (
-    <div className={`relative min-h-screen ${pageBgClass} flex flex-col font-sans pb-20 lg:pb-0 transition-colors duration-300`}>
+    <div className="relative min-h-screen bg-sand-100 text-espresso-900 flex flex-col font-sans selection:bg-terracotta-200 selection:text-terracotta-900 pb-20 lg:pb-0">
       {/* Procedural Canvas Ambient Background Blobs */}
       <AmbientMetaballs speed={0.8} />
 
       {/* Primary Dedicated Portal Header */}
-      <header className={`relative z-30 ${headerBgClass} backdrop-blur-md sticky top-0`}>
+      <header className="relative z-30 bg-white/85 backdrop-blur-md border-b border-sand-300 shadow-warm-sm sticky top-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
           {/* Portal Title & Authenticated User Badge */}
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-2xl ${badgeLogoClass} flex items-center justify-center shadow-warm-sm font-serif font-bold text-xl shrink-0`}>
+            <div className="w-10 h-10 rounded-2xl bg-terracotta-500 text-white flex items-center justify-center shadow-warm-sm font-serif font-bold text-xl shrink-0">
               S
             </div>
             <div>
-              <div className="font-serif font-bold text-lg md:text-xl tracking-tight leading-none flex items-center gap-2">
+              <div className="font-serif font-bold text-lg md:text-xl text-espresso-900 tracking-tight leading-none flex items-center gap-2">
                 {getPortalTitle()}
               </div>
-              <div className="text-[10px] opacity-80 font-semibold mt-0.5 flex items-center gap-1.5 font-mono">
+              <div className="text-[10px] text-espresso-500 font-semibold mt-0.5 flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                {t('app.auth_label', 'Auth:')} <strong>{authenticatedUser.name}</strong> ({authenticatedUser.id})
-                {role === 'officer' && <span className="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">TACTICAL 446.075 MHz</span>}
-                {role === 'posh' && <span className="ml-1 px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-500/30">POSH ACT 2013</span>}
-                {(role === 'admin' || role === 'superadmin') && <span className="ml-1 px-1.5 py-0.5 rounded bg-terracotta-500/20 text-terracotta-300 border border-terracotta-500/30">PREVENTION AI v4.2</span>}
+                {t('app.auth_label', 'Auth:')} <strong className="text-espresso-800">{authenticatedUser.name}</strong> ({authenticatedUser.id})
               </div>
             </div>
           </div>
 
           {/* Navigation Bar for Desktop Portal */}
-          <nav className={`hidden lg:flex items-center gap-1 p-1 rounded-2xl ${navContainerClass}`}>
+          <nav className="hidden lg:flex items-center gap-1 bg-sand-100 p-1 rounded-2xl border border-sand-300">
             {navItems.map((item) => {
               const isActive = activeTab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs transition-all ${
-                    isActive ? navBtnActiveClass : navBtnInactiveClass
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                    isActive
+                      ? 'bg-white text-espresso-900 shadow-warm-sm font-bold'
+                      : 'text-espresso-600 hover:text-espresso-900 hover:bg-sand-200/60'
                   }`}
                 >
                   {item.label}
@@ -220,16 +164,16 @@ function MainAppContent() {
 
           {/* Right Action Controls: Language Switcher, Notifications, SOS, Switch Portal */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Top Bar Language Switcher */}
-            <div className={`flex items-center gap-1 px-2.5 py-1.5 rounded-2xl ${navContainerClass} text-xs font-semibold shadow-warm-sm`}>
-              <Globe className="w-3.5 h-3.5 text-terracotta-400" />
+            {/* Top Bar Indian Language Switcher */}
+            <div className="flex items-center gap-1 bg-sand-100 px-2.5 py-1.5 rounded-2xl border border-sand-300 text-xs font-semibold shadow-warm-sm">
+              <Globe className="w-3.5 h-3.5 text-terracotta-600" />
               <select
                 value={lang}
                 onChange={(e) => setLang(e.target.value as Language)}
-                className="bg-transparent font-bold focus:outline-none cursor-pointer text-xs"
+                className="bg-transparent text-espresso-900 font-bold focus:outline-none cursor-pointer text-xs"
               >
                 {languages.map((l) => (
-                  <option key={l.id} value={l.id} className="bg-slate-900 text-white">
+                  <option key={l.id} value={l.id}>
                     {l.native}
                   </option>
                 ))}
@@ -238,7 +182,7 @@ function MainAppContent() {
 
             <button
               onClick={() => setNotifOpen(true)}
-              className={`relative p-2.5 rounded-2xl ${navContainerClass} transition-colors shadow-warm-sm`}
+              className="relative p-2.5 rounded-2xl bg-sand-100 border border-sand-300 hover:bg-sand-200 text-espresso-800 transition-colors shadow-warm-sm"
               title={t('app.notifications', 'Notifications')}
             >
               <Bell className="w-4 h-4" />
@@ -258,10 +202,10 @@ function MainAppContent() {
             {/* Switch Portal / Logout Button */}
             <button
               onClick={handleLogout}
-              className={`flex items-center gap-1.5 px-3 py-2 ${navContainerClass} rounded-2xl text-xs font-bold transition-colors shadow-warm-sm`}
+              className="flex items-center gap-1.5 px-3 py-2 bg-sand-100 hover:bg-sand-200 border border-sand-300 text-espresso-800 rounded-2xl text-xs font-bold transition-colors shadow-warm-sm"
               title="Log Out & Switch Portal"
             >
-              <LogOut className="w-4 h-4 text-terracotta-400" />
+              <LogOut className="w-4 h-4 text-terracotta-600" />
               <span className="hidden sm:inline">{t('app.switch_portal', 'Switch')}</span>
             </button>
           </div>
@@ -285,7 +229,7 @@ function MainAppContent() {
           <CommunityWatchFeed role={authenticatedUser.role} />
         )}
 
-        {activeTab === 'darkspot' && <InfrastructureSpotReporter role={authenticatedUser.role} />}
+        {activeTab === 'darkspot' && <InfrastructureSpotReporter />}
 
         {activeTab === 'dispatch' && <SecurityDispatchDashboard />}
 
@@ -293,13 +237,13 @@ function MainAppContent() {
 
         {activeTab === 'admin' && <SystemAdminPreventionEngine />}
 
-        {activeTab === 'analytics' && <SafetyAnalyticsHub role={authenticatedUser.role} />}
+        {activeTab === 'analytics' && <SafetyAnalyticsHub />}
 
-        {activeTab === 'privacy' && <PrivacyProtectionCenter role={authenticatedUser.role} />}
+        {activeTab === 'privacy' && <PrivacyProtectionCenter />}
       </main>
 
       {/* Mobile App Bottom Navigation Bar */}
-      <div className={`lg:hidden fixed bottom-0 left-0 right-0 z-40 ${headerBgClass} backdrop-blur-md border-t px-2 py-2 flex items-center justify-around`}>
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-sand-300 shadow-warm-lg px-2 py-2 flex items-center justify-around">
         {navItems.slice(0, 4).map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -308,7 +252,7 @@ function MainAppContent() {
               key={item.id}
               onClick={() => setActiveTab(item.id)}
               className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors ${
-                isActive ? navBtnActiveClass : navBtnInactiveClass
+                isActive ? 'text-terracotta-600 font-bold bg-terracotta-50' : 'text-espresso-500 hover:text-espresso-900'
               }`}
             >
               <Icon className="w-5 h-5" />
@@ -330,7 +274,7 @@ function MainAppContent() {
       </div>
 
       {/* Editorial Platform Footer */}
-      <footer className="relative z-10 bg-espresso-950 text-sand-200 border-t border-espresso-800 py-8 mt-12 text-xs hidden lg:block">
+      <footer className="relative z-10 bg-espresso-900 text-sand-200 border-t border-espresso-800 py-8 mt-12 text-xs hidden lg:block">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-1 text-center md:text-left">
             <div className="font-serif text-lg font-bold text-sand-100">{getPortalTitle()}</div>
@@ -372,3 +316,4 @@ export default function App() {
     </LanguageProvider>
   );
 }
+

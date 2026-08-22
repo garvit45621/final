@@ -1,33 +1,13 @@
 import React from 'react';
-import {
-  BarChart3,
-  TrendingUp,
-  Shield,
-  Clock,
-  Map,
-  PieChart,
-  ArrowDown,
-  ArrowUp,
-  Activity,
-  Zap,
-  Scale,
-  DollarSign,
-  Cpu,
-  Radio
-} from 'lucide-react';
+import { BarChart3, TrendingUp, Shield, Clock, Map, PieChart, ArrowDown, ArrowUp } from 'lucide-react';
 import { TiltCard } from '../motion/TiltCard';
-import { UserRole } from './RoleSimulatorBar';
 
-interface SafetyAnalyticsHubProps {
-  role?: UserRole;
-}
-
-export const SafetyAnalyticsHub: React.FC<SafetyAnalyticsHubProps> = ({ role = 'student' }) => {
+export const SafetyAnalyticsHub: React.FC = () => {
   const categoryBreakdown = [
     { label: 'Unsafe Infrastructure / Dark Spot', count: 42, pct: 35, color: 'bg-terracotta-500' },
     { label: 'Sexual Harassment / POSH', count: 28, pct: 23, color: 'bg-crimson-500' },
     { label: 'Stalking & Following', count: 21, pct: 17, color: 'bg-ochre-500' },
-    { label: 'Cyber Harassment / Threats', count: 18, pct: 15, color: 'bg-indigo-500' },
+    { label: 'Cyber Harassment / Threats', count: 18, pct: 15, color: 'bg-espresso-700' },
     { label: 'Bullying & Ragging', count: 11, pct: 10, color: 'bg-emerald-500' },
   ];
 
@@ -39,199 +19,8 @@ export const SafetyAnalyticsHub: React.FC<SafetyAnalyticsHubProps> = ({ role = '
     { hour: '02:00 - 06:00', risk: 'Low', incidents: 6, bar: 20 },
   ];
 
-  // --- OFFICER TACTICAL SLA ANALYTICS ---
-  if (role === 'officer') {
-    return (
-      <div className="space-y-8 font-sans text-slate-100">
-        <div className="bg-slate-950 p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-mono font-bold uppercase border border-emerald-500/40 mb-2">
-              <Radio className="w-4 h-4 text-emerald-400 animate-pulse" /> QRT Dispatch SLA Telemetry
-            </div>
-            <h2 className="font-serif text-3xl font-bold text-white">Tactical SLA & Response Analytics</h2>
-            <p className="text-xs text-slate-300 mt-1 max-w-xl">
-              Real-time telemetry measuring QRT unit response speed, average distress arrival time, and peak threat period dispatches.
-            </p>
-          </div>
-          <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800 text-xs font-mono text-emerald-400 font-bold">
-            Average Dispatch Arrival: 90 Seconds
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <TiltCard>
-            <div className="bg-slate-900 p-6 rounded-3xl border border-slate-800 space-y-2">
-              <div className="flex items-center justify-between text-xs text-slate-400 font-bold">
-                <span>QRT Response Velocity</span>
-                <Zap className="w-4 h-4 text-emerald-400" />
-              </div>
-              <div className="font-serif font-bold text-4xl text-white">90 <span className="text-xl text-slate-400">sec</span></div>
-              <div className="text-xs text-emerald-400 font-mono font-bold">Target SLA &lt; 3 mins</div>
-            </div>
-          </TiltCard>
-
-          <TiltCard>
-            <div className="bg-slate-900 p-6 rounded-3xl border border-slate-800 space-y-2">
-              <div className="flex items-center justify-between text-xs text-slate-400 font-bold">
-                <span>Field Patrol Efficacy</span>
-                <Shield className="w-4 h-4 text-emerald-400" />
-              </div>
-              <div className="font-serif font-bold text-4xl text-white">99.2%</div>
-              <div className="text-xs text-emerald-400 font-mono font-bold">Zero Breach Rate</div>
-            </div>
-          </TiltCard>
-
-          <TiltCard>
-            <div className="bg-slate-900 p-6 rounded-3xl border border-slate-800 space-y-2">
-              <div className="flex items-center justify-between text-xs text-slate-400 font-bold">
-                <span>Active QRT Field Fleet</span>
-                <Activity className="w-4 h-4 text-emerald-400" />
-              </div>
-              <div className="font-serif font-bold text-4xl text-emerald-400">4 Units</div>
-              <div className="text-xs text-slate-400 font-mono">Units Alpha, Bravo, Charlie, Delta</div>
-            </div>
-          </TiltCard>
-        </div>
-
-        <div className="bg-slate-900 p-6 rounded-3xl border border-slate-800 space-y-4">
-          <h3 className="font-serif text-xl font-bold text-white flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-emerald-400" /> Tactical Hourly Risk Radar
-          </h3>
-          <div className="space-y-3">
-            {peakRiskHours.map((ph, idx) => (
-              <div key={idx} className="space-y-1 text-xs font-mono">
-                <div className="flex justify-between text-slate-300">
-                  <span>{ph.hour}</span>
-                  <span className="text-emerald-400">{ph.incidents} Dispatches ({ph.risk} Alert)</span>
-                </div>
-                <div className="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-                  <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${ph.bar}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // --- POSH STATUTORY ANALYTICS ---
-  if (role === 'posh') {
-    return (
-      <div className="space-y-8 font-sans text-indigo-100">
-        <div className="bg-indigo-950 p-6 sm:p-8 rounded-3xl border border-indigo-800 shadow-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 text-xs font-bold uppercase border border-indigo-500/40 mb-2">
-              <Scale className="w-4 h-4 text-indigo-300" /> Statutory POSH Inquiry Metrics
-            </div>
-            <h2 className="font-serif text-3xl font-bold text-white">POSH Compliance & Anonymized Trends</h2>
-            <p className="text-xs text-indigo-200 mt-1 max-w-xl">
-              Confidential statutory metrics, inquiry velocity tracking, and institutional POSH compliance scores.
-            </p>
-          </div>
-          <div className="bg-indigo-900 p-4 rounded-2xl border border-indigo-800 text-xs font-bold text-emerald-400">
-            Mandatory Inquiry SLA: 90 Days
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <TiltCard>
-            <div className="bg-slate-900 p-6 rounded-3xl border border-indigo-900 space-y-2">
-              <div className="flex items-center justify-between text-xs text-indigo-300 font-bold">
-                <span>ICC Inquiry Velocity</span>
-                <Clock className="w-4 h-4 text-indigo-400" />
-              </div>
-              <div className="font-serif font-bold text-4xl text-white">12 <span className="text-xl text-indigo-300">Days</span></div>
-              <div className="text-xs text-emerald-400 font-bold">Well within 90-Day Mandate</div>
-            </div>
-          </TiltCard>
-
-          <TiltCard>
-            <div className="bg-slate-900 p-6 rounded-3xl border border-indigo-900 space-y-2">
-              <div className="flex items-center justify-between text-xs text-indigo-300 font-bold">
-                <span>Statutory POSH Compliance</span>
-                <Scale className="w-4 h-4 text-indigo-400" />
-              </div>
-              <div className="font-serif font-bold text-4xl text-emerald-400">100%</div>
-              <div className="text-xs text-indigo-200 font-bold">DPDP Act 2023 Shielded</div>
-            </div>
-          </TiltCard>
-
-          <TiltCard>
-            <div className="bg-slate-900 p-6 rounded-3xl border border-indigo-900 space-y-2">
-              <div className="flex items-center justify-between text-xs text-indigo-300 font-bold">
-                <span>Anonymous Filing Ratio</span>
-                <Shield className="w-4 h-4 text-indigo-400" />
-              </div>
-              <div className="font-serif font-bold text-4xl text-white">78%</div>
-              <div className="text-xs text-indigo-200">Identity Protection Active</div>
-            </div>
-          </TiltCard>
-        </div>
-      </div>
-    );
-  }
-
-  // --- ADMIN EXECUTIVE ANALYTICS ---
-  if (role === 'admin' || role === 'superadmin') {
-    return (
-      <div className="space-y-8 font-sans text-sand-100">
-        <div className="bg-espresso-950 p-6 sm:p-8 rounded-3xl border border-espresso-800 shadow-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta-500/20 text-terracotta-300 text-xs font-bold uppercase border border-terracotta-500/40 mb-2">
-              <Cpu className="w-4 h-4 text-terracotta-400" /> Executive Prevention AI Analytics
-            </div>
-            <h2 className="font-serif text-3xl font-bold text-white">Executive Campus Safety Index & ROI</h2>
-            <p className="text-xs text-sand-300 mt-1 max-w-xl">
-              High-density executive metrics, infrastructure remediation SLA velocity, and capital safety investment ROI.
-            </p>
-          </div>
-          <div className="bg-espresso-900 p-4 rounded-2xl border border-espresso-800 text-xs font-mono font-bold text-terracotta-400">
-            Overall Safety Index: 94/100
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <TiltCard>
-            <div className="bg-espresso-900 p-6 rounded-3xl border border-espresso-800 space-y-2">
-              <div className="flex items-center justify-between text-xs text-sand-400 font-bold">
-                <span>Estates Resolution MTTR</span>
-                <Clock className="w-4 h-4 text-terracotta-400" />
-              </div>
-              <div className="font-serif font-bold text-4xl text-white">1.8 <span className="text-xl text-sand-400">Hours</span></div>
-              <div className="text-xs text-emerald-400 font-bold">34% Faster than SLA Mandate</div>
-            </div>
-          </TiltCard>
-
-          <TiltCard>
-            <div className="bg-espresso-900 p-6 rounded-3xl border border-espresso-800 space-y-2">
-              <div className="flex items-center justify-between text-xs text-sand-400 font-bold">
-                <span>Remediation Fund Allocated</span>
-                <DollarSign className="w-4 h-4 text-emerald-400" />
-              </div>
-              <div className="font-serif font-bold text-4xl text-emerald-400">₹1.85L</div>
-              <div className="text-xs text-sand-300">Capital Safety Upgrades</div>
-            </div>
-          </TiltCard>
-
-          <TiltCard>
-            <div className="bg-espresso-900 p-6 rounded-3xl border border-espresso-800 space-y-2">
-              <div className="flex items-center justify-between text-xs text-sand-400 font-bold">
-                <span>SLA Resolution Rate</span>
-                <TrendingUp className="w-4 h-4 text-terracotta-400" />
-              </div>
-              <div className="font-serif font-bold text-4xl text-white">98.4%</div>
-              <div className="text-xs text-emerald-400 font-bold">+1.2% this quarter</div>
-            </div>
-          </TiltCard>
-        </div>
-      </div>
-    );
-  }
-
-  // DEFAULT STUDENT VIEW
   return (
-    <div className="space-y-8 font-sans">
+    <div className="space-y-8">
       {/* Executive Metrics Overview */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <TiltCard>
@@ -309,16 +98,55 @@ export const SafetyAnalyticsHub: React.FC<SafetyAnalyticsHubProps> = ({ role = '
               <div key={idx} className="space-y-1 text-xs">
                 <div className="flex justify-between font-semibold text-espresso-800">
                   <span>{ph.hour}</span>
-                  <span className="font-mono text-terracotta-600">{ph.incidents} Incidents ({ph.risk})</span>
+                  <span
+                    className={`font-bold px-2 py-0.5 rounded ${
+                      ph.risk === 'Critical'
+                        ? 'bg-crimson-100 text-crimson-700'
+                        : ph.risk === 'High'
+                        ? 'bg-ochre-100 text-ochre-800'
+                        : 'bg-sand-100 text-espresso-700'
+                    }`}
+                  >
+                    {ph.incidents} Incidents ({ph.risk})
+                  </span>
                 </div>
                 <div className="w-full h-3 bg-sand-100 rounded-full overflow-hidden">
                   <div
-                    className={`h-full ${ph.risk === 'Critical' ? 'bg-crimson-500' : ph.risk === 'High' ? 'bg-ochre-500' : 'bg-emerald-500'} rounded-full transition-all duration-700`}
+                    className={`h-full rounded-full transition-all duration-700 ${
+                      ph.risk === 'Critical' ? 'bg-crimson-500' : ph.risk === 'High' ? 'bg-ochre-500' : 'bg-terracotta-500'
+                    }`}
                     style={{ width: `${ph.bar}%` }}
                   />
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Before/After Preventive Measure Impact Evaluation */}
+      <div className="bg-sand-200 p-6 md:p-8 rounded-3xl border border-sand-300 shadow-warm-md space-y-6">
+        <h3 className="font-serif text-2xl font-bold text-espresso-900">Preventive Measure Impact Evaluation (Before vs After)</h3>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-white p-6 rounded-3xl border border-sand-300 shadow-warm-sm space-y-3">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-crimson-600">Before Intervention</div>
+            <div className="font-serif text-lg font-bold text-espresso-900">North Library Pathway (July 2026)</div>
+            <ul className="text-xs text-espresso-600 space-y-1.5 list-disc list-inside">
+              <li>14 Incident Reports logged in 30 days</li>
+              <li>Average QRT Arrival: 8.5 Minutes</li>
+              <li>Student Safety Perception Score: 38/100</li>
+            </ul>
+          </div>
+
+          <div className="bg-white p-6 rounded-3xl border border-sand-300 shadow-warm-sm space-y-3">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">After Solar Patrol & Light Installation</div>
+            <div className="font-serif text-lg font-bold text-espresso-900">North Library Pathway (Aug 2026)</div>
+            <ul className="text-xs text-espresso-600 space-y-1.5 list-disc list-inside">
+              <li>01 Incident Report logged in 30 days (-93% drop)</li>
+              <li>Average QRT Arrival: 1.5 Minutes (-82% speedup)</li>
+              <li>Student Safety Perception Score: 94/100 (+147% boost)</li>
+            </ul>
           </div>
         </div>
       </div>
