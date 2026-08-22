@@ -29,7 +29,9 @@ import {
   apiCreateCommunityReport,
   apiVerifyCommunityReport
 } from '../../api/client';
-import { MagneticButton } from '../motion/MagneticButton';
+import { OfficerCommunityDesk } from './OfficerCommunityDesk';
+import { PoshCommunityDesk } from './PoshCommunityDesk';
+import { AdminCommunityDesk } from './AdminCommunityDesk';
 import { TiltCard } from '../motion/TiltCard';
 
 interface CommunityWatchFeedProps {
@@ -50,7 +52,7 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
   const [newLocation, setNewLocation] = useState('');
   const [newSeverity, setNewSeverity] = useState('Medium Risk');
 
-  // Officer / Admin / POSH Action State
+  // Verification Log State
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [verificationText, setVerificationText] = useState('');
   const [actionSuccessMsg, setActionSuccessMsg] = useState<string | null>(null);
@@ -114,7 +116,6 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
 
   useEffect(() => {
     loadFeed();
-    // Live Auto-Refresh Polling every 5 seconds to sync cross-portal updates in real-time
     const interval = setInterval(() => {
       loadFeed();
     }, 5000);
@@ -160,81 +161,9 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
     loadFeed();
   };
 
-  // --- ROLE SPECIFIC ACTION WORKFLOW HANDLERS ---
-
-  // 1. OFFICER ACTION: Deploy QRT Unit
-  const handleOfficerDeployQRT = async (item: any) => {
-    const updateText = `Officer Vikram S. (QRT Alpha): Tactical Responder Unit deployed to ${item.location}. Patrol active on-site.`;
-    setReports((prev) =>
-      prev.map((r) =>
-        r.id === item.id
-          ? { ...r, status: 'QRT Unit Dispatched', verification_update: updateText }
-          : r
-      )
-    );
-    await apiVerifyCommunityReport(item.id, updateText, 'QRT Unit Dispatched');
-    setActionSuccessMsg(`QRT Unit Alpha deployed to ${item.location}! Live across all portals.`);
-    setTimeout(() => setActionSuccessMsg(null), 4000);
-    loadFeed();
-  };
-
-  // 2. POSH ACTION: Issue Statutory Advisory
-  const handlePoshIssueAdvisory = async (item: any) => {
-    const updateText = `POSH Statutory Committee (Dr. Deshmukh): Safety Advisory issued for ${item.location}. Enhanced escort priority & confidential log active.`;
-    setReports((prev) =>
-      prev.map((r) =>
-        r.id === item.id
-          ? { ...r, status: 'POSH Advisory Active', verification_update: updateText }
-          : r
-      )
-    );
-    await apiVerifyCommunityReport(item.id, updateText, 'POSH Advisory Active');
-    setActionSuccessMsg(`Statutory POSH Advisory published for ${item.id}! Reflected in Student feed.`);
-    setTimeout(() => setActionSuccessMsg(null), 4000);
-    loadFeed();
-  };
-
-  // 3. ADMIN ACTION: Issue Repair Work Order
-  const handleAdminIssueWorkOrder = async (item: any) => {
-    const updateText = `Estates & Facilities Ops: High-Lumen LED Work Order #WO-${Date.now().toString().slice(-4)} issued to Electrical Maintenance Division B.`;
-    setReports((prev) =>
-      prev.map((r) =>
-        r.id === item.id
-          ? { ...r, status: 'Work Order Issued', verification_update: updateText }
-          : r
-      )
-    );
-    await apiVerifyCommunityReport(item.id, updateText, 'Work Order Issued');
-    setActionSuccessMsg(`Maintenance Work Order issued for ${item.id}! Priority updated.`);
-    setTimeout(() => setActionSuccessMsg(null), 4000);
-    loadFeed();
-  };
-
-  // 4. ADMIN / OFFICER ACTION: Mark Resolved
-  const handleMarkResolved = async (item: any) => {
-    const updateText = `Facilities & QRT Joint Verification: Hazard resolved & area fully illuminated (100 Lux).`;
-    setReports((prev) =>
-      prev.map((r) =>
-        r.id === item.id
-          ? { ...r, status: 'Resolved', verification_update: updateText }
-          : r
-      )
-    );
-    await apiVerifyCommunityReport(item.id, updateText, 'Resolved');
-    setActionSuccessMsg(`Report #${item.id} marked RESOLVED! Updated in all portals.`);
-    setTimeout(() => setActionSuccessMsg(null), 4000);
-    loadFeed();
-  };
-
-  // Custom Verification Log Submission
   const handleCustomVerifySubmit = async (id: string) => {
     if (!verificationText) return;
-    const authorTag =
-      role === 'officer'
-        ? 'Officer Vikram S. (QRT Alpha)'
-        : role === 'posh'
-        ? 'POSH Committee (ICC)'
-        : 'Estates & Infrastructure Admin';
+    const authorTag = 'Student Guardian Patrol';
 
     const fullUpdate = `${authorTag}: ${verificationText}`;
     setReports((prev) =>
@@ -252,6 +181,20 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
     loadFeed();
   };
 
+  // Route to specialized role desks for non-student roles
+  if (role === 'officer') {
+    return <OfficerCommunityDesk reports={reports} onRefresh={loadFeed} />;
+  }
+
+  if (role === 'posh') {
+    return <PoshCommunityDesk reports={reports} onRefresh={loadFeed} />;
+  }
+
+  if (role === 'admin' || role === 'superadmin') {
+    return <AdminCommunityDesk reports={reports} onRefresh={loadFeed} />;
+  }
+
+  // Student Safety Community Feed View
   const filteredReports = reports.filter((item) => {
     if (filter === 'top') return item.upvotes_count >= 10;
     if (filter === 'investigating')
@@ -262,89 +205,43 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
 
   return (
     <div className="space-y-8 font-sans">
-      {/* Role-Adapted Banner Header */}
+      {/* Student Banner Header */}
       <section className="relative overflow-hidden rounded-3xl bg-espresso-900 text-sand-100 p-6 sm:p-8 border border-espresso-800 shadow-warm-lg">
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-terracotta-500/20 text-terracotta-300 text-xs font-extrabold uppercase tracking-wider border border-terracotta-500/40">
               <Users className="w-4 h-4 text-terracotta-400" />
-              {role === 'student' && 'Crowdsourced Campus Safety Watch'}
-              {role === 'officer' && 'Tactical Community Dispatch & Verification'}
-              {role === 'posh' && 'POSH Statutory Community Oversight'}
-              {(role === 'admin' || role === 'superadmin') && 'Governance Community Analytics Engine'}
+              Crowdsourced Campus Safety Watch
             </div>
 
             <h1 className="font-serif text-2xl sm:text-4xl font-bold leading-tight text-white">
-              {role === 'student' && 'Community Watch & Peer Monitoring'}
-              {role === 'officer' && 'Crowdsourced Hazard Verification Desk'}
-              {role === 'posh' && 'Anonymous Community Incident Trends'}
-              {(role === 'admin' || role === 'superadmin') && 'Campus Safety Endorsement Engine'}
+              Community Watch & Peer Monitoring
             </h1>
 
             <p className="text-xs sm:text-sm text-sand-300 leading-relaxed">
-              {role === 'student' && 'Report dark spots, upvote community hazards, and participate in peer-assisted campus guardianship.'}
-              {role === 'officer' && 'Prioritize QRT patrol dispatches based on community vote density and real-time upvotes.'}
-              {role === 'posh' && 'Monitor anonymized harassment reports and issue community safety advisories.'}
-              {(role === 'admin' || role === 'superadmin') && 'Track infrastructure repair SLA velocity and crowdsourced safety indices.'}
+              Report dark spots, upvote community hazards, and participate in peer-assisted campus guardianship.
             </p>
           </div>
 
-          {/* Role Specific Top Action Bar */}
+          {/* Student Action Bar */}
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-            {role === 'student' && (
-              <>
-                <button
-                  onClick={() => setShowNewReportModal(true)}
-                  className="w-full sm:w-auto px-5 py-3 bg-terracotta-500 hover:bg-terracotta-600 text-white rounded-2xl font-bold text-xs sm:text-sm shadow-warm-md transition-colors flex items-center justify-center gap-2"
-                >
-                  <Plus className="w-4 h-4" /> Report Hazard to Community
-                </button>
-                <button
-                  onClick={() => setGuardianActive((prev) => !prev)}
-                  className={`w-full sm:w-auto px-4 py-3 rounded-2xl font-bold text-xs transition-all flex items-center justify-center gap-2 border ${
-                    guardianActive
-                      ? 'bg-emerald-500 text-white border-emerald-400 shadow-emerald-glow'
-                      : 'bg-white/10 hover:bg-white/20 text-sand-100 border-white/20'
-                  }`}
-                >
-                  <Shield className="w-4 h-4" />
-                  {guardianActive ? 'SafeWalk Guardian Active' : 'Enable SafeWalk Mode'}
-                </button>
-              </>
-            )}
-
-            {role === 'officer' && (
-              <div className="bg-sand-200/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/15 text-left text-xs space-y-1">
-                <div className="font-bold text-white flex items-center gap-1.5">
-                  <Radio className="w-4 h-4 text-emerald-400 animate-pulse" /> QRT Priority Dispatch Desk
-                </div>
-                <div className="text-sand-300 text-[11px]">
-                  Click <strong>Deploy QRT</strong> on any report below to dispatch patrol units live across all portals.
-                </div>
-              </div>
-            )}
-
-            {role === 'posh' && (
-              <div className="bg-emerald-500/20 backdrop-blur-md p-3.5 rounded-2xl border border-emerald-500/30 text-left text-xs space-y-1">
-                <div className="font-bold text-emerald-300 flex items-center gap-1.5">
-                  <Scale className="w-4 h-4 text-emerald-400" /> POSH Statutory Desk Active
-                </div>
-                <div className="text-sand-300 text-[11px]">
-                  Issue legal advisories to alert students & prioritize escort patrols.
-                </div>
-              </div>
-            )}
-
-            {(role === 'admin' || role === 'superadmin') && (
-              <div className="bg-terracotta-500/20 backdrop-blur-md p-3.5 rounded-2xl border border-terracotta-500/30 text-left text-xs space-y-1">
-                <div className="font-bold text-terracotta-300 flex items-center gap-1.5">
-                  <Wrench className="w-4 h-4" /> Facilities Prevention Engine
-                </div>
-                <div className="text-sand-300 text-[11px]">
-                  Issue electrical work orders & clear resolved infrastructure reports.
-                </div>
-              </div>
-            )}
+            <button
+              onClick={() => setShowNewReportModal(true)}
+              className="w-full sm:w-auto px-5 py-3 bg-terracotta-500 hover:bg-terracotta-600 text-white rounded-2xl font-bold text-xs sm:text-sm shadow-warm-md transition-colors flex items-center justify-center gap-2"
+            >
+              <Plus className="w-4 h-4" /> Report Hazard to Community
+            </button>
+            <button
+              onClick={() => setGuardianActive((prev) => !prev)}
+              className={`w-full sm:w-auto px-4 py-3 rounded-2xl font-bold text-xs transition-all flex items-center justify-center gap-2 border ${
+                guardianActive
+                  ? 'bg-emerald-500 text-white border-emerald-400 shadow-emerald-glow'
+                  : 'bg-white/10 hover:bg-white/20 text-sand-100 border-white/20'
+              }`}
+            >
+              <Shield className="w-4 h-4" />
+              {guardianActive ? 'SafeWalk Guardian Active' : 'Enable SafeWalk Mode'}
+            </button>
           </div>
         </div>
       </section>
@@ -518,9 +415,8 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
                   )}
                 </div>
 
-                {/* Right Side: Endorsement Button & Role-Specific Action Triggers */}
+                {/* Right Side: Upvote Button */}
                 <div className="flex flex-col items-start md:items-end gap-2 w-full md:w-auto justify-between border-t md:border-t-0 pt-3 md:pt-0 border-sand-200">
-                  {/* Upvote Button (Student / All) */}
                   <button
                     onClick={() => handleUpvote(item.id)}
                     disabled={isUpvoted}
@@ -533,60 +429,6 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
                     <ThumbsUp className={`w-4 h-4 ${isUpvoted ? 'fill-white' : ''}`} />
                     <span>+1 Endorse ({item.upvotes_count})</span>
                   </button>
-
-                  {/* 1. OFFICER ACTIONS */}
-                  {role === 'officer' && item.status !== 'Resolved' && (
-                    <div className="flex flex-wrap gap-2 w-full md:w-auto">
-                      <button
-                        onClick={() => handleOfficerDeployQRT(item)}
-                        className="px-3.5 py-1.5 bg-crimson-600 hover:bg-crimson-700 text-white rounded-xl font-bold text-[11px] shadow-warm-xs flex items-center gap-1.5"
-                      >
-                        <Zap className="w-3.5 h-3.5 text-amber-300" /> Deploy QRT Unit
-                      </button>
-                      <button
-                        onClick={() => setUpdatingId(item.id)}
-                        className="px-3 py-1.5 bg-espresso-900 hover:bg-espresso-800 text-white rounded-xl font-bold text-[11px] flex items-center gap-1"
-                      >
-                        <MessageSquare className="w-3.5 h-3.5" /> Log Update
-                      </button>
-                    </div>
-                  )}
-
-                  {/* 2. POSH COMMITTEE ACTIONS */}
-                  {role === 'posh' && item.status !== 'Resolved' && (
-                    <div className="flex flex-wrap gap-2 w-full md:w-auto">
-                      <button
-                        onClick={() => handlePoshIssueAdvisory(item)}
-                        className="px-3.5 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-xl font-bold text-[11px] shadow-warm-xs flex items-center gap-1.5"
-                      >
-                        <Scale className="w-3.5 h-3.5 text-indigo-200" /> Issue POSH Advisory
-                      </button>
-                      <button
-                        onClick={() => setUpdatingId(item.id)}
-                        className="px-3 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl font-bold text-[11px] flex items-center gap-1"
-                      >
-                        <Shield className="w-3.5 h-3.5" /> ICC Note
-                      </button>
-                    </div>
-                  )}
-
-                  {/* 3. ADMIN / ESTATES ACTIONS */}
-                  {(role === 'admin' || role === 'superadmin') && item.status !== 'Resolved' && (
-                    <div className="flex flex-wrap gap-2 w-full md:w-auto">
-                      <button
-                        onClick={() => handleAdminIssueWorkOrder(item)}
-                        className="px-3.5 py-1.5 bg-terracotta-600 hover:bg-terracotta-700 text-white rounded-xl font-bold text-[11px] shadow-warm-xs flex items-center gap-1.5"
-                      >
-                        <Wrench className="w-3.5 h-3.5 text-terracotta-200" /> Issue Work Order
-                      </button>
-                      <button
-                        onClick={() => handleMarkResolved(item)}
-                        className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-[11px] shadow-warm-xs flex items-center gap-1.5"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-white" /> Mark Resolved
-                      </button>
-                    </div>
-                  )}
                 </div>
               </div>
 
@@ -594,13 +436,13 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
               {updatingId === item.id && (
                 <div className="mt-4 pt-4 border-t border-sand-300 space-y-3 bg-sand-50 p-4 rounded-xl">
                   <div className="text-xs font-bold text-espresso-900 flex items-center gap-1.5">
-                    <Shield className="w-4 h-4 text-terracotta-600" /> Post Official Verification Update for Report #{item.id}:
+                    <Shield className="w-4 h-4 text-terracotta-600" /> Post Update for Report #{item.id}:
                   </div>
                   <textarea
                     rows={2}
                     value={verificationText}
                     onChange={(e) => setVerificationText(e.target.value)}
-                    placeholder="Enter QRT patrol update, facility clearance log, or committee advisory note..."
+                    placeholder="Enter observation update..."
                     className="w-full text-xs p-3 rounded-xl border border-sand-300 focus:ring-2 focus:ring-terracotta-500 outline-none"
                   />
                   <div className="flex items-center gap-2 justify-end">
@@ -614,7 +456,7 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
                       onClick={() => handleCustomVerifySubmit(item.id)}
                       className="px-4 py-1.5 bg-terracotta-600 hover:bg-terracotta-700 text-white rounded-xl font-bold text-xs flex items-center gap-1"
                     >
-                      <Send className="w-3.5 h-3.5" /> Publish Live Across Portals
+                      <Send className="w-3.5 h-3.5" /> Publish Live
                     </button>
                   </div>
                 </div>
