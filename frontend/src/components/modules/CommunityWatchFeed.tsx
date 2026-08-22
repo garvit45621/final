@@ -20,8 +20,7 @@ import {
   Wrench,
   Scale,
   Zap,
-  RefreshCw,
-  Compass
+  RefreshCw
 } from 'lucide-react';
 import { UserRole } from './RoleSimulatorBar';
 import {
@@ -72,9 +71,9 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
           upvotes_count: 14,
           upvoted_by_users: ['BMS-2026-8941'],
           severity: 'High Risk',
-          status: 'QRT Unit Dispatched',
+          status: 'Capital Grant Approved',
           reported_by_role: 'student',
-          verification_update: 'Officer Vikram S.: QRT Unit Alpha dispatched on-site. Temporary solar floodlight requested.',
+          verification_update: 'Governance Capital Engine: Fast-track capital grant of ₹45,000 approved for solar floodlight array installation at North Library Rear Walkway.',
           created_at: new Date(Date.now() - 3600000).toISOString()
         },
         {
@@ -104,7 +103,7 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
           severity: 'High Risk',
           status: 'Resolved',
           reported_by_role: 'student',
-          verification_update: 'Facilities Team: Dual high-lumen solar LED replacement completed (100 Lux).',
+          verification_update: 'Facilities Team: Motion sensor and dual high-lumen solar LED replacement completed. Area luminance restored.',
           created_at: new Date(Date.now() - 14400000).toISOString()
         }
       ]);
@@ -159,7 +158,7 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
     loadFeed();
   };
 
-  // --- ROLE SPECIFIC WORKFLOW ACTION HANDLERS ---
+  // --- ROLE SPECIFIC ACTION WORKFLOW HANDLERS ---
   const handleOfficerDeployQRT = async (item: any) => {
     const updateText = `Officer Vikram S. (QRT Alpha): Tactical Responder Unit deployed to ${item.location}. Patrol active.`;
     setReports((prev) =>
@@ -200,7 +199,7 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
   };
 
   const handleMarkResolved = async (item: any) => {
-    const updateText = `Facilities & QRT Joint Verification: Hazard resolved & area fully illuminated (100 Lux).`;
+    const updateText = `Facilities & QRT Joint Verification: Motion sensor and dual high-lumen solar LED replacement completed. Area luminance restored.`;
     setReports((prev) =>
       prev.map((r) => (r.id === item.id ? { ...r, status: 'Resolved', verification_update: updateText } : r))
     );
@@ -241,313 +240,91 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
     return true;
   });
 
-  const highPriorityCount = reports.filter((r) => r.upvotes_count >= 3 || r.severity === 'Critical Priority').length;
-  const resolvedCount = reports.filter((r) => r.status === 'Resolved').length;
-
-  // =========================================================================
-  // 1. UNIFIED THEME FOR ALL NON-STUDENT PORTALS (OFFICER, POSH, ADMIN, SUPERADMIN)
-  // =========================================================================
-  if (role !== 'student') {
-    return (
-      <div className="space-y-6 font-sans text-slate-100">
-        {/* Unified Non-Student Dark Command Header */}
-        <section className="relative overflow-hidden rounded-3xl bg-slate-950 text-white p-6 sm:p-8 border border-slate-800 shadow-2xl">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-            <div className="space-y-3 max-w-3xl">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-mono font-bold uppercase tracking-wider border border-emerald-500/40">
-                <Compass className="w-4 h-4 text-emerald-400 animate-spin" style={{ animationDuration: '10s' }} />
-                {role === 'officer' && 'Tactical Dispatch Command Desk'}
-                {role === 'posh' && 'Statutory POSH Community Oversight'}
-                {(role === 'admin' || role === 'superadmin') && 'Governance Community Analytics Engine'}
-              </div>
-
-              <h1 className="font-serif text-2xl sm:text-4xl font-bold leading-tight text-white tracking-tight">
-                {role === 'officer' && 'Crowdsourced Tactical Verification Desk'}
-                {role === 'posh' && 'Anonymous Community Incident & Advisory Desk'}
-                {(role === 'admin' || role === 'superadmin') && 'Infrastructure Community SLA & Governance Engine'}
-              </h1>
-
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                {role === 'officer' && 'Prioritize QRT responder dispatches, assign mobile escort units, and post field updates live to community feed.'}
-                {role === 'posh' && 'Monitor anonymized harassment trends, issue campus statutory advisories, and track ICC resolution timelines.'}
-                {(role === 'admin' || role === 'superadmin') && 'Convert high-upvote hazards into Facilities Work Orders, track MTTR vendor SLAs, and sign offLux clearances.'}
-              </p>
-            </div>
-
-            {/* Quick Metrics Badge */}
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto">
-              <div className="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex-1 sm:flex-none text-center min-w-[130px]">
-                <div className="text-2xl font-black font-mono text-emerald-400">{reports.length}</div>
-                <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Active Feed Reports</div>
-              </div>
-
-              <div className="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex-1 sm:flex-none text-center min-w-[130px]">
-                <div className="text-2xl font-black font-mono text-crimson-400 animate-pulse">{highPriorityCount}</div>
-                <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Hotspot Alerts</div>
-              </div>
-
-              <button
-                onClick={loadFeed}
-                className="p-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold text-xs shadow-lg transition-all flex items-center justify-center gap-2"
-                title="Sync Live Stream"
-              >
-                <RefreshCw className="w-4 h-4" />
-                <span className="hidden sm:inline">Sync Live</span>
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Toast Alert Banner */}
-        {actionSuccessMsg && (
-          <div className="p-4 rounded-2xl bg-emerald-600 text-white font-bold text-xs shadow-xl flex items-center justify-between animate-in zoom-in-95">
-            <span className="flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-200" /> {actionSuccessMsg}
-            </span>
-            <span className="text-[10px] font-mono opacity-90">Synced Live Across Portals</span>
-          </div>
-        )}
-
-        {/* Filter Bar */}
-        <div className="flex items-center justify-between gap-4 border-b border-slate-800 pb-3 overflow-x-auto">
-          <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-slate-400" />
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Tactical Desk Filter:</span>
-            {(['all', 'top', 'investigating', 'resolved'] as const).map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setFilter(tab)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all capitalize ${
-                  filter === tab
-                    ? 'bg-emerald-500 text-slate-950 shadow-md font-black'
-                    : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
-                }`}
-              >
-                {tab === 'all' && `All Feed (${reports.length})`}
-                {tab === 'top' && `🔥 Highly Endorsed (+3)`}
-                {tab === 'investigating' && `Under Investigation`}
-                {tab === 'resolved' && `✅ Resolved (${resolvedCount})`}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Feed Stream */}
-        <div className="space-y-4">
-          {filteredReports.map((item) => {
-            const isHighPriority = item.upvotes_count >= 3 || item.severity === 'Critical Priority';
-
-            return (
-              <TiltCard
-                key={item.id}
-                className={`rounded-2xl p-5 border transition-all ${
-                  isHighPriority
-                    ? 'bg-slate-900 border-crimson-500/50 shadow-lg'
-                    : 'bg-slate-900/90 border-slate-800'
-                }`}
-              >
-                <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-                  <div className="space-y-2 max-w-3xl">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-black bg-slate-950 text-slate-300 border border-slate-800">
-                        {item.id}
-                      </span>
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-200 border border-slate-700">
-                        {item.category}
-                      </span>
-
-                      {/* Status Badge */}
-                      <span
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border flex items-center gap-1 ${
-                          item.status === 'QRT Unit Dispatched'
-                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 animate-pulse'
-                            : item.status === 'POSH Advisory Active'
-                            ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
-                            : item.status === 'Work Order Issued'
-                            ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                            : item.status === 'Resolved'
-                            ? 'bg-emerald-600 text-white border-emerald-500'
-                            : isHighPriority
-                            ? 'bg-crimson-500/20 text-crimson-300 border-crimson-500/40 animate-pulse'
-                            : 'bg-slate-800 text-slate-300 border-slate-700'
-                        }`}
-                      >
-                        {item.status === 'QRT Unit Dispatched' && <Zap className="w-3 h-3 text-emerald-400" />}
-                        {item.status === 'POSH Advisory Active' && <Scale className="w-3 h-3 text-indigo-400" />}
-                        {item.status === 'Work Order Issued' && <Wrench className="w-3 h-3 text-amber-400" />}
-                        {item.status === 'Resolved' && <CheckCircle2 className="w-3 h-3 text-white" />}
-                        {item.status}
-                      </span>
-
-                      <span className="text-[11px] font-mono text-slate-400 flex items-center gap-1">
-                        <Clock className="w-3 h-3" /> {new Date(item.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </span>
-
-                      <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-950 text-emerald-400 border border-slate-800">
-                        +{item.upvotes_count} Endorsements
-                      </span>
-                    </div>
-
-                    <h3 className="font-serif text-lg font-bold text-white">
-                      {item.title}
-                    </h3>
-
-                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-                      <MapPin className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span>{item.location}</span>
-                    </div>
-
-                    {/* Verification Log Box */}
-                    {item.verification_update && (
-                      <div className="mt-3 bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs text-slate-300 space-y-1">
-                        <div className="font-bold flex items-center gap-1 text-emerald-400 font-mono">
-                          <Radio className="w-3.5 h-3.5" /> Action Log Update:
-                        </div>
-                        <p className="italic text-slate-300">{item.verification_update}</p>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Role-Specific Command Triggers */}
-                  <div className="flex flex-col items-start lg:items-end gap-2 w-full lg:w-auto justify-between border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-800">
-                    {/* 1. OFFICER ACTIONS */}
-                    {role === 'officer' && item.status !== 'Resolved' && (
-                      <div className="flex flex-wrap gap-2 w-full lg:w-auto">
-                        <button
-                          onClick={() => handleOfficerDeployQRT(item)}
-                          className="px-3.5 py-2 bg-crimson-600 hover:bg-crimson-500 text-white rounded-xl font-bold text-xs shadow-md flex items-center gap-1.5 transition-colors"
-                        >
-                          <Zap className="w-4 h-4 text-amber-300" /> Deploy QRT Unit
-                        </button>
-                        <button
-                          onClick={() => setUpdatingId(item.id)}
-                          className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-bold text-xs flex items-center gap-1 transition-colors border border-slate-700"
-                        >
-                          <MessageSquare className="w-4 h-4 text-emerald-400" /> Log Telemetry
-                        </button>
-                      </div>
-                    )}
-
-                    {/* 2. POSH ACTIONS */}
-                    {role === 'posh' && item.status !== 'Resolved' && (
-                      <div className="flex flex-wrap gap-2 w-full lg:w-auto">
-                        <button
-                          onClick={() => handlePoshIssueAdvisory(item)}
-                          className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold text-xs shadow-md flex items-center gap-1.5 transition-colors"
-                        >
-                          <Scale className="w-4 h-4 text-indigo-200" /> Issue POSH Advisory
-                        </button>
-                        <button
-                          onClick={() => setUpdatingId(item.id)}
-                          className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-indigo-200 border border-slate-700 rounded-xl font-bold text-xs flex items-center gap-1 transition-colors"
-                        >
-                          <Shield className="w-4 h-4 text-indigo-300" /> ICC Note
-                        </button>
-                      </div>
-                    )}
-
-                    {/* 3. ADMIN ACTIONS */}
-                    {(role === 'admin' || role === 'superadmin') && item.status !== 'Resolved' && (
-                      <div className="flex flex-wrap gap-2 w-full lg:w-auto">
-                        <button
-                          onClick={() => handleAdminIssueWorkOrder(item)}
-                          className="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl font-bold text-xs shadow-md flex items-center gap-1.5 transition-colors"
-                        >
-                          <Wrench className="w-4 h-4 text-amber-200" /> Issue Work Order
-                        </button>
-                        <button
-                          onClick={() => handleMarkResolved(item)}
-                          className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-xs shadow-md flex items-center gap-1.5 transition-colors"
-                        >
-                          <CheckCircle2 className="w-4 h-4 text-white" /> Mark Resolved
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Inline Telemetry Logger */}
-                {updatingId === item.id && (
-                  <div className="mt-4 pt-4 border-t border-slate-800 space-y-3 bg-slate-950 p-4 rounded-xl">
-                    <div className="text-xs font-bold text-emerald-400 flex items-center gap-1.5 font-mono">
-                      <Radio className="w-4 h-4 text-emerald-400" /> Post Log Update for Report #{item.id}:
-                    </div>
-                    <textarea
-                      rows={2}
-                      value={verificationText}
-                      onChange={(e) => setVerificationText(e.target.value)}
-                      placeholder="Enter update log, solar light status, or committee note..."
-                      className="w-full text-xs p-3 rounded-xl bg-slate-900 border border-slate-800 text-white focus:ring-1 focus:ring-emerald-500 outline-none font-mono"
-                    />
-                    <div className="flex items-center gap-2 justify-end">
-                      <button
-                        onClick={() => setUpdatingId(null)}
-                        className="px-3 py-1.5 text-xs font-bold text-slate-400 hover:text-white"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        onClick={() => handleCustomVerifySubmit(item.id)}
-                        className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-xs flex items-center gap-1"
-                      >
-                        <Send className="w-3.5 h-3.5" /> Publish Live Across Portals
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </TiltCard>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
-
-  // =========================================================================
-  // 2. STUDENT PORTAL COMMUNITY WATCH FEED VIEW
-  // =========================================================================
   return (
     <div className="space-y-8 font-sans">
-      {/* Student Banner Header */}
+      {/* Banner Header */}
       <section className="relative overflow-hidden rounded-3xl bg-espresso-900 text-sand-100 p-6 sm:p-8 border border-espresso-800 shadow-warm-lg">
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-terracotta-500/20 text-terracotta-300 text-xs font-extrabold uppercase tracking-wider border border-terracotta-500/40">
               <Users className="w-4 h-4 text-terracotta-400" />
-              Crowdsourced Campus Safety Watch
+              {role === 'student' && 'Crowdsourced Campus Safety Watch'}
+              {role === 'officer' && 'Tactical Community Dispatch & Verification'}
+              {role === 'posh' && 'POSH Statutory Community Oversight'}
+              {(role === 'admin' || role === 'superadmin') && 'Governance Community Analytics Engine'}
             </div>
 
             <h1 className="font-serif text-2xl sm:text-4xl font-bold leading-tight text-white">
-              Community Watch & Peer Monitoring
+              {role === 'student' && 'Community Watch & Peer Monitoring'}
+              {role === 'officer' && 'Crowdsourced Hazard Verification Desk'}
+              {role === 'posh' && 'Anonymous Community Incident Trends'}
+              {(role === 'admin' || role === 'superadmin') && 'Campus Safety Endorsement Engine'}
             </h1>
 
             <p className="text-xs sm:text-sm text-sand-300 leading-relaxed">
-              Report dark spots, upvote community hazards, and participate in peer-assisted campus guardianship.
+              {role === 'student' && 'Report dark spots, upvote community hazards, and participate in peer-assisted campus guardianship.'}
+              {role === 'officer' && 'Prioritize QRT patrol dispatches based on community vote density and real-time upvotes.'}
+              {role === 'posh' && 'Monitor anonymized harassment reports and issue community safety advisories.'}
+              {(role === 'admin' || role === 'superadmin') && 'Track infrastructure repair SLA velocity and crowdsourced safety indices.'}
             </p>
           </div>
 
-          {/* Student Action Bar */}
+          {/* Banner Actions */}
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-            <button
-              onClick={() => setShowNewReportModal(true)}
-              className="w-full sm:w-auto px-5 py-3 bg-terracotta-500 hover:bg-terracotta-600 text-white rounded-2xl font-bold text-xs sm:text-sm shadow-warm-md transition-colors flex items-center justify-center gap-2"
-            >
-              <Plus className="w-4 h-4" /> Report Hazard to Community
-            </button>
-            <button
-              onClick={() => setGuardianActive((prev) => !prev)}
-              className={`w-full sm:w-auto px-4 py-3 rounded-2xl font-bold text-xs transition-all flex items-center justify-center gap-2 border ${
-                guardianActive
-                  ? 'bg-emerald-500 text-white border-emerald-400 shadow-emerald-glow'
-                  : 'bg-white/10 hover:bg-white/20 text-sand-100 border-white/20'
-              }`}
-            >
-              <Shield className="w-4 h-4" />
-              {guardianActive ? 'SafeWalk Guardian Active' : 'Enable SafeWalk Mode'}
-            </button>
+            {role === 'student' && (
+              <>
+                <button
+                  onClick={() => setShowNewReportModal(true)}
+                  className="w-full sm:w-auto px-5 py-3 bg-terracotta-500 hover:bg-terracotta-600 text-white rounded-2xl font-bold text-xs sm:text-sm shadow-warm-md transition-colors flex items-center justify-center gap-2"
+                >
+                  <Plus className="w-4 h-4" /> Report Hazard to Community
+                </button>
+                <button
+                  onClick={() => setGuardianActive((prev) => !prev)}
+                  className={`w-full sm:w-auto px-4 py-3 rounded-2xl font-bold text-xs transition-all flex items-center justify-center gap-2 border ${
+                    guardianActive
+                      ? 'bg-emerald-500 text-white border-emerald-400 shadow-emerald-glow'
+                      : 'bg-white/10 hover:bg-white/20 text-sand-100 border-white/20'
+                  }`}
+                >
+                  <Shield className="w-4 h-4" />
+                  {guardianActive ? 'SafeWalk Guardian Active' : 'Enable SafeWalk Mode'}
+                </button>
+              </>
+            )}
+
+            {role === 'officer' && (
+              <div className="bg-sand-200/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/15 text-left text-xs space-y-1">
+                <div className="font-bold text-white flex items-center gap-1.5 font-mono">
+                  <Radio className="w-4 h-4 text-emerald-400 animate-pulse" /> QRT Priority Dispatch Desk Active
+                </div>
+                <div className="text-sand-300 text-[11px]">
+                  Deploy responder units or log field telemetry notes directly on community reports below.
+                </div>
+              </div>
+            )}
+
+            {role === 'posh' && (
+              <div className="bg-indigo-500/20 backdrop-blur-md p-3.5 rounded-2xl border border-indigo-500/30 text-left text-xs space-y-1">
+                <div className="font-bold text-indigo-200 flex items-center gap-1.5">
+                  <Scale className="w-4 h-4 text-indigo-300" /> POSH Statutory Desk Active
+                </div>
+                <div className="text-sand-300 text-[11px]">
+                  Issue legal advisories to alert students & prioritize escort patrols.
+                </div>
+              </div>
+            )}
+
+            {(role === 'admin' || role === 'superadmin') && (
+              <div className="bg-terracotta-500/20 backdrop-blur-md p-3.5 rounded-2xl border border-terracotta-500/30 text-left text-xs space-y-1">
+                <div className="font-bold text-terracotta-300 flex items-center gap-1.5">
+                  <Wrench className="w-4 h-4" /> Facilities Prevention Engine
+                </div>
+                <div className="text-sand-300 text-[11px]">
+                  Issue electrical work orders & clear resolved infrastructure reports.
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -562,10 +339,10 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
         </div>
       )}
 
-      {/* Community Feed Filters & Metric Cards */}
+      {/* UNIFIED LIGHT SAND METRIC CARDS (Exact match to reference screenshot) */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-sand-200 border border-sand-300 rounded-2xl p-4 flex items-center gap-3">
-          <div className="p-3 bg-terracotta-100 text-terracotta-700 rounded-xl font-bold">
+        <div className="bg-sand-200/90 border border-sand-300 rounded-2xl p-4 flex items-center gap-3 shadow-warm-xs">
+          <div className="p-3 bg-red-100 text-red-700 rounded-xl font-bold shrink-0">
             <Users className="w-6 h-6" />
           </div>
           <div>
@@ -574,8 +351,8 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
           </div>
         </div>
 
-        <div className="bg-sand-200 border border-sand-300 rounded-2xl p-4 flex items-center gap-3">
-          <div className="p-3 bg-emerald-100 text-emerald-700 rounded-xl font-bold">
+        <div className="bg-sand-200/90 border border-sand-300 rounded-2xl p-4 flex items-center gap-3 shadow-warm-xs">
+          <div className="p-3 bg-emerald-100 text-emerald-700 rounded-xl font-bold shrink-0">
             <ThumbsUp className="w-6 h-6" />
           </div>
           <div>
@@ -586,8 +363,8 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
           </div>
         </div>
 
-        <div className="bg-sand-200 border border-sand-300 rounded-2xl p-4 flex items-center gap-3">
-          <div className="p-3 bg-amber-100 text-amber-700 rounded-xl font-bold">
+        <div className="bg-sand-200/90 border border-sand-300 rounded-2xl p-4 flex items-center gap-3 shadow-warm-xs">
+          <div className="p-3 bg-amber-100 text-amber-700 rounded-xl font-bold shrink-0">
             <AlertTriangle className="w-6 h-6" />
           </div>
           <div>
@@ -598,8 +375,8 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
           </div>
         </div>
 
-        <div className="bg-sand-200 border border-sand-300 rounded-2xl p-4 flex items-center gap-3">
-          <div className="p-3 bg-blue-100 text-blue-700 rounded-xl font-bold">
+        <div className="bg-sand-200/90 border border-sand-300 rounded-2xl p-4 flex items-center gap-3 shadow-warm-xs">
+          <div className="p-3 bg-blue-100 text-blue-700 rounded-xl font-bold shrink-0">
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <div>
@@ -611,7 +388,7 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
         </div>
       </div>
 
-      {/* Filter Tabs */}
+      {/* UNIFIED FILTER TABS (Exact match to reference screenshot) */}
       <div className="flex items-center justify-between gap-4 border-b border-sand-300 pb-4 overflow-x-auto">
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-espresso-500" />
@@ -636,13 +413,13 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
 
         <button
           onClick={loadFeed}
-          className="px-3 py-1.5 rounded-xl bg-sand-200 hover:bg-sand-300 text-espresso-800 text-xs font-bold flex items-center gap-1.5 shrink-0"
+          className="px-3 py-1.5 rounded-xl bg-sand-200 hover:bg-sand-300 text-espresso-800 text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5 text-terracotta-600" /> Refresh Live Sync
         </button>
       </div>
 
-      {/* Feed List */}
+      {/* UNIFIED LIGHT FEED ITEM CARDS (Exact match to reference screenshot) */}
       <div className="space-y-4">
         {filteredReports.map((item) => {
           const isUpvoted = upvotedIds.includes(item.id);
@@ -659,6 +436,7 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
             >
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div className="space-y-2 max-w-3xl">
+                  {/* Badges strip */}
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-sand-200 text-espresso-800 border border-sand-300">
                       {item.id}
@@ -676,23 +454,25 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
                     {/* Status Badge */}
                     <span
                       className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border flex items-center gap-1 ${
-                        item.status === 'QRT Unit Dispatched'
+                        item.status === 'Resolved'
+                          ? 'bg-emerald-600 text-white border-emerald-700'
+                          : item.status === 'Capital Grant Approved'
+                          ? 'bg-red-100 text-red-800 border-red-200'
+                          : item.status === 'QRT Unit Dispatched'
                           ? 'bg-emerald-100 text-emerald-800 border-emerald-300 animate-pulse'
                           : item.status === 'POSH Advisory Active'
                           ? 'bg-indigo-100 text-indigo-800 border-indigo-300'
                           : item.status === 'Work Order Issued'
                           ? 'bg-terracotta-100 text-terracotta-800 border-terracotta-300'
-                          : item.status === 'Resolved'
-                          ? 'bg-emerald-600 text-white border-emerald-700'
                           : isHighPriority
                           ? 'bg-crimson-100 text-crimson-800 border-crimson-300 animate-pulse'
                           : 'bg-sand-200 text-espresso-800 border-sand-300'
                       }`}
                     >
+                      {item.status === 'Resolved' && <CheckCircle2 className="w-3 h-3 text-white" />}
                       {item.status === 'QRT Unit Dispatched' && <Zap className="w-3 h-3 text-emerald-600" />}
                       {item.status === 'POSH Advisory Active' && <Scale className="w-3 h-3 text-indigo-600" />}
                       {item.status === 'Work Order Issued' && <Wrench className="w-3 h-3 text-terracotta-600" />}
-                      {item.status === 'Resolved' && <CheckCircle2 className="w-3 h-3 text-white" />}
                       {item.status}
                     </span>
 
@@ -701,16 +481,18 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
                     </span>
                   </div>
 
+                  {/* Title */}
                   <h3 className="font-serif text-lg sm:text-xl font-bold text-espresso-900">
                     {item.title}
                   </h3>
 
+                  {/* Location */}
                   <div className="flex items-center gap-2 text-xs font-semibold text-espresso-700">
                     <MapPin className="w-4 h-4 text-terracotta-500 shrink-0" />
                     <span>{item.location}</span>
                   </div>
 
-                  {/* Verification Update Box */}
+                  {/* Security & Facilities Action Status box (Exact match to reference screenshot) */}
                   {item.verification_update && (
                     <div className="mt-3 bg-sand-100 p-3 rounded-xl border border-sand-300 text-xs text-espresso-800 space-y-1">
                       <div className="font-bold flex items-center gap-1 text-espresso-900">
@@ -721,8 +503,9 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
                   )}
                 </div>
 
-                {/* Right Side: Upvote Button */}
+                {/* Right Side: Endorsement Button & Role-Specific Action Controls */}
                 <div className="flex flex-col items-start md:items-end gap-2 w-full md:w-auto justify-between border-t md:border-t-0 pt-3 md:pt-0 border-sand-200">
+                  {/* Upvote Button */}
                   <button
                     onClick={() => handleUpvote(item.id)}
                     disabled={isUpvoted}
@@ -735,20 +518,74 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
                     <ThumbsUp className={`w-4 h-4 ${isUpvoted ? 'fill-white' : ''}`} />
                     <span>+1 Endorse ({item.upvotes_count})</span>
                   </button>
+
+                  {/* 1. OFFICER ACTIONS */}
+                  {role === 'officer' && item.status !== 'Resolved' && (
+                    <div className="flex flex-wrap gap-2 w-full md:w-auto">
+                      <button
+                        onClick={() => handleOfficerDeployQRT(item)}
+                        className="px-3.5 py-1.5 bg-crimson-600 hover:bg-crimson-700 text-white rounded-xl font-bold text-[11px] shadow-warm-xs flex items-center gap-1.5"
+                      >
+                        <Zap className="w-3.5 h-3.5 text-amber-300" /> Deploy QRT Unit
+                      </button>
+                      <button
+                        onClick={() => setUpdatingId(item.id)}
+                        className="px-3 py-1.5 bg-espresso-900 hover:bg-espresso-800 text-white rounded-xl font-bold text-[11px] flex items-center gap-1"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" /> Log Update
+                      </button>
+                    </div>
+                  )}
+
+                  {/* 2. POSH COMMITTEE ACTIONS */}
+                  {role === 'posh' && item.status !== 'Resolved' && (
+                    <div className="flex flex-wrap gap-2 w-full md:w-auto">
+                      <button
+                        onClick={() => handlePoshIssueAdvisory(item)}
+                        className="px-3.5 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-xl font-bold text-[11px] shadow-warm-xs flex items-center gap-1.5"
+                      >
+                        <Scale className="w-3.5 h-3.5 text-indigo-200" /> Issue POSH Advisory
+                      </button>
+                      <button
+                        onClick={() => setUpdatingId(item.id)}
+                        className="px-3 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl font-bold text-[11px] flex items-center gap-1"
+                      >
+                        <Shield className="w-3.5 h-3.5" /> ICC Note
+                      </button>
+                    </div>
+                  )}
+
+                  {/* 3. ADMIN / ESTATES ACTIONS */}
+                  {(role === 'admin' || role === 'superadmin') && item.status !== 'Resolved' && (
+                    <div className="flex flex-wrap gap-2 w-full md:w-auto">
+                      <button
+                        onClick={() => handleAdminIssueWorkOrder(item)}
+                        className="px-3.5 py-1.5 bg-terracotta-600 hover:bg-terracotta-700 text-white rounded-xl font-bold text-[11px] shadow-warm-xs flex items-center gap-1.5"
+                      >
+                        <Wrench className="w-3.5 h-3.5 text-terracotta-200" /> Issue Work Order
+                      </button>
+                      <button
+                        onClick={() => handleMarkResolved(item)}
+                        className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-[11px] shadow-warm-xs flex items-center gap-1.5"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 text-white" /> Mark Resolved
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Inline Custom Verification Log Editor */}
+              {/* Inline Verification Log Form */}
               {updatingId === item.id && (
                 <div className="mt-4 pt-4 border-t border-sand-300 space-y-3 bg-sand-50 p-4 rounded-xl">
                   <div className="text-xs font-bold text-espresso-900 flex items-center gap-1.5">
-                    <Shield className="w-4 h-4 text-terracotta-600" /> Post Update for Report #{item.id}:
+                    <Shield className="w-4 h-4 text-terracotta-600" /> Post Official Verification Update for Report #{item.id}:
                   </div>
                   <textarea
                     rows={2}
                     value={verificationText}
                     onChange={(e) => setVerificationText(e.target.value)}
-                    placeholder="Enter observation update..."
+                    placeholder="Enter QRT patrol update, facility clearance log, or committee advisory note..."
                     className="w-full text-xs p-3 rounded-xl border border-sand-300 focus:ring-2 focus:ring-terracotta-500 outline-none"
                   />
                   <div className="flex items-center gap-2 justify-end">
@@ -762,7 +599,7 @@ export const CommunityWatchFeed: React.FC<CommunityWatchFeedProps> = ({ role = '
                       onClick={() => handleCustomVerifySubmit(item.id)}
                       className="px-4 py-1.5 bg-terracotta-600 hover:bg-terracotta-700 text-white rounded-xl font-bold text-xs flex items-center gap-1"
                     >
-                      <Send className="w-3.5 h-3.5" /> Publish Live
+                      <Send className="w-3.5 h-3.5" /> Publish Live Across Portals
                     </button>
                   </div>
                 </div>
