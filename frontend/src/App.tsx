@@ -197,13 +197,17 @@ function MainAppContent() {
             <button
               type="button"
               onClick={() => setWhatsappModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold transition-all shadow-warm-sm group"
+              className="flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50/70 hover:from-emerald-100 hover:to-teal-100/90 border border-emerald-300/80 text-emerald-950 text-xs font-bold transition-all shadow-warm-sm hover:shadow hover:scale-[1.02] active:scale-[0.98] group cursor-pointer"
               title="Configure Emergency WhatsApp Dispatch Number"
             >
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
               <MessageSquare className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span className="hidden md:inline font-mono">{formatDisplayPhone(savedWhatsApp)}</span>
+              <span className="hidden md:inline font-mono text-[11px] font-extrabold">{formatDisplayPhone(savedWhatsApp)}</span>
               <span className="md:hidden font-mono text-[11px]">WhatsApp</span>
-              <span className="text-[10px] text-emerald-600 group-hover:text-emerald-800 underline ml-0.5 font-sans">Edit</span>
+              <span className="text-[10px] text-emerald-700 bg-emerald-100/80 px-1.5 py-0.5 rounded-md font-sans">Edit</span>
             </button>
 
             <button
