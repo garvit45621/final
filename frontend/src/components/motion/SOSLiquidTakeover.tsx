@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertOctagon, PhoneCall, ShieldAlert, X, MapPin, Radio, CheckCircle2, Navigation } from 'lucide-react';
+import { AlertOctagon, PhoneCall, ShieldAlert, X, MapPin, Radio, CheckCircle2, Navigation, MessageSquare } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useLanguage } from '../../context/LanguageContext';
-import { apiTriggerSOS, reverseGeocodeLocation, calculateHaversineDistance } from '../../api/client';
+import { apiTriggerSOS, reverseGeocodeLocation, calculateHaversineDistance, getSavedWhatsAppNumber, formatDisplayPhone } from '../../api/client';
 
 interface SOSLiquidTakeoverProps {
   isOpen: boolean;
@@ -24,13 +24,14 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
       setIsTriggered(true);
       setCountdown(0);
 
-      // Instant dispatch to backend
+      // Instant dispatch to backend with saved user WhatsApp number
+      const targetPhone = getSavedWhatsAppNumber();
       apiTriggerSOS({
         latitude: liveCoords.lat,
         longitude: liveCoords.lng,
         location_name: liveLocationText,
         transit_distance: liveTransitText,
-        target_phone: '918079041997',
+        target_phone: targetPhone,
         help_origin_location: 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
       });
 
@@ -157,6 +158,13 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
                 <div className="flex items-center justify-between text-xs border-b border-white/15 pb-3">
                   <span className="text-white/70">Assigned Responder:</span>
                   <span className="font-semibold text-white">Officer Vikram S. (QRT Alpha)</span>
+                </div>
+                <div className="flex items-center justify-between text-xs border-b border-white/15 pb-3">
+                  <span className="text-white/70">WhatsApp Emergency Broadcast:</span>
+                  <span className="font-mono font-bold text-emerald-300 flex items-center gap-1.5">
+                    <MessageSquare className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    Sent to {formatDisplayPhone(getSavedWhatsAppNumber())}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-white/70">Transit & Arrival ETA:</span>

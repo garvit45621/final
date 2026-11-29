@@ -9,6 +9,7 @@ import darkspotRoutes from './routes/darkspots.js';
 import poshRoutes from './routes/posh.js';
 import analyticsRoutes from './routes/analytics.js';
 import communityRoutes from './routes/community.js';
+import agnesRoutes from './routes/agnes.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -28,6 +29,7 @@ app.use('/api/darkspots', darkspotRoutes);
 app.use('/api/posh', poshRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/community', communityRoutes);
+app.use('/api/agnes', agnesRoutes);
 
 // Health Check Endpoint
 app.get('/api/health', (req, res) => {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, AlertTriangle, Clock, MapPin, CheckCircle2, ChevronRight, UserPlus, Phone, Radio, Filter, ArrowUpRight, Navigation, FileText, Copy, Check, ExternalLink, RefreshCw, Trash2, LightbulbOff } from 'lucide-react';
+import { Shield, AlertTriangle, Clock, MapPin, CheckCircle2, ChevronRight, UserPlus, Phone, Radio, Filter, ArrowUpRight, Navigation, FileText, Copy, Check, ExternalLink, RefreshCw, Trash2, LightbulbOff, Sparkles } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { apiTriggerSOS, apiFetchActiveSOSAlerts, apiResolveSOS, apiClearAllSOS, reverseGeocodeLocation, calculateHaversineDistance, apiFetchIncidents, apiFetchDarkSpots } from '../../api/client';
 
@@ -39,7 +39,11 @@ function formatLocalTimestamp(rawTime?: string): { timeStr: string; fullStr: str
   return { timeStr, fullStr, elapsedStr: '00:05' };
 }
 
-export const SecurityDispatchDashboard: React.FC = () => {
+interface SecurityDispatchDashboardProps {
+  onNavigateToAgnes?: () => void;
+}
+
+export const SecurityDispatchDashboard: React.FC<SecurityDispatchDashboardProps> = ({ onNavigateToAgnes }) => {
   const { t } = useLanguage();
   const [selectedIncident, setSelectedIncident] = useState<any | null>(null);
   const [assignModal, setAssignModal] = useState(false);
@@ -646,6 +650,16 @@ CONFIDENTIAL - OFFICIAL CAMPUS SECURITY DISPATCH LOG
 
               {/* Action Buttons */}
               <div className="space-y-2">
+                {onNavigateToAgnes && (
+                  <button
+                    onClick={onNavigateToAgnes}
+                    className="w-full py-3 bg-gradient-to-r from-espresso-900 via-espresso-800 to-terracotta-700 text-white font-bold rounded-2xl text-xs hover:opacity-95 transition-all shadow-warm-md flex items-center justify-center gap-2 border border-terracotta-400/30"
+                  >
+                    <Sparkles className="w-4 h-4 text-terracotta-300 animate-pulse" />
+                    ⚡ Optimize with Agnes AI Rescue Planner
+                  </button>
+                )}
+
                 <button
                   onClick={() => setAssignModal(true)}
                   className="w-full py-3 bg-terracotta-500 text-white font-bold rounded-2xl text-xs hover:bg-terracotta-600 transition-colors shadow-warm-md flex items-center justify-center gap-2"

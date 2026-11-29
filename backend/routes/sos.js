@@ -24,7 +24,10 @@ async function sendGreenApiWhatsApp(messageBody, targetPhone) {
   const apiTokenInstance = process.env.GREENAPI_API_TOKEN_INSTANCE;
   if (!idInstance || !apiTokenInstance) return null;
 
-  const phoneClean = (targetPhone || process.env.GREENAPI_PHONE || '918079041997').replace(/[^0-9]/g, '');
+  let phoneClean = (targetPhone || process.env.GREENAPI_PHONE || '918079041997').replace(/[^0-9]/g, '');
+  if (phoneClean.length === 10) {
+    phoneClean = '91' + phoneClean;
+  }
   const url = `https://api.green-api.com/waInstance${idInstance}/sendMessage/${apiTokenInstance}`;
 
   try {
@@ -232,6 +235,24 @@ router.post('/:id/cancel', (req, res) => {
     return res.json({ success: true, message: `SOS ${id} cancelled.` });
   } catch (error) {
     return res.status(500).json({ error: error.message });
+  }
+});
+
+// POST /api/sos/test-whatsapp - Send immediate test verification message via Green API
+router.post('/test-whatsapp', async (req, res) => {
+  try {
+    const { phone, name } = req.body;
+    let phoneClean = (phone || process.env.GREENAPI_PHONE || '918079041997').replace(/[^0-9]/g, '');
+    if (phoneClean.length === 10) {
+      phoneClean = '91' + phoneClean;
+    }
+    const userName = name || 'Campus Student';
+    const testMessage = `🛡️ *SURAKSHA WHATSAPP EMERGENCY ALERT CONNECTED* 🛡️\n\nHello ${userName}!\nYour WhatsApp number (*+${phoneClean}*) is now connected to the *Suraksha Campus Safety System*.\n\nWhenever an Emergency SOS signal is triggered (via 1-touch tap or Hands-Free Voice SOS *"Help"*), live GPS coordinates and tactical QRT rescue routes will automatically be broadcast to this chat.\n\n*Live Demo Map:* https://maps.google.com/?q=13.1332,77.5670\n*Connection Status:* ACTIVE ✅\n*Timestamp:* ${new Date().toLocaleTimeString()} (IST)`;
+
+    const result = await sendGreenApiWhatsApp(testMessage, phoneClean);
+    return res.json({ success: !!result?.success, result });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
   }
 });
 

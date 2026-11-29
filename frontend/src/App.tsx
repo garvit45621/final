@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Shield, Bell, AlertTriangle, Lock, Cpu, BarChart3, User, Sparkles, Navigation, Globe, MapPin, LogOut, Scale, Building, Key, Home, FileText, Lightbulb, Radio, Users } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Shield, Bell, AlertTriangle, Lock, Cpu, BarChart3, User, Sparkles, Navigation, Globe, MapPin, LogOut, Scale, Building, Key, Home, FileText, Lightbulb, Radio, Users, MessageSquare } from 'lucide-react';
 import { UserRole } from './components/modules/RoleSimulatorBar';
 import { PortalGateway } from './components/auth/PortalGateway';
 import { StudentSafetyHub } from './components/modules/StudentSafetyHub';
@@ -16,6 +16,8 @@ import { SOSLiquidTakeover } from './components/motion/SOSLiquidTakeover';
 import { AmbientMetaballs } from './components/canvas/AmbientMetaballs';
 import { VoiceActivationListener } from './components/voice/VoiceActivationListener';
 import { CampusSafetyPermissionModal } from './components/modules/CampusSafetyPermissionModal';
+import { WhatsAppContactModal } from './components/modules/WhatsAppContactModal';
+import { getSavedWhatsAppNumber, formatDisplayPhone, isCustomWhatsAppNumberSet } from './api/client';
 import { LanguageProvider, useLanguage, Language } from './context/LanguageContext';
 
 export type NavTab =
@@ -42,6 +44,18 @@ function MainAppContent() {
   // Modals & Takeovers
   const [sosOpen, setSosOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
+  const [savedWhatsApp, setSavedWhatsApp] = useState<string>(getSavedWhatsAppNumber());
+
+  // Prompt once on first visit if custom WhatsApp number is not configured yet
+  useEffect(() => {
+    if (!isCustomWhatsAppNumberSet()) {
+      const timer = setTimeout(() => {
+        setWhatsappModalOpen(true);
+      }, 1200);
+      return () => clearTimeout(timer);
+    }
+  }, []);
 
   const handleLogin = (role: UserRole | string, userDetails: { name: string; id: string }) => {
     const normalizedRole: UserRole = (role === 'dispatch' ? 'officer' : role) as UserRole;
@@ -150,11 +164,10 @@ function MainAppContent() {
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                    isActive
-                      ? 'bg-white text-espresso-900 shadow-warm-sm font-bold'
-                      : 'text-espresso-600 hover:text-espresso-900 hover:bg-sand-200/60'
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${isActive
+                    ? 'bg-white text-espresso-900 shadow-warm-sm font-bold'
+                    : 'text-espresso-600 hover:text-espresso-900 hover:bg-sand-200/60'
+                    }`}
                 >
                   {item.label}
                 </button>
@@ -179,6 +192,19 @@ function MainAppContent() {
                 ))}
               </select>
             </div>
+
+            {/* WhatsApp Emergency Contact Button */}
+            <button
+              type="button"
+              onClick={() => setWhatsappModalOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold transition-all shadow-warm-sm group"
+              title="Configure Emergency WhatsApp Dispatch Number"
+            >
+              <MessageSquare className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span className="hidden md:inline font-mono">{formatDisplayPhone(savedWhatsApp)}</span>
+              <span className="md:hidden font-mono text-[11px]">WhatsApp</span>
+              <span className="text-[10px] text-emerald-600 group-hover:text-emerald-800 underline ml-0.5 font-sans">Edit</span>
+            </button>
 
             <button
               onClick={() => setNotifOpen(true)}
@@ -251,9 +277,8 @@ function MainAppContent() {
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors ${
-                isActive ? 'text-terracotta-600 font-bold bg-terracotta-50' : 'text-espresso-500 hover:text-espresso-900'
-              }`}
+              className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors ${isActive ? 'text-terracotta-600 font-bold bg-terracotta-50' : 'text-espresso-500 hover:text-espresso-900'
+                }`}
             >
               <Icon className="w-5 h-5" />
               <span className="text-[10px]">{item.label}</span>
@@ -289,14 +314,14 @@ function MainAppContent() {
         </div>
       </footer>
 
+      {/* Hands-Free Voice SOS Command Listener & Agnes Acoustic Triage (Active Globally) */}
+      <VoiceActivationListener onSOSDispatched={() => setSosOpen(true)} />
+
       {/* Student Portal Exclusive Features */}
       {authenticatedUser.role === 'student' && (
         <>
           {/* Entry Safety Permission Onboarding Modal */}
           <CampusSafetyPermissionModal />
-
-          {/* Hands-Free Voice SOS Command Listener */}
-          <VoiceActivationListener onSOSDispatched={() => setSosOpen(true)} />
 
           {/* Full-Bleed SOS Takeover Modal */}
           <SOSLiquidTakeover isOpen={sosOpen} onClose={() => setSosOpen(false)} />
@@ -305,6 +330,13 @@ function MainAppContent() {
 
       {/* Real-time Notification Drawer */}
       <NotificationDrawer isOpen={notifOpen} onClose={() => setNotifOpen(false)} />
+
+      {/* Emergency WhatsApp Contact Configuration Modal */}
+      <WhatsAppContactModal
+        isOpen={whatsappModalOpen}
+        onClose={() => setWhatsappModalOpen(false)}
+        onSaved={(phone) => setSavedWhatsApp(phone)}
+      />
     </div>
   );
 }

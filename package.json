@@ -8,6 +8,7 @@
     "dev:backend": "npm --prefix backend run dev",
     "build": "cd frontend && npm install && npm run build",
     "build:frontend": "cd frontend && npm install && npm run build",
+    "benchmark:agnes": "node backend/benchmark_agnes.js",
     "install:all": "npm --prefix frontend install && npm --prefix backend install"
   },
   "devDependencies": {

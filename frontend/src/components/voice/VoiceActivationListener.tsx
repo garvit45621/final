@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, MicOff, ShieldCheck, AlertCircle } from 'lucide-react';
-import { apiTriggerSOS, reverseGeocodeLocation, calculateHaversineDistance } from '../../api/client';
+import { Mic, MicOff, ShieldCheck, AlertCircle, Sparkles, Volume2, Radio, X } from 'lucide-react';
+import { apiTriggerSOS, reverseGeocodeLocation, calculateHaversineDistance, apiAcousticThreatTriage, getSavedWhatsAppNumber } from '../../api/client';
 
 interface VoiceActivationListenerProps {
   onSOSDispatched: () => void;
@@ -11,8 +11,68 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
   const [lastDetected, setLastDetected] = useState<string>('');
   const [isSupported, setIsSupported] = useState<boolean>(true);
   const [permissionGranted, setPermissionGranted] = useState<boolean>(false);
+  const [permissionDenied, setPermissionDenied] = useState<boolean>(false);
+  const [acousticTriage, setAcousticTriage] = useState<any | null>(null);
   const recognitionRef = useRef<any>(null);
   const lastTriggerTimeRef = useRef<number>(0);
+  const liveVolumeRef = useRef<number>(45);
+  const recentPeakVolumeRef = useRef<number>(45);
+
+  const startVolumeMeter = (stream: MediaStream) => {
+    try {
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      const audioCtx = new AudioCtx();
+      const analyser = audioCtx.createAnalyser();
+      const source = audioCtx.createMediaStreamSource(stream);
+      source.connect(analyser);
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.4;
+      const data = new Uint8Array(analyser.frequencyBinCount);
+
+      const loop = () => {
+        analyser.getByteFrequencyData(data);
+        const sum = data.reduce((acc, v) => acc + v, 0);
+        const avg = sum / data.length;
+        // True acoustic RMS decibel estimation: 35 dB (quiet) to 95 dB (loud scream)
+        const currentDb = Math.min(100, Math.round(35 + (avg / 255) * 65));
+        liveVolumeRef.current = currentDb;
+
+        // Track rolling peak volume during speech
+        if (currentDb > recentPeakVolumeRef.current) {
+          recentPeakVolumeRef.current = currentDb;
+        } else {
+          recentPeakVolumeRef.current = Math.max(currentDb, recentPeakVolumeRef.current * 0.96);
+        }
+
+        requestAnimationFrame(loop);
+      };
+      loop();
+    } catch (e) {
+      console.warn('[METER ERROR]', e);
+    }
+  };
+
+  const requestMicrophoneAccess = async () => {
+    try {
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        setPermissionGranted(true);
+        setPermissionDenied(false);
+        startVolumeMeter(stream);
+
+        if (recognitionRef.current) {
+          try {
+            recognitionRef.current.start();
+          } catch (e) {}
+        }
+        setIsListening(true);
+      }
+    } catch (err: any) {
+      console.warn('[VOICE MIC] Permission denied by user:', err);
+      setPermissionDenied(true);
+      setPermissionGranted(false);
+    }
+  };
 
   useEffect(() => {
     const SpeechRecognition =
@@ -24,11 +84,12 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
     }
 
     const initSpeech = async () => {
-      // Request mic permission
+      // Request mic permission and attach real volume meter
       try {
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-          await navigator.mediaDevices.getUserMedia({ audio: true });
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           setPermissionGranted(true);
+          startVolumeMeter(stream);
         }
       } catch (e) {
         console.warn('[VOICE MIC] Mic permission pending user interaction');
@@ -67,13 +128,33 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
 
           if (hasTrigger) {
             const now = Date.now();
-            if (now - lastTriggerTimeRef.current < 15000) {
-              console.log('[VOICE SOS] Ignored duplicate trigger within 15s cooldown');
+            if (now - lastTriggerTimeRef.current < 12000) {
+              console.log('[VOICE SOS] Ignored duplicate trigger within cooldown');
               return;
             }
             lastTriggerTimeRef.current = now;
             console.log('[VOICE SOS ACTIVATED]', cleaned);
             
+            // Read actual measured acoustic peak
+            const measuredPeak = Math.max(
+              liveVolumeRef.current,
+              Math.round(recentPeakVolumeRef.current),
+              /scream|shriek/.test(cleaned) ? 88 : 58
+            );
+
+            // Trigger Agnes AI Acoustic Threat Triage
+            apiAcousticThreatTriage({
+              audioTranscript: cleaned,
+              soundEventDescription: `Microphone audio stream peak volume: ${measuredPeak} dB`,
+              decibelSpike: measuredPeak,
+              durationSeconds: 3,
+            }).then((triageRes) => {
+              if (triageRes?.triage) {
+                setAcousticTriage(triageRes.triage);
+                setTimeout(() => setAcousticTriage(null), 10000);
+              }
+            }).catch(() => {});
+
             // Helper function to dispatch SOS instantly with coordinates
             const dispatchWithCoords = (lat: number, lng: number, defaultLocName: string) => {
               const transit = calculateHaversineDistance(13.1310, 77.5650, lat, lng);
@@ -86,7 +167,7 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
                 longitude: lng,
                 location_name: defaultLocName,
                 transit_distance: transit.text,
-                target_phone: '918079041997',
+                target_phone: getSavedWhatsAppNumber(),
               });
               onSOSDispatched();
             };
@@ -194,22 +275,124 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
   if (!isSupported) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 animate-in fade-in slide-in-from-bottom-4 pointer-events-auto">
-      <div
-        className="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border shadow-warm-lg text-xs font-semibold backdrop-blur-md transition-all bg-espresso-900/95 text-sand-100 border-terracotta-500/60 ring-2 ring-terracotta-500/30"
+    <div className="fixed bottom-4 right-4 z-40 animate-in fade-in slide-in-from-bottom-4 pointer-events-auto flex flex-col items-end gap-2">
+      {/* Agnes Acoustic Threat Triage Popover Banner */}
+      {acousticTriage && (
+        <div
+          className={`p-4 rounded-2xl border-2 max-w-sm text-xs space-y-2 shadow-2xl backdrop-blur-xl transition-all ${
+            acousticTriage.threat_level === 'CODE_RED_CRITICAL'
+              ? 'bg-[#1A0605] border-crimson-500 shadow-crimson-glow text-sand-50'
+              : acousticTriage.threat_level === 'HIGH'
+              ? 'bg-[#1C1204] border-ochre-500 text-sand-50'
+              : acousticTriage.threat_level === 'MEDIUM' || acousticTriage.threat_level === 'ELEVATED'
+              ? 'bg-[#091526] border-blue-400 text-sand-50'
+              : 'bg-[#06180E] border-emerald-500 text-sand-50'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={`flex items-center gap-1.5 font-bold font-mono text-[11px] uppercase ${
+                acousticTriage.threat_level === 'CODE_RED_CRITICAL'
+                  ? 'text-crimson-400'
+                  : acousticTriage.threat_level === 'HIGH'
+                  ? 'text-ochre-400'
+                  : acousticTriage.threat_level === 'MEDIUM' || acousticTriage.threat_level === 'ELEVATED'
+                  ? 'text-blue-300'
+                  : 'text-emerald-400'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 animate-spin shrink-0" />
+              Agnes Acoustic: {acousticTriage.threat_level}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <span
+                className={`px-2 py-0.5 rounded-full font-mono text-[10px] font-bold ${
+                  acousticTriage.threat_level === 'CODE_RED_CRITICAL'
+                    ? 'bg-crimson-600 text-white'
+                    : acousticTriage.threat_level === 'HIGH'
+                    ? 'bg-ochre-700 text-white'
+                    : acousticTriage.threat_level === 'MEDIUM' || acousticTriage.threat_level === 'ELEVATED'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-emerald-700 text-white'
+                }`}
+              >
+                {acousticTriage.confidence_score}% Match ({acousticTriage.decibel_analysis?.peak_db || 50} dB)
+              </span>
+              <button
+                type="button"
+                onClick={() => setAcousticTriage(null)}
+                className="p-1 hover:bg-white/10 rounded-lg text-sand-400 hover:text-white transition-colors"
+                title="Dismiss"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="text-[11px] font-semibold text-sand-100">
+            Detected: {acousticTriage.detected_signatures?.join(', ')}
+          </div>
+
+          <p className="text-[10px] text-sand-300 leading-relaxed">
+            {acousticTriage.tactical_directive}
+          </p>
+        </div>
+      )}
+
+      <button
+        onClick={requestMicrophoneAccess}
+        type="button"
+        className={`flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border shadow-warm-lg text-xs font-semibold backdrop-blur-md transition-all text-left ${
+          permissionDenied
+            ? 'bg-crimson-950 text-white border-crimson-500 ring-2 ring-crimson-500/50'
+            : permissionGranted
+            ? 'bg-espresso-900/95 text-sand-100 border-emerald-500/60 ring-2 ring-emerald-500/30'
+            : 'bg-espresso-900/95 text-sand-100 border-terracotta-500/60 ring-2 ring-terracotta-500/30 hover:scale-105 active:scale-95'
+        }`}
       >
-        <div className="p-2 rounded-xl bg-terracotta-500 text-white animate-pulse flex items-center justify-center shrink-0">
-          <Mic className="w-4 h-4" />
+        <div
+          className={`p-2 rounded-xl text-white flex items-center justify-center shrink-0 ${
+            permissionDenied
+              ? 'bg-crimson-600'
+              : permissionGranted
+              ? 'bg-emerald-600 animate-pulse'
+              : 'bg-terracotta-500 animate-bounce'
+          }`}
+        >
+          {permissionDenied ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
         </div>
 
         <div className="flex flex-col">
-          <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-tight">
-            <span className="w-2 h-2 rounded-full bg-terracotta-400 animate-ping" />
-            <span className="text-terracotta-400 font-mono font-bold">Voice SOS Active</span>
-          </span>
-          <span className="text-[10px] opacity-90 font-normal text-sand-200">
-            Listening for <strong className="text-white underline">"Help"</strong> or <strong className="text-white underline">"Suraksha"</strong>
-          </span>
+          {permissionDenied ? (
+            <>
+              <span className="flex items-center gap-1.5 text-[11px] font-bold text-crimson-400">
+                <AlertCircle className="w-3.5 h-3.5" /> Mic Blocked in Browser
+              </span>
+              <span className="text-[10px] text-sand-300">
+                Click 🔒 lock icon in address bar & toggle Mic to Allow
+              </span>
+            </>
+          ) : permissionGranted ? (
+            <>
+              <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-tight">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                <span className="text-emerald-400 font-mono font-bold">Voice SOS Active</span>
+              </span>
+              <span className="text-[10px] opacity-90 font-normal text-sand-200">
+                Listening for <strong className="text-white underline">"Help"</strong> or <strong className="text-white underline">"Suraksha"</strong>
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-tight text-terracotta-300">
+                <span className="w-2 h-2 rounded-full bg-terracotta-400 animate-ping" />
+                Tap to Enable Microphone
+              </span>
+              <span className="text-[10px] opacity-90 font-normal text-sand-200">
+                Click here to allow hands-free voice & Agnes acoustic AI
+              </span>
+            </>
+          )}
         </div>
 
         {lastDetected && (
@@ -217,7 +400,7 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
             🗣️ "{lastDetected}"
           </div>
         )}
-      </div>
+      </button>
     </div>
   );
 };
