@@ -209,7 +209,17 @@ export async function sendTestWhatsAppAlert(
     if (data && data.idMessage) {
       return { success: true, idMessage: data.idMessage, phone: phoneClean };
     }
-    return { success: false, error: data?.message || JSON.stringify(data), phone: phoneClean };
+    const rawError = typeof data === 'string' ? data : JSON.stringify(data);
+    if (rawError.includes('CORRESPONDENTS_QUOTE_EXCEEDED') || rawError.includes('quota has been exceeded')) {
+      return {
+        success: false,
+        isQuotaExceeded: true,
+        error: 'Green API Free Plan Notice: This free developer instance only permits messaging 3 pre-registered numbers (+91 80790 41997, +91 81031 22727, +91 88663 62981). Click one of the authorized numbers below, or add your number at console.green-api.com.',
+        allowedNumbers: ['8079041997', '8103122727', '8866362981'],
+        phone: phoneClean,
+      };
+    }
+    return { success: false, error: data?.message || rawError, phone: phoneClean };
   } catch (err: any) {
     return { success: false, error: err.message, phone: phoneClean };
   }

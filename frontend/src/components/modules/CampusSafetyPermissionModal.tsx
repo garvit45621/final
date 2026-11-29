@@ -14,7 +14,7 @@ export const CampusSafetyPermissionModal: React.FC<CampusSafetyPermissionModalPr
 
   useEffect(() => {
     // Check if permission prompt was already acknowledged in this session
-    const hasAcknowledged = localStorage.getItem('suraksha_permissions_acknowledged');
+    const hasAcknowledged = localStorage.getItem('suraksha_permissions_acknowledged') || new URLSearchParams(window.location.search).get('onboarding') === 'false';
     if (!hasAcknowledged) {
       // Auto-open permission modal on entering the site
       setIsOpen(true);

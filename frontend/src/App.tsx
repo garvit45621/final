@@ -37,14 +37,43 @@ function MainAppContent() {
     role: UserRole;
     name: string;
     id: string;
-  } | null>(null);
+  } | null>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlRole = params.get('role') as UserRole;
+      if (urlRole) {
+        if (urlRole === 'officer') return { role: 'officer', name: 'Officer Vikram Singh', id: 'QRT-ALPHA-04' };
+        if (urlRole === 'posh') return { role: 'posh', name: 'Dr. Sunita Deshmukh', id: 'ICC-CHAIR-01' };
+        if (urlRole === 'admin') return { role: 'admin', name: 'Admin Estates', id: 'ESTATES-DIR-09' };
+        return { role: 'student', name: 'Aanya Sharma', id: 'BMS-2026-8941' };
+      }
+    } catch (e) {}
+    return null;
+  });
 
-  const [activeTab, setActiveTab] = useState<NavTab>('hub');
+  const [activeTab, setActiveTab] = useState<NavTab>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get('tab') as NavTab;
+      if (tab) return tab;
+      const role = params.get('role');
+      if (role === 'officer') return 'dispatch';
+      if (role === 'posh') return 'posh';
+      if (role === 'admin') return 'admin';
+    } catch (e) {}
+    return 'hub';
+  });
 
   // Modals & Takeovers
   const [sosOpen, setSosOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
+  const [whatsappModalOpen, setWhatsappModalOpen] = useState<boolean>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('modal') === 'whatsapp';
+    } catch (e) {
+      return false;
+    }
+  });
   const [savedWhatsApp, setSavedWhatsApp] = useState<string>(getSavedWhatsAppNumber());
 
   // Prompt once on first visit if custom WhatsApp number is not configured yet

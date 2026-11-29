@@ -103,10 +103,25 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({
           message: `Live verification alert successfully delivered to +${fullPhone} for ${trimmedName} (${trimmedId})! Check your WhatsApp chat now.`,
         });
       } else {
-        setTestStatus({
-          success: false,
-          message: `Delivery error: ${res.error || 'Check Green API instance connectivity'}`,
-        });
+        const errText = res.error || '';
+        const isQuota =
+          (res as any).isQuotaExceeded ||
+          errText.includes('CORRESPONDENTS_QUOTE_EXCEEDED') ||
+          errText.includes('Monthly quota has been exceeded') ||
+          errText.includes('quota has been exceeded');
+
+        if (isQuota) {
+          setTestStatus({
+            success: false,
+            message:
+              'Green API Free Tier Notice: This free developer instance only permits messaging 3 pre-registered numbers (+91 80790 41997, +91 81031 22727, +91 88663 62981). Click one of the authorized numbers above to test instantly, or add your number at console.green-api.com.',
+          });
+        } else {
+          setTestStatus({
+            success: false,
+            message: `Delivery error: ${errText || 'Check Green API instance connectivity'}`,
+          });
+        }
       }
     } catch (err: any) {
       setTestStatus({
@@ -139,10 +154,14 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({
     }, 1200);
   };
 
-  const handleUseDemo = () => {
+  const handleSelectAuthorizedPhone = (phoneNum: string) => {
     setCountryCode('91');
-    setPhoneNumber('8079041997');
+    setPhoneNumber(phoneNum);
     setTestStatus(null);
+  };
+
+  const handleUseDemo = () => {
+    handleSelectAuthorizedPhone('8079041997');
   };
 
   if (!isOpen) return null;
@@ -325,17 +344,40 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({
             </div>
 
             {/* Quick Demo Fill & Format Display */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] gap-1.5 pt-0.5">
-              <span className="text-espresso-600">
-                Formatted: <strong className="font-mono text-emerald-800 font-bold">{formatDisplayPhone(getFullCleanNumber())}</strong>
-              </span>
-              <button
-                type="button"
-                onClick={handleUseDemo}
-                className="inline-flex items-center gap-1 text-terracotta-600 hover:text-terracotta-800 font-bold underline transition-colors cursor-pointer text-left"
-              >
-                <Sparkles className="w-3 h-3" /> Use Official Test Phone (+91 80790 41997)
-              </button>
+            <div className="space-y-1.5 pt-0.5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] gap-1">
+                <span className="text-espresso-600">
+                  Formatted: <strong className="font-mono text-emerald-800 font-bold">{formatDisplayPhone(getFullCleanNumber())}</strong>
+                </span>
+                <span className="text-[10px] text-espresso-500 font-medium">
+                  Green API Free Developer Quota: 3 Authorized Numbers
+                </span>
+              </div>
+
+              {/* 3 Authorized numbers pills */}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-[10px] text-espresso-500 font-semibold flex items-center gap-1">
+                  <Sparkles className="w-2.5 h-2.5 text-terracotta-600" /> Authorized:
+                </span>
+                {[
+                  { phone: '8079041997', label: '+91 80790 41997 (Official Test)' },
+                  { phone: '8103122727', label: '+91 81031 22727' },
+                  { phone: '8866362981', label: '+91 88663 62981' },
+                ].map((item) => (
+                  <button
+                    key={item.phone}
+                    type="button"
+                    onClick={() => handleSelectAuthorizedPhone(item.phone)}
+                    className={`px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer border ${
+                      phoneNumber === item.phone
+                        ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
+                        : 'bg-white hover:bg-emerald-50 text-emerald-900 border-sand-300 hover:border-emerald-400'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
