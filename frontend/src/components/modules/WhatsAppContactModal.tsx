@@ -11,29 +11,51 @@ import {
   Sparkles,
   MapPin,
   Radio,
-  ExternalLink,
-  ChevronRight,
   ShieldCheck,
-  Check
+  Check,
+  User,
+  Fingerprint,
+  RefreshCw
 } from 'lucide-react';
-import { getSavedWhatsAppNumber, setSavedWhatsAppNumber, formatDisplayPhone, sendTestWhatsAppAlert } from '../../api/client';
+import {
+  getSavedWhatsAppNumber,
+  setSavedWhatsAppNumber,
+  formatDisplayPhone,
+  sendTestWhatsAppAlert,
+  getSavedStudentProfile,
+  setSavedStudentProfile
+} from '../../api/client';
 
 interface WhatsAppContactModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSaved?: (phone: string) => void;
+  onSaved?: (phone: string, studentName?: string, studentId?: string) => void;
+  initialName?: string;
+  initialId?: string;
 }
 
-export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({ isOpen, onClose, onSaved }) => {
+export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({
+  isOpen,
+  onClose,
+  onSaved,
+  initialName,
+  initialId,
+}) => {
+  const [studentName, setStudentName] = useState<string>('Aanya Sharma');
+  const [studentId, setStudentId] = useState<string>('BMS-2026-8941');
   const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [countryCode, setCountryCode] = useState<string>('91');
   const [isSendingTest, setIsSendingTest] = useState<boolean>(false);
   const [testStatus, setTestStatus] = useState<{ success: boolean; message: string } | null>(null);
   const [saveSuccess, setSaveSuccess] = useState<boolean>(false);
-  const [showPreview, setShowPreview] = useState<boolean>(false);
+  const [showPreview, setShowPreview] = useState<boolean>(true);
 
   useEffect(() => {
     if (isOpen) {
+      const savedProfile = getSavedStudentProfile();
+      setStudentName(initialName || savedProfile.name || 'Aanya Sharma');
+      setStudentId(initialId || savedProfile.id || 'BMS-2026-8941');
+
       const current = getSavedWhatsAppNumber();
       if (current.startsWith('91') && current.length >= 12) {
         setCountryCode('91');
@@ -44,7 +66,7 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({ isOp
       setTestStatus(null);
       setSaveSuccess(false);
     }
-  }, [isOpen]);
+  }, [isOpen, initialName, initialId]);
 
   const getFullCleanNumber = () => {
     const raw = `${countryCode}${phoneNumber}`.replace(/[^0-9]/g, '');
@@ -54,6 +76,12 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({ isOp
   const cleanDigitsOnly = phoneNumber.replace(/[^0-9]/g, '');
   const isNumberComplete = cleanDigitsOnly.length >= 10;
 
+  const handleGenerateRandomId = () => {
+    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+    const newId = `BMS-2026-${randomSuffix}`;
+    setStudentId(newId);
+  };
+
   const handleSendTestAlert = async () => {
     const fullPhone = getFullCleanNumber();
     if (cleanDigitsOnly.length < 10) {
@@ -61,15 +89,18 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({ isOp
       return;
     }
 
+    const trimmedName = studentName.trim() || 'Aanya Sharma';
+    const trimmedId = studentId.trim() || 'BMS-2026-8941';
+
     setIsSendingTest(true);
     setTestStatus(null);
 
     try {
-      const res = await sendTestWhatsAppAlert(fullPhone, 'Campus Resident');
+      const res = await sendTestWhatsAppAlert(fullPhone, trimmedName, trimmedId);
       if (res.success) {
         setTestStatus({
           success: true,
-          message: `Live verification alert successfully delivered to +${fullPhone}! Check your WhatsApp chat now.`,
+          message: `Live verification alert successfully delivered to +${fullPhone} for ${trimmedName} (${trimmedId})! Check your WhatsApp chat now.`,
         });
       } else {
         setTestStatus({
@@ -94,12 +125,18 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({ isOp
       return;
     }
 
+    const trimmedName = studentName.trim() || 'Aanya Sharma';
+    const trimmedId = studentId.trim() || 'BMS-2026-8941';
+
+    // Persist profile & WhatsApp emergency destination
+    setSavedStudentProfile(trimmedName, trimmedId);
     const saved = setSavedWhatsAppNumber(fullPhone);
+
     setSaveSuccess(true);
-    if (onSaved) onSaved(saved);
+    if (onSaved) onSaved(saved, trimmedName, trimmedId);
     setTimeout(() => {
       onClose();
-    }, 1100);
+    }, 1200);
   };
 
   const handleUseDemo = () => {
@@ -112,13 +149,13 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({ isOp
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-espresso-950/75 backdrop-blur-xl">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-espresso-950/75 backdrop-blur-xl overflow-y-auto">
         <motion.div
           initial={{ opacity: 0, scale: 0.94, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.94, y: 20 }}
           transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-          className="relative w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-sand-300 text-espresso-900 overflow-hidden space-y-6"
+          className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-3xl p-5 sm:p-7 shadow-2xl border border-sand-300 text-espresso-900 space-y-5"
         >
           {/* Subtle Ambient Glowing Gradients at top */}
           <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-400 via-teal-500 to-emerald-600" />
@@ -127,22 +164,22 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({ isOp
 
           {/* Modal Header */}
           <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-emerald-600/25">
-                <MessageSquare className="w-6 h-6 fill-white/20" />
-                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 border-2 border-white rounded-full animate-ping" />
-                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 border-2 border-white rounded-full" />
+            <div className="flex items-center gap-3">
+              <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-emerald-600/25">
+                <MessageSquare className="w-5 h-5 fill-white/20" />
+                <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 border-2 border-white rounded-full animate-ping" />
+                <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 border-2 border-white rounded-full" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 uppercase tracking-wider border border-emerald-200">
+                  <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-100 text-emerald-800 uppercase tracking-wider border border-emerald-200">
                     Green API Official Gateway
                   </span>
                   <span className="flex items-center gap-1 text-[10px] text-emerald-600 font-bold">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Live
                   </span>
                 </div>
-                <h3 className="font-sans font-extrabold text-2xl text-espresso-900 tracking-tight mt-1">
+                <h3 className="font-sans font-extrabold text-xl sm:text-2xl text-espresso-900 tracking-tight mt-0.5">
                   Connect Emergency WhatsApp
                 </h3>
               </div>
@@ -151,36 +188,96 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({ isOp
             <button
               onClick={onClose}
               type="button"
-              className="p-2 rounded-xl text-espresso-400 hover:text-espresso-800 hover:bg-sand-100 transition-colors cursor-pointer"
+              className="p-1.5 rounded-xl text-espresso-400 hover:text-espresso-800 hover:bg-sand-100 transition-colors cursor-pointer"
               title="Close dialog"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          {/* Three Feature Highlights */}
-          <div className="grid grid-cols-3 gap-2 py-1">
-            <div className="p-2.5 rounded-2xl bg-sand-50 border border-sand-200 text-center space-y-1">
-              <MapPin className="w-4 h-4 mx-auto text-emerald-600" />
-              <div className="text-[11px] font-bold text-espresso-900">Live GPS Pin</div>
+          {/* Value Proposition Pills */}
+          <div className="grid grid-cols-3 gap-2">
+            <div className="p-2 rounded-2xl bg-sand-50 border border-sand-200 text-center space-y-0.5">
+              <MapPin className="w-3.5 h-3.5 mx-auto text-emerald-600" />
+              <div className="text-[10px] font-bold text-espresso-900">Live GPS Pin</div>
               <div className="text-[9px] text-espresso-500 leading-tight">Google Maps link</div>
             </div>
-            <div className="p-2.5 rounded-2xl bg-sand-50 border border-sand-200 text-center space-y-1">
-              <Radio className="w-4 h-4 mx-auto text-crimson-600" />
-              <div className="text-[11px] font-bold text-espresso-900">1-Touch SOS</div>
+            <div className="p-2 rounded-2xl bg-sand-50 border border-sand-200 text-center space-y-0.5">
+              <Radio className="w-3.5 h-3.5 mx-auto text-crimson-600" />
+              <div className="text-[10px] font-bold text-espresso-900">1-Touch SOS</div>
               <div className="text-[9px] text-espresso-500 leading-tight">Sub-second alert</div>
             </div>
-            <div className="p-2.5 rounded-2xl bg-sand-50 border border-sand-200 text-center space-y-1">
-              <ShieldCheck className="w-4 h-4 mx-auto text-teal-600" />
-              <div className="text-[11px] font-bold text-espresso-900">Voice Trigger</div>
+            <div className="p-2 rounded-2xl bg-sand-50 border border-sand-200 text-center space-y-0.5">
+              <ShieldCheck className="w-3.5 h-3.5 mx-auto text-teal-600" />
+              <div className="text-[10px] font-bold text-espresso-900">Voice Trigger</div>
               <div className="text-[9px] text-espresso-500 leading-tight">Hands-free "Help"</div>
             </div>
           </div>
 
-          {/* Sleek Unified Phone Input */}
-          <div className="space-y-2">
+          {/* Student Identity Section (Name & Unique ID) */}
+          <div className="space-y-3 p-3.5 rounded-2xl bg-sand-50/70 border border-sand-200">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-bold text-espresso-900 flex items-center gap-1.5">
+                <Shield className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Student Identity (Broadcast in Alerts)</span>
+              </span>
+              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full border border-emerald-200">
+                Recorded in Message
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {/* Student Name Input */}
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold text-espresso-700 flex items-center gap-1">
+                  <User className="w-3 h-3 text-espresso-500" />
+                  <span>Student Full Name</span>
+                </label>
+                <div className="relative flex items-center bg-white border border-sand-300 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/10 rounded-xl px-2.5 py-1.5 shadow-sm transition-all">
+                  <input
+                    type="text"
+                    value={studentName}
+                    onChange={(e) => setStudentName(e.target.value)}
+                    placeholder="e.g. Aanya Sharma"
+                    className="w-full bg-transparent text-xs font-bold text-espresso-900 placeholder:text-sand-400 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Unique Student ID Input */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-semibold text-espresso-700 flex items-center gap-1">
+                    <Fingerprint className="w-3 h-3 text-espresso-500" />
+                    <span>Unique Student ID</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleGenerateRandomId}
+                    className="text-[10px] text-teal-700 hover:text-teal-900 font-bold flex items-center gap-0.5 cursor-pointer hover:underline"
+                    title="Generate unique student ID"
+                  >
+                    <RefreshCw className="w-2.5 h-2.5" /> Auto-ID
+                  </button>
+                </div>
+                <div className="relative flex items-center bg-white border border-sand-300 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/10 rounded-xl px-2.5 py-1.5 shadow-sm transition-all">
+                  <input
+                    type="text"
+                    value={studentId}
+                    onChange={(e) => setStudentId(e.target.value)}
+                    placeholder="e.g. BMS-2026-8941"
+                    className="w-full bg-transparent font-mono text-xs font-bold text-espresso-900 placeholder:text-sand-400 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Unified Phone Input */}
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <label className="font-bold text-espresso-900 flex items-center gap-1.5">
+                <Phone className="w-3.5 h-3.5 text-emerald-600" />
                 <span>Emergency WhatsApp Mobile Number</span>
               </label>
               <span className="text-[11px] text-espresso-500 font-mono">
@@ -190,7 +287,7 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({ isOp
 
             <div className="relative flex items-center bg-sand-50/80 border-2 border-sand-300 focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10 rounded-2xl p-1.5 transition-all shadow-inner">
               {/* Country Code Pill */}
-              <div className="flex items-center gap-1.5 bg-white border border-sand-300 rounded-xl px-3 py-2 text-xs font-mono font-bold text-espresso-900 shrink-0 shadow-sm">
+              <div className="flex items-center gap-1.5 bg-white border border-sand-300 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-espresso-900 shrink-0 shadow-sm">
                 <span className="text-base">🇮🇳</span>
                 <span>+</span>
                 <input
@@ -213,7 +310,6 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({ isOp
                 placeholder="Enter 10-digit mobile number"
                 className="w-full bg-transparent px-2 py-2 text-base font-mono font-bold text-espresso-900 placeholder:text-sand-400 focus:outline-none tracking-wider"
                 maxLength={12}
-                autoFocus
               />
 
               {/* Ready Indicator */}
@@ -229,7 +325,7 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({ isOp
             </div>
 
             {/* Quick Demo Fill & Format Display */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] gap-2 pt-0.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] gap-1.5 pt-0.5">
               <span className="text-espresso-600">
                 Formatted: <strong className="font-mono text-emerald-800 font-bold">{formatDisplayPhone(getFullCleanNumber())}</strong>
               </span>
@@ -243,7 +339,7 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({ isOp
             </div>
           </div>
 
-          {/* Toggle Live WhatsApp Message Preview */}
+          {/* Toggle Live WhatsApp Message Preview with Dynamic Student Name & ID */}
           <div className="border border-sand-200 rounded-2xl overflow-hidden bg-sand-50/50">
             <button
               type="button"
@@ -252,26 +348,34 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({ isOp
             >
               <span className="flex items-center gap-1.5">
                 <MessageSquare className="w-3.5 h-3.5 text-emerald-600" />
-                <span>What message will be sent to WhatsApp?</span>
+                <span>Live WhatsApp Message Template</span>
               </span>
-              <span className="text-[11px] text-espresso-500 font-semibold underline">
-                {showPreview ? 'Hide Preview' : 'Show Preview'}
+              <span className="text-[11px] text-emerald-700 font-semibold underline">
+                {showPreview ? 'Hide Preview' : 'Show Live Preview'}
               </span>
             </button>
 
             {showPreview && (
-              <div className="p-3 bg-[#0B141A] text-sand-100 font-mono text-[11px] space-y-2 border-t border-sand-200">
+              <div className="p-3 bg-[#0B141A] text-sand-100 font-mono text-[11px] space-y-2 border-t border-sand-200 animate-in fade-in">
                 <div className="text-emerald-400 font-bold text-[10px] uppercase tracking-wider flex items-center justify-between">
-                  <span>WhatsApp Message Template</span>
-                  <span className="text-sand-400 font-normal">Delivered via Green API</span>
+                  <span>Green API Broadcast Preview</span>
+                  <span className="text-sand-400 font-normal">Real-time variables</span>
                 </div>
                 <div className="bg-[#1F2C34] p-3 rounded-xl border border-white/10 space-y-1.5 leading-relaxed text-sand-200 text-[10px]">
                   <p className="text-crimson-400 font-bold">🚨 SURAKSHA EMERGENCY SOS DISTRESS ALERT 🚨</p>
-                  <p><strong>Student:</strong> Aanya Sharma (BMS-2026-8941)</p>
-                  <p><strong>Distress Location:</strong> Campus Yelahanka Gate 2</p>
-                  <p><strong>Help Dispatched:</strong> QRT Base #1 (ETA 90s)</p>
-                  <p className="text-emerald-300"><strong>GPS Live Map:</strong> https://maps.google.com/?q=13.1332,77.5670</p>
-                  <div className="text-right text-[9px] text-sand-400 pt-1">Just now • Delivered ✓✓</div>
+                  <p>
+                    <strong className="text-white">Student:</strong>{' '}
+                    <span className="text-emerald-300 font-bold">{studentName.trim() || 'Aanya Sharma'}</span>{' '}
+                    <span className="text-sand-300">({studentId.trim() || 'BMS-2026-8941'})</span>
+                  </p>
+                  <p>
+                    <strong className="text-white">Emergency WhatsApp:</strong>{' '}
+                    <span className="text-emerald-300 font-bold">+{getFullCleanNumber() || '918079041997'}</span>
+                  </p>
+                  <p><strong className="text-white">Distress Location:</strong> Campus Yelahanka Gate 2</p>
+                  <p><strong className="text-white">Help Dispatched:</strong> QRT Base #1 (ETA 90s)</p>
+                  <p className="text-teal-300"><strong className="text-white">GPS Live Map:</strong> https://maps.google.com/?q=13.1332,77.5670</p>
+                  <div className="text-right text-[9px] text-sand-400 pt-1">Auto-dispatched via Green API • Delivered ✓✓</div>
                 </div>
               </div>
             )}
@@ -282,7 +386,7 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({ isOp
             <motion.div
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`p-3.5 rounded-2xl text-xs flex items-start gap-2.5 border ${
+              className={`p-3 rounded-2xl text-xs flex items-start gap-2.5 border ${
                 testStatus.success
                   ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
                   : 'bg-crimson-50 border-crimson-300 text-crimson-950'
@@ -303,20 +407,22 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({ isOp
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="p-3.5 bg-emerald-600 text-white rounded-2xl text-xs font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/30"
+              className="p-3 bg-emerald-600 text-white rounded-2xl text-xs font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/30"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0 text-white" />
-              <span>WhatsApp Connected! Live alerts will now broadcast automatically to +{getFullCleanNumber()}.</span>
+              <span>
+                Saved! Student <strong>{studentName} ({studentId})</strong> connected to +{getFullCleanNumber()}.
+              </span>
             </motion.div>
           )}
 
           {/* High-Impact Action CTAs */}
-          <div className="pt-1 flex flex-col sm:flex-row items-center gap-3">
+          <div className="pt-1 flex flex-col sm:flex-row items-center gap-2.5">
             <button
               type="button"
               onClick={handleSendTestAlert}
               disabled={isSendingTest}
-              className="w-full sm:w-auto flex-1 px-4 py-3.5 rounded-2xl border-2 border-emerald-500/40 hover:border-emerald-500 bg-sand-50 hover:bg-emerald-50/70 text-emerald-950 font-bold text-xs flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer shadow-sm active:scale-[0.98]"
+              className="w-full sm:w-auto flex-1 px-4 py-3 rounded-2xl border-2 border-emerald-500/40 hover:border-emerald-500 bg-sand-50 hover:bg-emerald-50/70 text-emerald-950 font-bold text-xs flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer shadow-sm active:scale-[0.98]"
             >
               <Send className={`w-3.5 h-3.5 text-emerald-700 ${isSendingTest ? 'animate-spin' : ''}`} />
               <span>{isSendingTest ? 'Sending Test Alert...' : 'Send Live Test WhatsApp'}</span>
@@ -325,10 +431,10 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({ isOp
             <button
               type="button"
               onClick={handleSaveContact}
-              className="w-full sm:w-auto flex-1 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+              className="w-full sm:w-auto flex-1 px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>Save & Connect WhatsApp</span>
+              <span>Save & Connect Profile</span>
             </button>
           </div>
         </motion.div>

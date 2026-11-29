@@ -339,7 +339,16 @@ function MainAppContent() {
       <WhatsAppContactModal
         isOpen={whatsappModalOpen}
         onClose={() => setWhatsappModalOpen(false)}
-        onSaved={(phone) => setSavedWhatsApp(phone)}
+        initialName={authenticatedUser?.name}
+        initialId={authenticatedUser?.id}
+        onSaved={(phone, studentName, studentId) => {
+          setSavedWhatsApp(phone);
+          if (authenticatedUser && studentName && studentId) {
+            setAuthenticatedUser((prev) =>
+              prev ? { ...prev, name: studentName, id: studentId } : null
+            );
+          }
+        }}
       />
     </div>
   );

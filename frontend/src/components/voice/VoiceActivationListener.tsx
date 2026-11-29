@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Mic, MicOff, ShieldCheck, AlertCircle, Sparkles, Volume2, Radio, X } from 'lucide-react';
-import { apiTriggerSOS, reverseGeocodeLocation, calculateHaversineDistance, apiAcousticThreatTriage, getSavedWhatsAppNumber } from '../../api/client';
+import { apiTriggerSOS, reverseGeocodeLocation, calculateHaversineDistance, apiAcousticThreatTriage, getSavedWhatsAppNumber, getSavedStudentProfile } from '../../api/client';
 
 interface VoiceActivationListenerProps {
   onSOSDispatched: () => void;
@@ -160,9 +160,10 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
               const transit = calculateHaversineDistance(13.1310, 77.5650, lat, lng);
 
               // ⚡ INSTANT DISPATCH TO BACKEND (Sub-second execution)
+              const studentProfile = getSavedStudentProfile();
               apiTriggerSOS({
-                user_id: 'BMS-2026-8941',
-                user_name: 'Aanya Sharma',
+                user_id: studentProfile.id,
+                user_name: studentProfile.name,
                 latitude: lat,
                 longitude: lng,
                 location_name: defaultLocName,

@@ -241,13 +241,14 @@ router.post('/:id/cancel', (req, res) => {
 // POST /api/sos/test-whatsapp - Send immediate test verification message via Green API
 router.post('/test-whatsapp', async (req, res) => {
   try {
-    const { phone, name } = req.body;
+    const { phone, name, id } = req.body;
     let phoneClean = (phone || process.env.GREENAPI_PHONE || '918079041997').replace(/[^0-9]/g, '');
     if (phoneClean.length === 10) {
       phoneClean = '91' + phoneClean;
     }
-    const userName = name || 'Campus Student';
-    const testMessage = `🛡️ *SURAKSHA WHATSAPP EMERGENCY ALERT CONNECTED* 🛡️\n\nHello ${userName}!\nYour WhatsApp number (*+${phoneClean}*) is now connected to the *Suraksha Campus Safety System*.\n\nWhenever an Emergency SOS signal is triggered (via 1-touch tap or Hands-Free Voice SOS *"Help"*), live GPS coordinates and tactical QRT rescue routes will automatically be broadcast to this chat.\n\n*Live Demo Map:* https://maps.google.com/?q=13.1332,77.5670\n*Connection Status:* ACTIVE ✅\n*Timestamp:* ${new Date().toLocaleTimeString()} (IST)`;
+    const userName = (name && name.trim()) || 'Aanya Sharma';
+    const userId = (id && id.trim()) || 'BMS-2026-8941';
+    const testMessage = `🛡️ *SURAKSHA WHATSAPP EMERGENCY ALERT CONNECTED* 🛡️\n\n*Student:* ${userName} (${userId})\n*Emergency Mobile:* +${phoneClean}\n*Status:* ACTIVE & VERIFIED ✅\n\nWhenever an Emergency SOS signal is triggered (via 1-touch tap or Hands-Free Voice SOS *"Help"*), live GPS coordinates and tactical QRT rescue routes will automatically be broadcast to this chat.\n\n*Live Demo Map:* https://maps.google.com/?q=13.1332,77.5670\n*Timestamp:* ${new Date().toLocaleTimeString()} (IST)`;
 
     const result = await sendGreenApiWhatsApp(testMessage, phoneClean);
     return res.json({ success: !!result?.success, result });

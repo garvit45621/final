@@ -137,6 +137,34 @@ export function setSavedWhatsAppNumber(phone: string): string {
   return cleaned;
 }
 
+export interface StudentProfile {
+  name: string;
+  id: string;
+}
+
+export function getSavedStudentProfile(): StudentProfile {
+  try {
+    const savedName = localStorage.getItem('suraksha_student_name');
+    const savedId = localStorage.getItem('suraksha_student_id');
+    return {
+      name: savedName && savedName.trim() ? savedName.trim() : 'Aanya Sharma',
+      id: savedId && savedId.trim() ? savedId.trim() : 'BMS-2026-8941',
+    };
+  } catch (e) {
+    return { name: 'Aanya Sharma', id: 'BMS-2026-8941' };
+  }
+}
+
+export function setSavedStudentProfile(name: string, id: string): StudentProfile {
+  const cleanName = (name && name.trim()) ? name.trim() : 'Aanya Sharma';
+  const cleanId = (id && id.trim()) ? id.trim() : 'BMS-2026-8941';
+  try {
+    localStorage.setItem('suraksha_student_name', cleanName);
+    localStorage.setItem('suraksha_student_id', cleanId);
+  } catch (e) {}
+  return { name: cleanName, id: cleanId };
+}
+
 export function formatDisplayPhone(phone: string): string {
   const digits = phone.replace(/[^0-9]/g, '');
   if (digits.length === 12 && digits.startsWith('91')) {
@@ -149,14 +177,22 @@ export function formatDisplayPhone(phone: string): string {
 }
 
 // Send Live Verification Test WhatsApp Message via Green API
-export async function sendTestWhatsAppAlert(phone: string, userName: string = 'Campus Resident') {
+export async function sendTestWhatsAppAlert(
+  phone: string,
+  userName?: string,
+  userId?: string
+) {
   let phoneClean = phone.replace(/[^0-9]/g, '');
   if (phoneClean.length === 10) {
     phoneClean = '91' + phoneClean;
   }
+  const profile = getSavedStudentProfile();
+  const effectiveName = (userName && userName.trim()) || profile.name;
+  const effectiveId = (userId && userId.trim()) || profile.id;
+
   const idInstance = '710722715559';
   const apiTokenInstance = 'ec62b630aafb4e77a8de5369f8f1d414ddd45cf628bf4a6fb3';
-  const testMessage = `🛡️ *SURAKSHA WHATSAPP EMERGENCY ALERT CONNECTED* 🛡️\n\nHello ${userName}!\nYour WhatsApp number (*+${phoneClean}*) is now connected to the *Suraksha Campus Safety System*.\n\nWhenever an Emergency SOS signal is triggered (via 1-touch tap or Hands-Free Voice SOS *"Help"*), live GPS coordinates and tactical QRT rescue routes will automatically be broadcast to this chat.\n\n*Live Demo Map:* https://maps.google.com/?q=13.1332,77.5670\n*Connection Status:* ACTIVE ✅\n*Timestamp:* ${new Date().toLocaleTimeString()} (IST)`;
+  const testMessage = `🛡️ *SURAKSHA WHATSAPP EMERGENCY ALERT CONNECTED* 🛡️\n\n*Student:* ${effectiveName} (${effectiveId})\n*Emergency Mobile:* +${phoneClean}\n*Status:* ACTIVE & VERIFIED ✅\n\nWhenever an Emergency SOS signal is triggered (via 1-touch tap or Hands-Free Voice SOS *"Help"*), live GPS coordinates and tactical QRT rescue routes will automatically be broadcast to this chat.\n\n*Live Demo Map:* https://maps.google.com/?q=13.1332,77.5670\n*Timestamp:* ${new Date().toLocaleTimeString()} (IST)`;
 
   // Attempt direct Green API call
   try {
@@ -189,10 +225,11 @@ export async function sendDirectGreenApiWhatsApp(payload?: SOSDistressPayload) {
     phoneClean = '91' + phoneClean;
   }
 
+  const profile = getSavedStudentProfile();
   const lat = payload?.latitude || 13.1332;
   const lng = payload?.longitude || 77.5670;
-  const userName = payload?.user_name || 'Aanya Sharma';
-  const userId = payload?.user_id || 'SURAKSHA-2026-8941';
+  const userName = (payload?.user_name && payload.user_name.trim()) || profile.name;
+  const userId = (payload?.user_id && payload.user_id.trim()) || profile.id;
   const locationName = payload?.location_name || `Campus Location (${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E)`;
   const helpOrigin = payload?.help_origin_location || 'QRT Command Base #1 - Main Gate';
   const transitDist = payload?.transit_distance || '420m (ETA 90s)';
@@ -221,8 +258,11 @@ export async function sendDirectGreenApiWhatsApp(payload?: SOSDistressPayload) {
 
 // 3. Trigger 1-Touch SOS Distress Signal
 export async function apiTriggerSOS(payload?: SOSDistressPayload) {
+  const profile = getSavedStudentProfile();
   const effectivePayload = {
     ...payload,
+    user_name: (payload?.user_name && payload.user_name.trim()) || profile.name,
+    user_id: (payload?.user_id && payload.user_id.trim()) || profile.id,
     target_phone: payload?.target_phone || getSavedWhatsAppNumber(),
   };
 
@@ -246,8 +286,8 @@ export async function apiTriggerSOS(payload?: SOSDistressPayload) {
     success: true,
     sosAlert: {
       id: `SOS-LOCAL-${Date.now()}`,
-      user_id: payload?.user_id || 'SURAKSHA-2026-8941',
-      user_name: payload?.user_name || 'Aanya Sharma',
+      user_id: effectivePayload.user_id,
+      user_name: effectivePayload.user_name,
       latitude: payload?.latitude || 13.1332,
       longitude: payload?.longitude || 77.5670,
       location_name: payload?.location_name || 'Campus Yelahanka Gate 2',
