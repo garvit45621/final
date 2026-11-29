@@ -344,40 +344,17 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({
             </div>
 
             {/* Quick Demo Fill & Format Display */}
-            <div className="space-y-1.5 pt-0.5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] gap-1">
-                <span className="text-espresso-600">
-                  Formatted: <strong className="font-mono text-emerald-800 font-bold">{formatDisplayPhone(getFullCleanNumber())}</strong>
-                </span>
-                <span className="text-[10px] text-espresso-500 font-medium">
-                  Green API Free Developer Quota: 3 Authorized Numbers
-                </span>
-              </div>
-
-              {/* 3 Authorized numbers pills */}
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] text-espresso-500 font-semibold flex items-center gap-1">
-                  <Sparkles className="w-2.5 h-2.5 text-terracotta-600" /> Authorized:
-                </span>
-                {[
-                  { phone: '8079041997', label: '+91 80790 41997 (Official Test)' },
-                  { phone: '8103122727', label: '+91 81031 22727' },
-                  { phone: '8866362981', label: '+91 88663 62981' },
-                ].map((item) => (
-                  <button
-                    key={item.phone}
-                    type="button"
-                    onClick={() => handleSelectAuthorizedPhone(item.phone)}
-                    className={`px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer border ${
-                      phoneNumber === item.phone
-                        ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
-                        : 'bg-white hover:bg-emerald-50 text-emerald-900 border-sand-300 hover:border-emerald-400'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] gap-1.5 pt-0.5">
+              <span className="text-espresso-600">
+                Formatted: <strong className="font-mono text-emerald-800 font-bold">{formatDisplayPhone(getFullCleanNumber())}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={handleUseDemo}
+                className="inline-flex items-center gap-1 text-terracotta-600 hover:text-terracotta-800 font-bold underline transition-colors cursor-pointer text-left"
+              >
+                <Sparkles className="w-3 h-3" /> Use Connected WhatsApp (+91 80790 41997)
+              </button>
             </div>
           </div>
 
