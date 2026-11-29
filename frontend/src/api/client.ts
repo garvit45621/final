@@ -190,13 +190,13 @@ export async function sendTestWhatsAppAlert(
   const effectiveName = (userName && userName.trim()) || profile.name;
   const effectiveId = (userId && userId.trim()) || profile.id;
 
-  const idInstance = '710722715559';
-  const apiTokenInstance = 'ec62b630aafb4e77a8de5369f8f1d414ddd45cf628bf4a6fb3';
+  const idInstance = '710722817720';
+  const apiTokenInstance = '86a3d3e14e8f400f9628d5bdc574bf571598c814213949bc9b';
   const testMessage = `🛡️ *SURAKSHA WHATSAPP EMERGENCY ALERT CONNECTED* 🛡️\n\n*Student:* ${effectiveName} (${effectiveId})\n*Emergency Mobile:* +${phoneClean}\n*Status:* ACTIVE & VERIFIED ✅\n\nWhenever an Emergency SOS signal is triggered (via 1-touch tap or Hands-Free Voice SOS *"Help"*), live GPS coordinates and tactical QRT rescue routes will automatically be broadcast to this chat.\n\n*Live Demo Map:* https://maps.google.com/?q=13.1332,77.5670\n*Timestamp:* ${new Date().toLocaleTimeString()} (IST)`;
 
   // Attempt direct Green API call
   try {
-    const url = `https://api.green-api.com/waInstance${idInstance}/sendMessage/${apiTokenInstance}`;
+    const url = `https://7107.api.greenapi.com/waInstance${idInstance}/sendMessage/${apiTokenInstance}`;
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -210,12 +210,18 @@ export async function sendTestWhatsAppAlert(
       return { success: true, idMessage: data.idMessage, phone: phoneClean };
     }
     const rawError = typeof data === 'string' ? data : JSON.stringify(data);
+    if (rawError.includes('notAuthorized') || rawError.includes('Not Authorized') || rawError.includes('not authorized')) {
+      return {
+        success: false,
+        error: 'Green API Instance Not Linked Yet: Please scan the QR code in your Green API dashboard (console.green-api.com) with WhatsApp to authorize this instance.',
+        phone: phoneClean,
+      };
+    }
     if (rawError.includes('CORRESPONDENTS_QUOTE_EXCEEDED') || rawError.includes('quota has been exceeded')) {
       return {
         success: false,
         isQuotaExceeded: true,
-        error: 'Green API Free Plan Notice: This free developer instance only permits messaging 3 pre-registered numbers (+91 80790 41997, +91 81031 22727, +91 88663 62981). Click one of the authorized numbers below, or add your number at console.green-api.com.',
-        allowedNumbers: ['8079041997', '8103122727', '8866362981'],
+        error: 'Green API Developer Plan Notice: Monthly correspondent limit reached on this instance. Please upgrade tariff or message your allowed test numbers.',
         phone: phoneClean,
       };
     }
@@ -227,8 +233,8 @@ export async function sendTestWhatsAppAlert(
 
 // Direct Green API Client-side Emergency Dispatcher
 export async function sendDirectGreenApiWhatsApp(payload?: SOSDistressPayload) {
-  const idInstance = '710722715559';
-  const apiTokenInstance = 'ec62b630aafb4e77a8de5369f8f1d414ddd45cf628bf4a6fb3';
+  const idInstance = '710722817720';
+  const apiTokenInstance = '86a3d3e14e8f400f9628d5bdc574bf571598c814213949bc9b';
   const rawPhone = payload?.target_phone || getSavedWhatsAppNumber();
   let phoneClean = rawPhone.replace(/[^0-9]/g, '');
   if (phoneClean.length === 10) {
@@ -246,7 +252,7 @@ export async function sendDirectGreenApiWhatsApp(payload?: SOSDistressPayload) {
 
   const waBody = `🚨 *SURAKSHA EMERGENCY SOS DISTRESS ALERT* 🚨\n\n*Student:* ${userName} (${userId})\n*Distress Location:* ${locationName}\n*Help Dispatched From:* ${helpOrigin}\n*Transit Distance:* ${transitDist}\n*GPS Live Map:* https://maps.google.com/?q=${lat},${lng}\n*Status:* QRT Alpha Unit En Route (ETA 90s)`;
 
-  const url = `https://api.green-api.com/waInstance${idInstance}/sendMessage/${apiTokenInstance}`;
+  const url = `https://7107.api.greenapi.com/waInstance${idInstance}/sendMessage/${apiTokenInstance}`;
 
   try {
     const res = await fetch(url, {

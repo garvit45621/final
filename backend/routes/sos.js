@@ -28,7 +28,8 @@ async function sendGreenApiWhatsApp(messageBody, targetPhone) {
   if (phoneClean.length === 10) {
     phoneClean = '91' + phoneClean;
   }
-  const url = `https://api.green-api.com/waInstance${idInstance}/sendMessage/${apiTokenInstance}`;
+  const host = idInstance.startsWith('7107') ? '7107.api.greenapi.com' : 'api.green-api.com';
+  const url = `https://${host}/waInstance${idInstance}/sendMessage/${apiTokenInstance}`;
 
   try {
     const response = await fetch(url, {
