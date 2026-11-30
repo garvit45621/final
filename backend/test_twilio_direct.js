@@ -5,7 +5,7 @@ import twilio from 'twilio';
 const accountSid = process.env.TWILIO_ACCOUNT_SID;
 const authToken = process.env.TWILIO_AUTH_TOKEN;
 const fromPhone = process.env.TWILIO_PHONE_NUMBER;
-const recipientPhone = '+918079041997';
+const recipientPhone = process.env.EMERGENCY_RECIPIENT_PHONE || '+919876543210';
 
 console.log('Testing Twilio Direct SDK with Account SID:', accountSid);
 

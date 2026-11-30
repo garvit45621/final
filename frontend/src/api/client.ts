@@ -116,7 +116,7 @@ export function getSavedWhatsAppNumber(): string {
     const saved = localStorage.getItem('suraksha_emergency_whatsapp');
     if (saved && saved.trim()) return saved.trim();
   } catch (e) { }
-  return '918079041997';
+  return '';
 }
 
 export function isCustomWhatsAppNumberSet(): boolean {
@@ -167,15 +167,17 @@ export function setSavedStudentProfile(name: string, id: string): StudentProfile
   return { name: cleanName, id: cleanId };
 }
 
-export function formatDisplayPhone(phone: string): string {
+export function formatDisplayPhone(phone: string, masked: boolean = false): string {
   const digits = phone.replace(/[^0-9]/g, '');
+  if (!digits) return 'Connect WhatsApp';
   if (digits.length === 12 && digits.startsWith('91')) {
-    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+    const raw = digits.slice(2);
+    return masked ? `+91 ${raw.slice(0, 2)}••• ••${raw.slice(-2)}` : `+91 ${raw.slice(0, 5)} ${raw.slice(5)}`;
   }
   if (digits.length === 10) {
-    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+    return masked ? `+91 ${digits.slice(0, 2)}••• ••${digits.slice(-2)}` : `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
   }
-  return digits ? `+${digits}` : '+91 80790 41997';
+  return `+${digits}`;
 }
 
 // Send Live Verification Test WhatsApp Message via Green API
@@ -274,6 +276,9 @@ export async function sendDirectGreenApiWhatsApp(payload?: SOSDistressPayload) {
   }
   const rawPhone = payload?.target_phone || getSavedWhatsAppNumber();
   let phoneClean = rawPhone.replace(/[^0-9]/g, '');
+  if (!phoneClean || phoneClean.length < 10) {
+    return null;
+  }
   if (phoneClean.length === 10) {
     phoneClean = '91' + phoneClean;
   }

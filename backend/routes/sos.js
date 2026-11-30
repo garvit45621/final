@@ -25,7 +25,10 @@ async function sendGreenApiWhatsApp(messageBody, targetPhone) {
   const apiTokenInstance = process.env.GREENAPI_API_TOKEN_INSTANCE;
   if (!idInstance || !apiTokenInstance) return null;
 
-  let phoneClean = (targetPhone || process.env.GREENAPI_PHONE || '918079041997').replace(/[^0-9]/g, '');
+  let phoneClean = (targetPhone || process.env.GREENAPI_PHONE || '').replace(/[^0-9]/g, '');
+  if (!phoneClean) {
+    return { success: false, error: 'No recipient WhatsApp number configured.' };
+  }
   if (phoneClean.length === 10) {
     phoneClean = '91' + phoneClean;
   }
@@ -165,7 +168,7 @@ router.post('/trigger', async (req, res) => {
     );
 
     // --- EMERGENCY DISPATCH (PARALLEL FAST DISPATCH VIA GREEN API & TWILIO) ---
-    const recipientPhone = target_phone || process.env.GREENAPI_PHONE || process.env.EMERGENCY_RECIPIENT_PHONE || '+918079041997';
+    const recipientPhone = target_phone || process.env.GREENAPI_PHONE || process.env.EMERGENCY_RECIPIENT_PHONE || '';
     const agnesContext = req.body.agnes_context || '';
     const safeHavenLine = agnesPlan?.student_guidance?.action || 'Proceed towards nearest Solar Blue-Light Station';
     const routeScore = agnesPlan?.metrics?.route_safety_score || 96;
@@ -262,7 +265,7 @@ router.post('/:id/cancel', (req, res) => {
 router.post('/test-whatsapp', async (req, res) => {
   try {
     const { phone, name, id } = req.body;
-    let phoneClean = (phone || process.env.GREENAPI_PHONE || '918079041997').replace(/[^0-9]/g, '');
+    let phoneClean = (phone || process.env.GREENAPI_PHONE || '').replace(/[^0-9]/g, '');
     if (phoneClean.length === 10) {
       phoneClean = '91' + phoneClean;
     }

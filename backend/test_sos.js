@@ -12,7 +12,7 @@ async function testSOS() {
         location_name: 'Library Rear Pathway (Test)',
         latitude: 13.1332,
         longitude: 77.5670,
-        target_phone: '+918079041997',
+        target_phone: process.env.GREENAPI_PHONE || '+919876543210',
       }),
     });
     const data = await res.json();

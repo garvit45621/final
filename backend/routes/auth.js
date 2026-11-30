@@ -32,16 +32,16 @@ router.post('/login', async (req, res) => {
     role: role,
   };
 
-  const recipientPhone = process.env.EMERGENCY_RECIPIENT_PHONE || '+918079041997';
+  const recipientPhone = process.env.EMERGENCY_RECIPIENT_PHONE || '';
   let smsStatus = 'SKIPPED (Missing Twilio config)';
   let whatsappStatus = 'SKIPPED (Missing Twilio config)';
 
-  // Send Twilio Login Alert Notification to Parent Phone (+918079041997)
+  // Send Twilio Login Alert Notification to Parent Phone if configured
   const client = getTwilioClient();
   const fromPhone = process.env.TWILIO_PHONE_NUMBER;
   const fromWhatsApp = process.env.TWILIO_WHATSAPP_NUMBER || 'whatsapp:+14155238886';
 
-  if (client) {
+  if (client && recipientPhone) {
     const timeStr = new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
 
     // 1. Send Twilio SMS Notification
