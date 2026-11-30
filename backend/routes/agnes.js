@@ -6,6 +6,9 @@ import {
   compareAgnesWithBaseline,
   runStandardBenchmarkSuite,
   classifyAcousticDistressTelemetry,
+  generateSafeWalkEscortPlan,
+  triagePoshIncidentWithAgnes,
+  askAgnesSafetyCopilot,
   CAMPUS_WAYPOINTS,
   DEFAULT_QRT_UNITS,
 } from '../services/agnesService.js';
@@ -138,6 +141,39 @@ router.post('/acoustic-triage', async (req, res) => {
     }
 
     return res.json({ success: true, triage: triageResult });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// POST /api/agnes/safewalk-plan - Compute safest illuminated Night Escort path avoiding darkspots
+router.post('/safewalk-plan', async (req, res) => {
+  try {
+    const { origin, destination } = req.body;
+    const plan = await generateSafeWalkEscortPlan(origin, destination, getLiveDarkSpots());
+    return res.json({ success: true, plan });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// POST /api/agnes/posh-triage - Run DPDP PII Redaction & POSH Act 2013 Statutory Triage
+router.post('/posh-triage', async (req, res) => {
+  try {
+    const { description, category, location, witnesses } = req.body;
+    const triage = await triagePoshIncidentWithAgnes({ description, category, location, witnesses });
+    return res.json({ success: true, triage });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// POST /api/agnes/copilot - Grounded Campus Safety Q&A ("Ask Agnes")
+router.post('/copilot', async (req, res) => {
+  try {
+    const { question, userRole } = req.body;
+    const reply = await askAgnesSafetyCopilot({ question, userRole, darkSpots: getLiveDarkSpots() });
+    return res.json({ success: true, reply });
   } catch (error) {
     return res.status(500).json({ success: false, error: error.message });
   }

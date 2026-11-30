@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Shield, Eye, Lock, MapPin, Upload, AlertTriangle, CheckCircle2, ChevronRight, ChevronLeft, FileText, Sparkles, UserCheck } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { apiAgnesPoshTriage, apiCreateIncident } from '../../api/client';
 
 interface IncidentReportWizardProps {
   onComplete: () => void;
@@ -20,6 +21,23 @@ export const IncidentReportWizard: React.FC<IncidentReportWizardProps> = ({ onCo
   const [files, setFiles] = useState<{ name: string; size: string; type: string }[]>([]);
   const [dragOver, setDragOver] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [agnesTriage, setAgnesTriage] = useState<any | null>(null);
+  const [loadingAgnes, setLoadingAgnes] = useState(false);
+
+  useEffect(() => {
+    if (step === 4) {
+      setLoadingAgnes(true);
+      apiAgnesPoshTriage({
+        category,
+        location: `${locationBuilding} - ${locationBlock}`,
+        description: description || `${category} incident reported at ${locationBuilding}`,
+        witnesses,
+      }).then((res) => {
+        if (res?.triage) setAgnesTriage(res.triage);
+        setLoadingAgnes(false);
+      });
+    }
+  }, [step, category, locationBuilding, locationBlock, description, witnesses]);
 
   const categories = [
     { id: 'posh', label: 'Sexual Harassment (POSH)', icon: Shield, desc: 'Unwelcome advances, inappropriate remarks, statutory ICC jurisdiction' },
@@ -61,8 +79,14 @@ export const IncidentReportWizard: React.FC<IncidentReportWizardProps> = ({ onCo
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    await apiCreateIncident({
+      category,
+      location: `${locationBuilding} (${locationBlock})`,
+      description: agnesTriage?.redacted_text || description || `${category} reported via Suraksha Wizard`,
+      anonymous: identityTier === 'anonymous',
+    });
     setSubmitted(true);
     confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 } });
   };
@@ -334,9 +358,32 @@ export const IncidentReportWizard: React.FC<IncidentReportWizardProps> = ({ onCo
                 <strong>Identified Risk Factors:</strong> Category ({category}), Night-time/Pathway proximity indicators.
               </div>
               <div>
-                <strong>Suggested Response Workflow:</strong> Immediate Statutory Committee review & Priority QRT Patrol.
+                <strong>Suggested Response Workflow:</strong> {agnesTriage?.posh_section || 'Immediate Statutory Committee review & Priority QRT Patrol.'}
               </div>
             </div>
+
+            {loadingAgnes ? (
+              <div className="p-3 rounded-xl bg-white border border-sand-200 text-[11px] font-mono text-espresso-500">
+                Running Agnes AI DPDP Act 2023 PII redaction & POSH statutory classification...
+              </div>
+            ) : (
+              agnesTriage && (
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between text-[11px] font-bold text-emerald-900">
+                    <span>Agnes AI Zero-Knowledge PII Redaction Preview</span>
+                    <span className="font-mono bg-emerald-200/80 px-2 py-0.5 rounded-full text-[10px]">
+                      PII Scrubbed: {agnesTriage.pii_entities_scrubbed}
+                    </span>
+                  </div>
+                  <div className="font-mono text-[11px] text-espresso-800 bg-white p-2.5 rounded-lg border border-emerald-100">
+                    {agnesTriage.redacted_text}
+                  </div>
+                  <div className="text-[11px] text-emerald-900">
+                    <strong>Statutory Interim Action:</strong> {agnesTriage.interim_recommendation}
+                  </div>
+                </div>
+              )
+            )}
           </div>
 
           {/* Digital Evidence Vault Drag-and-Drop */}

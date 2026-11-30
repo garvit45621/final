@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertOctagon, PhoneCall, ShieldAlert, X, MapPin, Radio, CheckCircle2, Navigation, MessageSquare } from 'lucide-react';
+import { AlertOctagon, PhoneCall, ShieldAlert, X, MapPin, Radio, CheckCircle2, Navigation, MessageSquare, Sparkles } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useLanguage } from '../../context/LanguageContext';
 import { apiTriggerSOS, reverseGeocodeLocation, calculateHaversineDistance, getSavedWhatsAppNumber, formatDisplayPhone } from '../../api/client';
@@ -17,6 +17,7 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
   const [liveLocationText, setLiveLocationText] = useState<string>('Acquiring live GPS coordinates...');
   const [liveCoords, setLiveCoords] = useState<{ lat: number; lng: number }>({ lat: 13.1332, lng: 77.5670 });
   const [liveTransitText, setLiveTransitText] = useState<string>('Calculating live transit route...');
+  const [agnesSafeHaven, setAgnesSafeHaven] = useState<string>('Evacuate towards Solar Blue-Light Emergency Station #01 (160 lm)');
 
   // Instantly trigger Green API WhatsApp SOS dispatch on overlay open
   useEffect(() => {
@@ -33,6 +34,10 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
         transit_distance: liveTransitText,
         target_phone: targetPhone,
         help_origin_location: 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
+      }).then((res) => {
+        if (res?.agnesGuidance?.action) {
+          setAgnesSafeHaven(res.agnesGuidance.action);
+        }
       });
 
       confetti({ particleCount: 40, spread: 60, origin: { y: 0.6 } });
@@ -165,6 +170,12 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
                     <MessageSquare className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     Sent to {formatDisplayPhone(getSavedWhatsAppNumber())}
                   </span>
+                </div>
+                <div className="flex items-start justify-between gap-3 text-xs border-b border-white/15 pb-3">
+                  <span className="text-amber-200 flex items-center gap-1 shrink-0 font-bold">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Agnes Safe Haven:
+                  </span>
+                  <span className="font-semibold text-white text-right">{agnesSafeHaven}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-white/70">Transit & Arrival ETA:</span>

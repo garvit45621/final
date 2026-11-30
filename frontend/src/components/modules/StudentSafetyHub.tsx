@@ -5,6 +5,7 @@ import { TiltCard } from '../motion/TiltCard';
 import { CampusSafetyMapCanvas } from '../canvas/CampusSafetyMapCanvas';
 import { useLanguage } from '../../context/LanguageContext';
 import { VoiceSOSTrigger } from '../motion/VoiceSOSTrigger';
+import { AgnesSafeWalkCard } from './AgnesSafeWalkCard';
 
 interface StudentSafetyHubProps {
   onTriggerSOS: () => void;
@@ -182,6 +183,9 @@ export const StudentSafetyHub: React.FC<StudentSafetyHubProps> = ({ onTriggerSOS
           </div>
         </div>
       </section>
+
+      {/* Agnes AI SafeWalk Night Escort & Auto-SOS Heartbeat */}
+      <AgnesSafeWalkCard onTriggerSOS={onTriggerSOS} />
 
       {/* Real-Time Campus Safety Alerts Carousel */}
       <section className="space-y-4">

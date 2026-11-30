@@ -17,6 +17,7 @@ import { AmbientMetaballs } from './components/canvas/AmbientMetaballs';
 import { VoiceActivationListener } from './components/voice/VoiceActivationListener';
 import { CampusSafetyPermissionModal } from './components/modules/CampusSafetyPermissionModal';
 import { WhatsAppContactModal } from './components/modules/WhatsAppContactModal';
+import { AskAgnesCopilot } from './components/modules/AskAgnesCopilot';
 import { getSavedWhatsAppNumber, formatDisplayPhone, isCustomWhatsAppNumberSet } from './api/client';
 import { LanguageProvider, useLanguage, Language } from './context/LanguageContext';
 
@@ -234,7 +235,7 @@ function MainAppContent() {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
               <MessageSquare className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span className="hidden md:inline font-mono text-[11px] font-extrabold">{formatDisplayPhone(savedWhatsApp)}</span>
+              <span className="hidden md:inline font-mono text-[11px] font-extrabold filter blur-[3px] select-none">{formatDisplayPhone(savedWhatsApp)}</span>
               <span className="md:hidden font-mono text-[11px]">WhatsApp</span>
               <span className="text-[10px] text-emerald-700 bg-emerald-100/80 px-1.5 py-0.5 rounded-md font-sans">Edit</span>
             </button>
@@ -349,6 +350,9 @@ function MainAppContent() {
 
       {/* Hands-Free Voice SOS Command Listener & Agnes Acoustic Triage (Active Globally) */}
       <VoiceActivationListener onSOSDispatched={() => setSosOpen(true)} />
+
+      {/* Ask Agnes Campus Safety Copilot (Global) */}
+      <AskAgnesCopilot userRole={authenticatedUser.role} />
 
       {/* Student Portal Exclusive Features */}
       {authenticatedUser.role === 'student' && (

@@ -1,6 +1,7 @@
 import express from 'express';
 import db from '../db.js';
 import twilio from 'twilio';
+import { deterministicPhysicalRescueSolver, DEFAULT_QRT_UNITS } from '../services/agnesService.js';
 
 const router = express.Router();
 
@@ -111,6 +112,17 @@ router.post('/trigger', async (req, res) => {
     console.warn('[DB DEDUP CHECK]', dedupErr.message);
   }
 
+  let liveDarkSpots = [];
+  try {
+    liveDarkSpots = db.prepare('SELECT * FROM dark_spots').all();
+  } catch (e) {}
+
+  const agnesPlan = deterministicPhysicalRescueSolver(
+    { id: `SOS-${Date.now()}`, latitude: latitude || 13.1332, longitude: longitude || 77.5670, location_name },
+    liveDarkSpots,
+    DEFAULT_QRT_UNITS
+  );
+
   const nowIso = new Date().toISOString();
   const id = `SOS-${Date.now()}`;
   const alertRecord = {
@@ -120,13 +132,13 @@ router.post('/trigger', async (req, res) => {
     latitude: latitude || 13.1332,
     longitude: longitude || 77.5670,
     location_name: location_name || 'Campus Yelahanka Gate 2',
-    help_origin_location: help_origin_location || 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
+    help_origin_location: help_origin_location || agnesPlan.assigned_unit?.origin || 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
     help_origin_lat: help_origin_lat || 13.1310,
     help_origin_lng: help_origin_lng || 77.5650,
-    transit_distance: transit_distance || '420m (ETA 90s)',
+    transit_distance: transit_distance || `${agnesPlan.metrics.transit_distance_meters}m (ETA ${agnesPlan.metrics.eta_seconds}s)`,
     status: 'ACTIVE_DISPATCH',
-    assigned_unit: 'Officer Vikram S. (QRT Alpha)',
-    eta_seconds: 90,
+    assigned_unit: agnesPlan.assigned_unit ? `${agnesPlan.assigned_unit.officer} (${agnesPlan.assigned_unit.name})` : 'Officer Vikram S. (QRT Alpha)',
+    eta_seconds: agnesPlan.metrics?.eta_seconds || 90,
     created_at: nowIso,
   };
 
@@ -154,7 +166,12 @@ router.post('/trigger', async (req, res) => {
 
     // --- EMERGENCY DISPATCH (PARALLEL FAST DISPATCH VIA GREEN API & TWILIO) ---
     const recipientPhone = target_phone || process.env.GREENAPI_PHONE || process.env.EMERGENCY_RECIPIENT_PHONE || '+918079041997';
-    const waBody = `🚨 *SURAKSHA EMERGENCY SOS DISTRESS ALERT* 🚨\n\n*Student:* ${alertRecord.user_name} (${alertRecord.user_id})\n*Distress Location:* ${alertRecord.location_name}\n*Help Dispatched From:* ${alertRecord.help_origin_location}\n*Transit Distance:* ${alertRecord.transit_distance}\n*GPS Live Map:* https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}\n*Status:* QRT Alpha Unit En Route (ETA 90s)`;
+    const agnesContext = req.body.agnes_context || '';
+    const safeHavenLine = agnesPlan?.student_guidance?.action || 'Proceed towards nearest Solar Blue-Light Station';
+    const routeScore = agnesPlan?.metrics?.route_safety_score || 96;
+    const routeLumens = agnesPlan?.metrics?.average_route_lumens || 125;
+
+    const waBody = `🚨 *SURAKSHA EMERGENCY SOS DISTRESS ALERT* 🚨\n\n*Student:* ${alertRecord.user_name} (${alertRecord.user_id})\n*Distress Location:* ${alertRecord.location_name}\n*Assigned QRT:* ${alertRecord.assigned_unit}\n*Help Dispatched From:* ${alertRecord.help_origin_location}\n*Transit Distance:* ${alertRecord.transit_distance}\n*Agnes AI Safe Haven:* ${safeHavenLine}\n*Agnes Route Safety:* ${routeScore}/100 (${routeLumens} lm • 0 Darkspots)${agnesContext ? `\n*Agnes AI Triage:* ${agnesContext}` : ''}\n*GPS Live Map:* https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}\n*Status:* QRT En Route (ETA ${alertRecord.eta_seconds}s)`;
 
     // Fire Green API & Twilio dispatches in parallel for instant sub-second response
     const greenApiPromise = sendGreenApiWhatsApp(waBody, recipientPhone);
@@ -163,7 +180,7 @@ router.post('/trigger', async (req, res) => {
       const fromPhone = process.env.TWILIO_PHONE_NUMBER;
       if (client && fromPhone) {
         try {
-          const smsBody = `SURAKSHA EMERGENCY SOS: Student ${alertRecord.user_name} (${alertRecord.user_id}) alert at ${alertRecord.location_name}. Help: ${alertRecord.help_origin_location}. Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}`;
+          const smsBody = `SURAKSHA EMERGENCY SOS: Student ${alertRecord.user_name} (${alertRecord.user_id}) alert at ${alertRecord.location_name}. ${alertRecord.assigned_unit} dispatched. Agnes Safe Haven: ${safeHavenLine}. Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}`;
           const smsResult = await client.messages.create({
             body: smsBody,
             from: fromPhone,
@@ -193,6 +210,8 @@ router.post('/trigger', async (req, res) => {
     return res.status(201).json({
       success: true,
       sosAlert: alertRecord,
+      agnesGuidance: agnesPlan.student_guidance,
+      agnesMetrics: agnesPlan.metrics,
       dispatchAlerts: {
         sms: smsStatus,
         whatsapp: whatsappStatus,

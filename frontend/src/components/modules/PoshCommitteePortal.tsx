@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, Lock, FileCheck, Scale, Send, CheckCircle2, AlertOctagon, UserCheck, MessageSquare, Folder } from 'lucide-react';
-import { apiFetchIncidents } from '../../api/client';
+import { Shield, Lock, FileCheck, Scale, Send, CheckCircle2, AlertOctagon, UserCheck, MessageSquare, Folder, Sparkles } from 'lucide-react';
+import { apiFetchIncidents, apiAgnesPoshTriage } from '../../api/client';
 
 export const PoshCommitteePortal: React.FC = () => {
   const [casesList, setCasesList] = useState<any[]>([
@@ -25,6 +25,23 @@ export const PoshCommitteePortal: React.FC = () => {
   const [newNote, setNewNote] = useState('');
   const [findings, setFindings] = useState('');
   const [legalEscalated, setLegalEscalated] = useState(false);
+  const [agnesReview, setAgnesReview] = useState<any | null>(null);
+  const [isRunningAgnes, setIsRunningAgnes] = useState(false);
+
+  const handleRunAgnesPoshReview = async () => {
+    if (!selectedCase) return;
+    setIsRunningAgnes(true);
+    const combinedNotes = (selectedCase.notes || []).map((n: any) => n.text).join(' ');
+    const res = await apiAgnesPoshTriage({
+      category: selectedCase.category,
+      description: combinedNotes || selectedCase.category,
+      location: selectedCase.respondentRole,
+    });
+    if (res?.triage) {
+      setAgnesReview(res.triage);
+    }
+    setIsRunningAgnes(false);
+  };
 
   useEffect(() => {
     async function loadCases() {
@@ -129,6 +146,53 @@ export const PoshCommitteePortal: React.FC = () => {
                 <span className="text-espresso-400 block mb-0.5">Inquiry Date Lodged:</span>
                 <span className="font-mono font-semibold text-espresso-900">{selectedCase.dateFiled}</span>
               </div>
+            </div>
+
+            {/* Agnes AI Statutory Triage & Zero-Knowledge PII Redaction */}
+            <div className="pt-4 border-t border-sand-200 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-serif text-lg font-bold text-espresso-900 flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-emerald-600" /> Agnes AI Statutory Review & PII Redaction
+                </h4>
+                <button
+                  type="button"
+                  onClick={handleRunAgnesPoshReview}
+                  disabled={isRunningAgnes}
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-warm-sm cursor-pointer disabled:opacity-50"
+                >
+                  <Sparkles className={`w-3.5 h-3.5 ${isRunningAgnes ? 'animate-spin' : ''}`} />
+                  <span>{isRunningAgnes ? 'Analyzing Statutory Clauses...' : 'Run Agnes AI Review'}</span>
+                </button>
+              </div>
+
+              {agnesReview && (
+                <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-emerald-950">{agnesReview.posh_section}</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-700 text-white font-mono text-[10px] font-bold">
+                      Severity: {agnesReview.severity_score}/100 • PII Scrubbed: {agnesReview.pii_entities_scrubbed}
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-white border border-emerald-200 font-mono text-[11px] text-espresso-800">
+                    <div className="text-[10px] font-bold uppercase text-emerald-700 mb-1">DPDP Act 2023 Zero-Knowledge Redacted Narrative:</div>
+                    {agnesReview.redacted_text}
+                  </div>
+                  <div className="text-espresso-800">
+                    <strong>Agnes Interim Recommendation ({agnesReview.urgency_tier}):</strong> {agnesReview.interim_recommendation}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFindings(
+                        `[${agnesReview.posh_section}] ${agnesReview.interim_recommendation}\n\nRedacted Summary: ${agnesReview.redacted_text}`
+                      )
+                    }
+                    className="text-[11px] font-bold text-terracotta-700 hover:text-terracotta-900 underline cursor-pointer"
+                  >
+                    Copy Agnes Statutory Draft into Formal Findings →
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Encrypted Committee Notes Feed */}
