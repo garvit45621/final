@@ -180,7 +180,26 @@ export function formatDisplayPhone(phone: string, masked: boolean = false): stri
   return `+${digits}`;
 }
 
-// Send Live Verification Test WhatsApp Message via Green API
+function parseGreenApiFailure(rawError: string, phoneClean: string) {
+  if (rawError.includes('notAuthorized') || rawError.includes('Not Authorized') || rawError.includes('not authorized')) {
+    return {
+      success: false,
+      error: 'Green API Instance Not Linked Yet: Please scan the QR code in your Green API dashboard (console.green-api.com) with WhatsApp to authorize this instance.',
+      phone: phoneClean,
+    };
+  }
+  if (rawError.includes('CORRESPONDENTS_QUOTE_EXCEEDED') || rawError.includes('quota has been exceeded')) {
+    return {
+      success: false,
+      isQuotaExceeded: true,
+      error: 'Green API Developer Plan Notice: Monthly correspondent limit reached on this instance. Manage authorized chats or upgrade your plan at console.green-api.com.',
+      phone: phoneClean,
+    };
+  }
+  return null;
+}
+
+// Send Live Verification Test WhatsApp Message via Backend or Green API
 export async function sendTestWhatsAppAlert(
   phone: string,
   userName?: string,
@@ -205,10 +224,17 @@ export async function sendTestWhatsAppAlert(
         id: effectiveId,
       }),
     });
-    if (res.ok) {
+    const contentType = res.headers.get('content-type') || '';
+    if (res.ok && contentType.includes('application/json')) {
       const data = await res.json();
       if (data && data.success) {
         return { success: true, idMessage: data.result?.idMessage || 'SENT', phone: phoneClean };
+      }
+      const backendErr = data?.result?.error || data?.error;
+      if (backendErr) {
+        const parsed = parseGreenApiFailure(String(backendErr), phoneClean);
+        if (parsed) return parsed;
+        return { success: false, error: String(backendErr), phone: phoneClean };
       }
     }
   } catch (backendErr) {
@@ -221,7 +247,7 @@ export async function sendTestWhatsAppAlert(
   if (!idInstance || !apiTokenInstance) {
     return {
       success: false,
-      error: 'Green API service unreachable. Please ensure backend is running or configure VITE_GREENAPI credentials in .env.',
+      error: 'Backend is waking up or unreachable. Please wait 30 seconds and retry (Render free tier cold-start), or check Vercel deployment.',
       phone: phoneClean,
     };
   }
@@ -245,21 +271,8 @@ export async function sendTestWhatsAppAlert(
       return { success: true, idMessage: data.idMessage, phone: phoneClean };
     }
     const rawError = typeof data === 'string' ? data : JSON.stringify(data);
-    if (rawError.includes('notAuthorized') || rawError.includes('Not Authorized') || rawError.includes('not authorized')) {
-      return {
-        success: false,
-        error: 'Green API Instance Not Linked Yet: Please scan the QR code in your Green API dashboard (console.green-api.com) with WhatsApp to authorize this instance.',
-        phone: phoneClean,
-      };
-    }
-    if (rawError.includes('CORRESPONDENTS_QUOTE_EXCEEDED') || rawError.includes('quota has been exceeded')) {
-      return {
-        success: false,
-        isQuotaExceeded: true,
-        error: 'Green API Developer Plan Notice: Monthly correspondent limit reached on this instance. Please upgrade tariff or message your allowed test numbers.',
-        phone: phoneClean,
-      };
-    }
+    const parsed = parseGreenApiFailure(rawError, phoneClean);
+    if (parsed) return parsed;
     return { success: false, error: data?.message || rawError, phone: phoneClean };
   } catch (err: any) {
     return { success: false, error: err.message, phone: phoneClean };
