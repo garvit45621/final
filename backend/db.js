@@ -154,6 +154,16 @@ export function initDatabase() {
     )
   `);
 
+  // 9. WhatsApp Opt-In Subscribers Table (QR Scan Auto-Registration)
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS wa_subscribers (
+      phone TEXT PRIMARY KEY,
+      student_name TEXT,
+      student_id TEXT,
+      connected_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
   // Seed Initial Demo Users if Empty
   const userCount = db.prepare('SELECT COUNT(*) as count FROM users').get();
   if (userCount.count === 0) {

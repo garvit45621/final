@@ -11,10 +11,13 @@ import db from '../db.js';
 const logger = pino({ level: 'silent' });
 
 let activeSock = null;
-let connectionStatus = 'disconnected'; // 'disconnected' | 'connecting' | 'pairing_ready' | 'connected'
+let connectionStatus = 'disconnected'; // 'disconnected' | 'connecting' | 'qr_ready' | 'pairing_ready' | 'connected'
 let currentPairingCode = null;
+let currentQr = null;
 let linkedSenderPhone = null;
 let reconnectTimer = null;
+let qrWaiters = [];
+let latestOptIn = null;
 
 // SQLite-backed Auth State for Baileys (replaces ephemeral multi-file auth state)
 function useSQLiteAuthState() {
@@ -100,6 +103,7 @@ async function createSocket({ usePairing = false, pairingPhone = '' } = {}) {
 
   connectionStatus = 'connecting';
   currentPairingCode = null;
+  currentQr = null;
 
   const sock = makeWASocket({
     version,
@@ -115,10 +119,19 @@ async function createSocket({ usePairing = false, pairingPhone = '' } = {}) {
   sock.ev.on('creds.update', saveCreds);
 
   sock.ev.on('connection.update', (update) => {
-    const { connection, lastDisconnect } = update;
+    const { connection, lastDisconnect, qr } = update;
+    if (qr) {
+      currentQr = qr;
+      connectionStatus = 'qr_ready';
+      while (qrWaiters.length > 0) {
+        const resolve = qrWaiters.shift();
+        resolve(qr);
+      }
+    }
     if (connection === 'open') {
       connectionStatus = 'connected';
       currentPairingCode = null;
+      currentQr = null;
       const rawJid = sock.user?.id || '';
       linkedSenderPhone = rawJid.split(':')[0].split('@')[0] || linkedSenderPhone;
       console.log('[BAILEYS WHATSAPP] Unlimited Gateway Connected as:', linkedSenderPhone);
@@ -131,16 +144,64 @@ async function createSocket({ usePairing = false, pairingPhone = '' } = {}) {
         connectionStatus = 'disconnected';
         linkedSenderPhone = null;
         currentPairingCode = null;
+        currentQr = null;
         db.prepare('DELETE FROM wa_auth_store').run();
-      } else if (shouldReconnect && state.creds?.registered) {
+      } else if (statusCode === DisconnectReason.restartRequired || (shouldReconnect && state.creds?.registered)) {
         connectionStatus = 'connecting';
+        currentQr = null;
         reconnectTimer = setTimeout(() => {
           createSocket({ usePairing: false }).catch((err) =>
             console.warn('[BAILEYS RECONNECT]', err.message)
           );
-        }, 3000);
+        }, 500);
       } else {
-        connectionStatus = currentPairingCode ? 'pairing_ready' : 'disconnected';
+        connectionStatus = currentQr ? 'qr_ready' : currentPairingCode ? 'pairing_ready' : 'disconnected';
+      }
+    }
+  });
+
+  // Listen for incoming Opt-In QR scans ("CONNECT SURAKSHA ...") and auto-subscribe student/guardian
+  sock.ev.on('messages.upsert', async ({ messages, type }) => {
+    if (type !== 'notify' && type !== 'append') return;
+    for (const msg of messages || []) {
+      try {
+        if (!msg.key || msg.key.fromMe) continue;
+        const rawJid = msg.key.remoteJid || '';
+        if (!rawJid || rawJid.endsWith('@g.us') || rawJid === 'status@broadcast') continue;
+
+        const text =
+          msg.message?.conversation ||
+          msg.message?.extendedTextMessage?.text ||
+          msg.message?.imageMessage?.caption ||
+          '';
+
+        if (!/suraksha|connect|start|join|sos/i.test(text)) continue;
+
+        const resolvedJid = rawJid.endsWith('@lid') && msg.key.remoteJidAlt ? msg.key.remoteJidAlt : rawJid;
+        const senderDigits = resolvedJid.split('@')[0].split(':')[0].replace(/[^0-9]/g, '');
+        if (!senderDigits || senderDigits.length < 10) continue;
+
+        // Parse optional name/ID from pre-filled QR text: "CONNECT SURAKSHA Name (ID)"
+        const match = text.match(/SURAKSHA\s+(.+?)\s*\(([^)]+)\)/i);
+        const studentName = match ? match[1].trim() : msg.pushName || 'Student';
+        const studentId = match ? match[2].trim() : `STU-${senderDigits.slice(-4)}`;
+
+        db.prepare(
+          'INSERT OR REPLACE INTO wa_subscribers (phone, student_name, student_id, connected_at) VALUES (?, ?, ?, CURRENT_TIMESTAMP)'
+        ).run(senderDigits, studentName, studentId);
+
+        latestOptIn = {
+          phone: senderDigits,
+          studentName,
+          studentId,
+          timestamp: new Date().toISOString(),
+        };
+
+        await sock.sendMessage(rawJid, {
+          text: `🛡️ *SURAKSHA CAMPUS SAFETY CONNECTED* 🛡️\n\nHello *${studentName}* (${studentId})!\nYour WhatsApp (*+${senderDigits}*) is now linked to Suraksha.\n\nWhenever Emergency SOS, Voice SOS (*"Help"*), or SafeWalk Escalation triggers, Suraksha will automatically send live GPS tracking and QRT rescue ETAs to this chat every time.\n\n*Status:* ACTIVE ✅`,
+        });
+      } catch (inErr) {
+        console.warn('[BAILEYS OPT-IN LISTENER ERROR]', inErr.message);
       }
     }
   });
@@ -204,6 +265,40 @@ export async function requestPhonePairingCode(phone) {
   }
 }
 
+export async function requestQrLinkSession() {
+  db.prepare('DELETE FROM wa_auth_store').run();
+  currentQr = null;
+  currentPairingCode = null;
+  linkedSenderPhone = null;
+
+  try {
+    const qrPromise = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        qrWaiters = qrWaiters.filter((fn) => fn !== resolve);
+        reject(new Error('Timed out waiting for WhatsApp QR code. Please try again.'));
+      }, 8000);
+      qrWaiters.push((qrVal) => {
+        clearTimeout(timer);
+        resolve(qrVal);
+      });
+    });
+
+    createSocket({ usePairing: false }).catch((err) =>
+      console.warn('[BAILEYS QR SOCKET ERROR]', err.message)
+    );
+
+    const qr = await qrPromise;
+    return {
+      success: true,
+      qr,
+      instructions: 'Open WhatsApp → Linked Devices → Link a Device → Scan this QR code.',
+    };
+  } catch (err) {
+    connectionStatus = 'disconnected';
+    return { success: false, error: err.message || 'Failed to generate WhatsApp QR code.' };
+  }
+}
+
 export function getWhatsAppGatewayStatus() {
   return {
     provider: 'baileys_unlimited',
@@ -211,8 +306,18 @@ export function getWhatsAppGatewayStatus() {
     status: connectionStatus,
     senderPhone: linkedSenderPhone,
     pairingCode: currentPairingCode,
+    qr: currentQr,
+    latestOptIn,
     unlimited: true,
   };
+}
+
+export function getWhatsAppSubscribers() {
+  try {
+    return db.prepare('SELECT * FROM wa_subscribers ORDER BY connected_at DESC LIMIT 50').all();
+  } catch (e) {
+    return [];
+  }
 }
 
 export function isBaileysConnected() {
@@ -229,8 +334,20 @@ export async function sendUnlimitedWhatsApp(targetPhone, messageText) {
   }
 
   try {
-    const jid = `${phoneClean}@s.whatsapp.net`;
-    const sent = await activeSock.sendMessage(jid, { text: messageText });
+    let targetJid = `${phoneClean}@s.whatsapp.net`;
+    try {
+      const [waCheck] = await activeSock.onWhatsApp(phoneClean);
+      if (waCheck && waCheck.exists === false) {
+        return { success: false, error: `The number +${phoneClean} is not registered on WhatsApp.` };
+      }
+      if (waCheck?.jid) {
+        targetJid = waCheck.jid;
+      }
+    } catch (lookupErr) {
+      console.warn('[BAILEYS ONWHATSAPP LOOKUP FALLBACK]', lookupErr.message);
+    }
+
+    const sent = await activeSock.sendMessage(targetJid, { text: messageText });
     return {
       success: true,
       idMessage: sent?.key?.id || `BAILEYS-${Date.now()}`,

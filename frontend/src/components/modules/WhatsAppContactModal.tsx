@@ -24,9 +24,7 @@ import {
   sendTestWhatsAppAlert,
   getSavedStudentProfile,
   setSavedStudentProfile,
-  apiGetWhatsAppGatewayStatus,
-  apiRequestWhatsAppPairingCode,
-  apiLogoutWhatsAppGateway
+  apiGetWhatsAppGatewayStatus
 } from '../../api/client';
 
 interface WhatsAppContactModalProps {
@@ -53,11 +51,7 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({
   const [saveSuccess, setSaveSuccess] = useState<boolean>(false);
   const [showPreview, setShowPreview] = useState<boolean>(true);
   const [gatewayStatus, setGatewayStatus] = useState<any | null>(null);
-  const [showSenderSetup, setShowSenderSetup] = useState<boolean>(false);
-  const [senderPhone, setSenderPhone] = useState<string>('');
-  const [pairingCode, setPairingCode] = useState<string | null>(null);
-  const [isPairing, setIsPairing] = useState<boolean>(false);
-  const [pairingError, setPairingError] = useState<string | null>(null);
+  const [lastSeenOptInTs, setLastSeenOptInTs] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -76,40 +70,43 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({
       setSaveSuccess(false);
       apiGetWhatsAppGatewayStatus().then((st) => {
         setGatewayStatus(st);
-        if (st?.pairingCode) setPairingCode(st.pairingCode);
+        if (st?.latestOptIn?.timestamp) {
+          setLastSeenOptInTs(st.latestOptIn.timestamp);
+        }
       });
     }
   }, [isOpen, initialName, initialId]);
 
   useEffect(() => {
-    if (!isOpen || !pairingCode || gatewayStatus?.connected) return;
+    if (!isOpen || !gatewayStatus?.connected) return;
+
     const interval = setInterval(() => {
       apiGetWhatsAppGatewayStatus().then((st) => {
         setGatewayStatus(st);
-        if (st?.connected) {
-          setPairingCode(null);
+        const optIn = st?.latestOptIn;
+        if (optIn?.phone && optIn?.timestamp && optIn.timestamp !== lastSeenOptInTs) {
+          setLastSeenOptInTs(optIn.timestamp);
+          const clean = String(optIn.phone).replace(/[^0-9]/g, '');
+          if (clean.startsWith('91') && clean.length >= 12) {
+            setCountryCode('91');
+            setPhoneNumber(clean.slice(2));
+          } else {
+            setPhoneNumber(clean);
+          }
+          const saved = setSavedWhatsAppNumber(clean);
+          const nextName = optIn.studentName || studentName;
+          const nextId = optIn.studentId || studentId;
+          setSavedStudentProfile(nextName, nextId);
+          setTestStatus({
+            success: true,
+            message: `Auto-connected via QR scan! Suraksha received opt-in from +${saved} and will send alerts to this WhatsApp every time.`,
+          });
+          if (onSaved) onSaved(saved, nextName, nextId);
         }
       });
-    }, 3000);
+    }, 2500);
     return () => clearInterval(interval);
-  }, [isOpen, pairingCode, gatewayStatus?.connected]);
-
-  const handleRequestPairing = async () => {
-    const digits = senderPhone.replace(/[^0-9]/g, '');
-    if (digits.length < 10) {
-      setPairingError('Enter your 10-digit sender WhatsApp number.');
-      return;
-    }
-    setIsPairing(true);
-    setPairingError(null);
-    const res = await apiRequestWhatsAppPairingCode(digits);
-    if (res?.success && res?.pairingCode) {
-      setPairingCode(res.pairingCode);
-    } else {
-      setPairingError(res?.error || 'Could not generate pairing code.');
-    }
-    setIsPairing(false);
-  };
+  }, [isOpen, gatewayStatus?.connected, lastSeenOptInTs, studentName, studentId, onSaved]);
 
   const getFullCleanNumber = () => {
     const raw = `${countryCode}${phoneNumber}`.replace(/[^0-9]/g, '');
@@ -429,89 +426,40 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({
             )}
           </div>
 
-          {/* Unlimited Free Sender Pairing Setup (No QR • 8-Digit Phone Code) */}
-          <div className="border border-emerald-200 rounded-2xl overflow-hidden bg-emerald-50/40">
-            <button
-              type="button"
-              onClick={() => setShowSenderSetup((v) => !v)}
-              className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-bold text-emerald-900 hover:bg-emerald-50 transition-colors cursor-pointer"
-            >
-              <span className="flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                <span>
-                  {gatewayStatus?.connected
-                    ? `Unlimited Free Sender Linked (+${gatewayStatus.senderPhone})`
-                    : 'Admin: Link Unlimited Free Sender (No QR • Phone Code)'}
-                </span>
-              </span>
-              <span className="text-[11px] font-semibold underline text-emerald-700">
-                {showSenderSetup ? 'Hide' : gatewayStatus?.connected ? 'Manage' : 'Pair Now'}
-              </span>
-            </button>
-
-            {showSenderSetup && (
-              <div className="p-3.5 border-t border-emerald-200 bg-white space-y-2.5 text-xs">
-                {gatewayStatus?.connected ? (
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="text-emerald-800 font-semibold">
-                      Unlimited free WhatsApp sending active via <strong>+{gatewayStatus.senderPhone}</strong> (zero 3-number limit).
-                    </div>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await apiLogoutWhatsAppGateway();
-                        setGatewayStatus({ connected: false, status: 'disconnected' });
-                        setPairingCode(null);
-                      }}
-                      className="px-3 py-1.5 rounded-xl bg-crimson-50 text-crimson-700 border border-crimson-200 font-bold text-[11px] hover:bg-crimson-100 cursor-pointer shrink-0"
-                    >
-                      Unlink
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <p className="text-[11px] text-espresso-600 leading-snug">
-                      Link one campus/admin WhatsApp phone once using an <strong>8-digit pairing code</strong> (no QR scan). Any student can then enter their phone number above with zero limits.
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="tel"
-                        value={senderPhone}
-                        onChange={(e) => setSenderPhone(e.target.value.replace(/[^0-9]/g, ''))}
-                        placeholder="Enter 10-digit admin sender number"
-                        className="flex-1 px-3 py-2 rounded-xl border border-sand-300 bg-sand-50 font-mono text-xs font-bold text-espresso-900 focus:outline-none focus:border-emerald-500"
-                        maxLength={12}
-                      />
-                      <button
-                        type="button"
-                        onClick={handleRequestPairing}
-                        disabled={isPairing}
-                        className="px-3.5 py-2 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-white font-bold text-[11px] cursor-pointer disabled:opacity-50 shrink-0"
-                      >
-                        {isPairing ? 'Generating...' : 'Get 8-Digit Code'}
-                      </button>
-                    </div>
-                    {pairingError && (
-                      <div className="text-[11px] text-crimson-700 font-semibold">{pairingError}</div>
-                    )}
-                    {pairingCode && (
-                      <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 space-y-1.5 text-center">
-                        <div className="text-[10px] font-bold uppercase text-emerald-800">
-                          Enter this 8-Character Code on Your Phone
-                        </div>
-                        <div className="text-xl font-mono font-black tracking-widest text-emerald-950 select-all">
-                          {pairingCode}
-                        </div>
-                        <div className="text-[10px] text-espresso-700">
-                          WhatsApp → <strong>Linked Devices</strong> → <strong>Link a Device</strong> → <strong>Link with phone number instead</strong>
-                        </div>
-                      </div>
-                    )}
-                  </>
-                )}
+          {/* Student Opt-In QR: Opens Suraksha Official WhatsApp & Auto-Links */}
+          {gatewayStatus?.connected && gatewayStatus?.senderPhone && (() => {
+            const optInUrl = `https://wa.me/${gatewayStatus.senderPhone}?text=${encodeURIComponent(
+              `CONNECT SURAKSHA ${studentName.trim() || 'Aanya Sharma'} (${studentId.trim() || 'BMS-2026-8941'})`
+            )}`;
+            return (
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-300 space-y-2.5 text-center">
+                <div className="flex items-center justify-center gap-1.5 text-xs font-extrabold text-emerald-950">
+                  <Sparkles className="w-4 h-4 text-emerald-600" />
+                  <span>Scan QR to Connect Suraksha WhatsApp</span>
+                </div>
+                <p className="text-[11px] text-espresso-700 leading-snug max-w-sm mx-auto">
+                  Point your phone camera at this QR to open <strong>Suraksha WhatsApp</strong> and send the pre-filled message once — you'll get automatic SOS alerts every time.
+                </p>
+                <div className="inline-block bg-white p-2.5 rounded-2xl border border-emerald-200 shadow-sm">
+                  <img
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=10&data=${encodeURIComponent(optInUrl)}`}
+                    alt="Scan to Open Suraksha WhatsApp"
+                    className="w-40 h-40"
+                  />
+                </div>
+                <div>
+                  <a
+                    href={optInUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[11px] font-bold text-emerald-800 hover:text-emerald-950 underline"
+                  >
+                    Or tap here to open Suraksha WhatsApp on this device →
+                  </a>
+                </div>
               </div>
-            )}
-          </div>
+            );
+          })()}
 
           {/* Live Delivery Status Notice */}
           {testStatus && (

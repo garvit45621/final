@@ -1081,6 +1081,15 @@ export async function apiRequestWhatsAppPairingCode(phone: string) {
   }
 }
 
+export async function apiRequestWhatsAppQr() {
+  try {
+    const res = await fetch(`${BASE_URL}/api/whatsapp/qr`, { method: 'POST' });
+    return await res.json();
+  } catch (err: any) {
+    return { success: false, error: err.message || 'Backend unreachable for QR generation.' };
+  }
+}
+
 export async function apiLogoutWhatsAppGateway() {
   try {
     const res = await fetch(`${BASE_URL}/api/whatsapp/logout`, { method: 'POST' });
