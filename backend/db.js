@@ -146,6 +146,14 @@ export function initDatabase() {
     )
   `);
 
+  // 8. WhatsApp Baileys Persistent Auth Store Table
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS wa_auth_store (
+      id TEXT PRIMARY KEY,
+      data TEXT NOT NULL
+    )
+  `);
+
   // Seed Initial Demo Users if Empty
   const userCount = db.prepare('SELECT COUNT(*) as count FROM users').get();
   if (userCount.count === 0) {

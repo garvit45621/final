@@ -1059,4 +1059,35 @@ export async function apiAskAgnesCopilot(question: string, userRole: string = 's
   };
 }
 
+// 17. Unlimited Free Baileys WhatsApp Gateway Status & Pairing Helpers
+export async function apiGetWhatsAppGatewayStatus() {
+  try {
+    const res = await fetch(`${BASE_URL}/api/whatsapp/status`);
+    if (res.ok) return await res.json();
+  } catch (e) {}
+  return { success: false, connected: false, status: 'disconnected', unlimited: true };
+}
+
+export async function apiRequestWhatsAppPairingCode(phone: string) {
+  try {
+    const res = await fetch(`${BASE_URL}/api/whatsapp/pair`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone }),
+    });
+    return await res.json();
+  } catch (err: any) {
+    return { success: false, error: err.message || 'Backend unreachable for pairing.' };
+  }
+}
+
+export async function apiLogoutWhatsAppGateway() {
+  try {
+    const res = await fetch(`${BASE_URL}/api/whatsapp/logout`, { method: 'POST' });
+    return await res.json();
+  } catch (err: any) {
+    return { success: false, error: err.message };
+  }
+}
+
 

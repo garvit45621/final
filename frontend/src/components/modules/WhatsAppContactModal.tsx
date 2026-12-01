@@ -23,7 +23,10 @@ import {
   formatDisplayPhone,
   sendTestWhatsAppAlert,
   getSavedStudentProfile,
-  setSavedStudentProfile
+  setSavedStudentProfile,
+  apiGetWhatsAppGatewayStatus,
+  apiRequestWhatsAppPairingCode,
+  apiLogoutWhatsAppGateway
 } from '../../api/client';
 
 interface WhatsAppContactModalProps {
@@ -49,6 +52,12 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({
   const [testStatus, setTestStatus] = useState<{ success: boolean; message: string } | null>(null);
   const [saveSuccess, setSaveSuccess] = useState<boolean>(false);
   const [showPreview, setShowPreview] = useState<boolean>(true);
+  const [gatewayStatus, setGatewayStatus] = useState<any | null>(null);
+  const [showSenderSetup, setShowSenderSetup] = useState<boolean>(false);
+  const [senderPhone, setSenderPhone] = useState<string>('');
+  const [pairingCode, setPairingCode] = useState<string | null>(null);
+  const [isPairing, setIsPairing] = useState<boolean>(false);
+  const [pairingError, setPairingError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -65,8 +74,42 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({
       }
       setTestStatus(null);
       setSaveSuccess(false);
+      apiGetWhatsAppGatewayStatus().then((st) => {
+        setGatewayStatus(st);
+        if (st?.pairingCode) setPairingCode(st.pairingCode);
+      });
     }
   }, [isOpen, initialName, initialId]);
+
+  useEffect(() => {
+    if (!isOpen || !pairingCode || gatewayStatus?.connected) return;
+    const interval = setInterval(() => {
+      apiGetWhatsAppGatewayStatus().then((st) => {
+        setGatewayStatus(st);
+        if (st?.connected) {
+          setPairingCode(null);
+        }
+      });
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [isOpen, pairingCode, gatewayStatus?.connected]);
+
+  const handleRequestPairing = async () => {
+    const digits = senderPhone.replace(/[^0-9]/g, '');
+    if (digits.length < 10) {
+      setPairingError('Enter your 10-digit sender WhatsApp number.');
+      return;
+    }
+    setIsPairing(true);
+    setPairingError(null);
+    const res = await apiRequestWhatsAppPairingCode(digits);
+    if (res?.success && res?.pairingCode) {
+      setPairingCode(res.pairingCode);
+    } else {
+      setPairingError(res?.error || 'Could not generate pairing code.');
+    }
+    setIsPairing(false);
+  };
 
   const getFullCleanNumber = () => {
     const raw = `${countryCode}${phoneNumber}`.replace(/[^0-9]/g, '');
@@ -182,10 +225,10 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({
               <div>
                 <div className="flex items-center gap-2">
                   <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-100 text-emerald-800 uppercase tracking-wider border border-emerald-200">
-                    Green API Official Gateway
+                    {gatewayStatus?.connected ? 'Unlimited Free Gateway' : 'Suraksha WhatsApp Gateway'}
                   </span>
                   <span className="flex items-center gap-1 text-[10px] text-emerald-600 font-bold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Live
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> {gatewayStatus?.connected ? 'Unlimited Active' : 'Live'}
                   </span>
                 </div>
                 <h3 className="font-sans font-extrabold text-xl sm:text-2xl text-espresso-900 tracking-tight mt-0.5">
@@ -339,7 +382,7 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({
                 Formatted: <strong className="font-mono text-emerald-800 font-bold">{phoneNumber ? formatDisplayPhone(getFullCleanNumber(), false) : 'Enter 10-digit WhatsApp number'}</strong>
               </span>
               <span className="text-[10px] text-espresso-500 font-medium">
-                Green API Verified Dispatch Gateway
+                {gatewayStatus?.connected ? 'Unlimited Free Delivery Active' : 'Instant SOS WhatsApp Dispatch'}
               </span>
             </div>
           </div>
@@ -363,7 +406,7 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({
             {showPreview && (
               <div className="p-3 bg-[#0B141A] text-sand-100 font-mono text-[11px] space-y-2 border-t border-sand-200 animate-in fade-in">
                 <div className="text-emerald-400 font-bold text-[10px] uppercase tracking-wider flex items-center justify-between">
-                  <span>Green API Broadcast Preview</span>
+                  <span>Suraksha Broadcast Preview</span>
                   <span className="text-sand-400 font-normal">Real-time variables</span>
                 </div>
                 <div className="bg-[#1F2C34] p-3 rounded-xl border border-white/10 space-y-1.5 leading-relaxed text-sand-200 text-[10px]">
@@ -380,8 +423,92 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({
                   <p><strong className="text-white">Distress Location:</strong> Campus Yelahanka Gate 2</p>
                   <p><strong className="text-white">Help Dispatched:</strong> QRT Base #1 (ETA 90s)</p>
                   <p className="text-teal-300"><strong className="text-white">GPS Live Map:</strong> https://maps.google.com/?q=13.1332,77.5670</p>
-                  <div className="text-right text-[9px] text-sand-400 pt-1">Auto-dispatched via Green API • Delivered ✓✓</div>
+                  <div className="text-right text-[9px] text-sand-400 pt-1">Auto-dispatched via Suraksha Gateway • Delivered ✓✓</div>
                 </div>
+              </div>
+            )}
+          </div>
+
+          {/* Unlimited Free Sender Pairing Setup (No QR • 8-Digit Phone Code) */}
+          <div className="border border-emerald-200 rounded-2xl overflow-hidden bg-emerald-50/40">
+            <button
+              type="button"
+              onClick={() => setShowSenderSetup((v) => !v)}
+              className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-bold text-emerald-900 hover:bg-emerald-50 transition-colors cursor-pointer"
+            >
+              <span className="flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                <span>
+                  {gatewayStatus?.connected
+                    ? `Unlimited Free Sender Linked (+${gatewayStatus.senderPhone})`
+                    : 'Admin: Link Unlimited Free Sender (No QR • Phone Code)'}
+                </span>
+              </span>
+              <span className="text-[11px] font-semibold underline text-emerald-700">
+                {showSenderSetup ? 'Hide' : gatewayStatus?.connected ? 'Manage' : 'Pair Now'}
+              </span>
+            </button>
+
+            {showSenderSetup && (
+              <div className="p-3.5 border-t border-emerald-200 bg-white space-y-2.5 text-xs">
+                {gatewayStatus?.connected ? (
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-emerald-800 font-semibold">
+                      Unlimited free WhatsApp sending active via <strong>+{gatewayStatus.senderPhone}</strong> (zero 3-number limit).
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await apiLogoutWhatsAppGateway();
+                        setGatewayStatus({ connected: false, status: 'disconnected' });
+                        setPairingCode(null);
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-crimson-50 text-crimson-700 border border-crimson-200 font-bold text-[11px] hover:bg-crimson-100 cursor-pointer shrink-0"
+                    >
+                      Unlink
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-[11px] text-espresso-600 leading-snug">
+                      Link one campus/admin WhatsApp phone once using an <strong>8-digit pairing code</strong> (no QR scan). Any student can then enter their phone number above with zero limits.
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="tel"
+                        value={senderPhone}
+                        onChange={(e) => setSenderPhone(e.target.value.replace(/[^0-9]/g, ''))}
+                        placeholder="Enter 10-digit admin sender number"
+                        className="flex-1 px-3 py-2 rounded-xl border border-sand-300 bg-sand-50 font-mono text-xs font-bold text-espresso-900 focus:outline-none focus:border-emerald-500"
+                        maxLength={12}
+                      />
+                      <button
+                        type="button"
+                        onClick={handleRequestPairing}
+                        disabled={isPairing}
+                        className="px-3.5 py-2 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-white font-bold text-[11px] cursor-pointer disabled:opacity-50 shrink-0"
+                      >
+                        {isPairing ? 'Generating...' : 'Get 8-Digit Code'}
+                      </button>
+                    </div>
+                    {pairingError && (
+                      <div className="text-[11px] text-crimson-700 font-semibold">{pairingError}</div>
+                    )}
+                    {pairingCode && (
+                      <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 space-y-1.5 text-center">
+                        <div className="text-[10px] font-bold uppercase text-emerald-800">
+                          Enter this 8-Character Code on Your Phone
+                        </div>
+                        <div className="text-xl font-mono font-black tracking-widest text-emerald-950 select-all">
+                          {pairingCode}
+                        </div>
+                        <div className="text-[10px] text-espresso-700">
+                          WhatsApp → <strong>Linked Devices</strong> → <strong>Link a Device</strong> → <strong>Link with phone number instead</strong>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             )}
           </div>

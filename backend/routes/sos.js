@@ -2,6 +2,7 @@ import express from 'express';
 import db from '../db.js';
 import twilio from 'twilio';
 import { deterministicPhysicalRescueSolver, DEFAULT_QRT_UNITS } from '../services/agnesService.js';
+import { isBaileysConnected, sendUnlimitedWhatsApp } from '../services/whatsappBaileysService.js';
 
 const router = express.Router();
 
@@ -19,16 +20,33 @@ function getTwilioClient() {
   return null;
 }
 
-// Helper for Green API WhatsApp Dispatch
+// Unified WhatsApp Dispatch (Priority 1: Unlimited Free Baileys Gateway; Fallback: Green API)
 async function sendGreenApiWhatsApp(messageBody, targetPhone) {
-  const idInstance = process.env.GREENAPI_ID_INSTANCE;
-  const apiTokenInstance = process.env.GREENAPI_API_TOKEN_INSTANCE;
-  if (!idInstance || !apiTokenInstance) return null;
-
-  let phoneClean = (targetPhone || process.env.GREENAPI_PHONE || '').replace(/[^0-9]/g, '');
-  if (!phoneClean) {
+  const effectiveTarget = targetPhone || process.env.GREENAPI_PHONE || '';
+  if (!effectiveTarget.replace(/[^0-9]/g, '')) {
     return { success: false, error: 'No recipient WhatsApp number configured.' };
   }
+
+  // 1. Prefer Unlimited Free Baileys Gateway when linked
+  if (isBaileysConnected()) {
+    const baileysRes = await sendUnlimitedWhatsApp(effectiveTarget, messageBody);
+    if (baileysRes.success) {
+      return baileysRes;
+    }
+    console.warn('[BAILEYS FALLBACK WARNING]', baileysRes.error);
+  }
+
+  // 2. Fallback to Green API if credentials are configured
+  const idInstance = process.env.GREENAPI_ID_INSTANCE;
+  const apiTokenInstance = process.env.GREENAPI_API_TOKEN_INSTANCE;
+  if (!idInstance || !apiTokenInstance) {
+    return {
+      success: false,
+      error: 'Sender WhatsApp gateway not linked yet. Click "Link Unlimited Free Sender (Phone Code)" inside the WhatsApp modal once.',
+    };
+  }
+
+  let phoneClean = effectiveTarget.replace(/[^0-9]/g, '');
   if (phoneClean.length === 10) {
     phoneClean = '91' + phoneClean;
   }
@@ -46,7 +64,7 @@ async function sendGreenApiWhatsApp(messageBody, targetPhone) {
     });
     const data = await response.json();
     if (data && data.idMessage) {
-      return { success: true, idMessage: data.idMessage };
+      return { success: true, idMessage: data.idMessage, provider: 'green_api' };
     }
     return { success: false, error: JSON.stringify(data) };
   } catch (err) {
