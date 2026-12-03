@@ -23,7 +23,13 @@ const QUICK_QUESTIONS = [
 ];
 
 export const AskAgnesCopilot: React.FC<AskAgnesCopilotProps> = ({ userRole }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('copilot') === 'open';
+    } catch (e) {
+      return false;
+    }
+  });
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([

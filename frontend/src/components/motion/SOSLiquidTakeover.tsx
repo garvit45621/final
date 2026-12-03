@@ -18,25 +18,50 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
   const [liveCoords, setLiveCoords] = useState<{ lat: number; lng: number }>({ lat: 13.1332, lng: 77.5670 });
   const [liveTransitText, setLiveTransitText] = useState<string>('Calculating live transit route...');
   const [agnesSafeHaven, setAgnesSafeHaven] = useState<string>('Evacuate towards Solar Blue-Light Emergency Station #01 (160 lm)');
+  const [waStatusText, setWaStatusText] = useState<string>('Dispatching alert...');
+  const [waFailed, setWaFailed] = useState<boolean>(false);
 
-  // Instantly trigger Green API WhatsApp SOS dispatch on overlay open
+  // Instantly trigger WhatsApp SOS dispatch on overlay open
   useEffect(() => {
     if (isOpen) {
       setIsTriggered(true);
       setCountdown(0);
+      setWaFailed(false);
 
       // Instant dispatch to backend with saved user WhatsApp number
       const targetPhone = getSavedWhatsAppNumber();
+      if (!targetPhone) {
+        setWaStatusText('No WhatsApp number saved (using server default)');
+      } else {
+        setWaStatusText(`Dispatching to ${formatDisplayPhone(targetPhone)}...`);
+      }
+
       apiTriggerSOS({
         latitude: liveCoords.lat,
         longitude: liveCoords.lng,
-        location_name: liveLocationText,
-        transit_distance: liveTransitText,
+        location_name: liveLocationText === 'Acquiring live GPS coordinates...' ? 'Campus Yelahanka Gate 2' : liveLocationText,
+        transit_distance: liveTransitText === 'Calculating live transit route...' ? '420m (ETA 90s)' : liveTransitText,
         target_phone: targetPhone,
         help_origin_location: 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
       }).then((res) => {
         if (res?.agnesGuidance?.action) {
           setAgnesSafeHaven(res.agnesGuidance.action);
+        }
+        const waMsg = res?.dispatchAlerts?.whatsapp || '';
+        const recipient = res?.dispatchAlerts?.recipient || targetPhone;
+        if (waMsg.startsWith('SENT')) {
+          setWaFailed(false);
+          setWaStatusText(`Delivered ✓ to ${formatDisplayPhone(recipient)}`);
+        } else if (res?.deduplicated) {
+          setWaFailed(false);
+          setWaStatusText(`Alert Active for ${formatDisplayPhone(targetPhone)}`);
+        } else if (waMsg.startsWith('FAILED') || waMsg === 'SKIPPED') {
+          setWaFailed(true);
+          if (waMsg.includes('CORRESPONDENTS_QUOTE_EXCEEDED') || waMsg.includes('quota')) {
+            setWaStatusText(`Blocked by Green API 3-number limit for ${formatDisplayPhone(recipient)} — link Baileys or tap WhatsApp below`);
+          } else {
+            setWaStatusText(waMsg.replace('FAILED (Green API): ', '').slice(0, 90) || 'Gateway not linked yet');
+          }
         }
       });
 
@@ -164,12 +189,26 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
                   <span className="text-white/70">Assigned Responder:</span>
                   <span className="font-semibold text-white">Officer Vikram S. (QRT Alpha)</span>
                 </div>
-                <div className="flex items-center justify-between text-xs border-b border-white/15 pb-3">
-                  <span className="text-white/70">WhatsApp Emergency Broadcast:</span>
-                  <span className="font-mono font-bold text-emerald-300 flex items-center gap-1.5">
-                    <MessageSquare className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                    Sent to {formatDisplayPhone(getSavedWhatsAppNumber())}
-                  </span>
+                <div className="flex items-center justify-between gap-3 text-xs border-b border-white/15 pb-3">
+                  <span className="text-white/70 shrink-0">WhatsApp Emergency Broadcast:</span>
+                  <div className="text-right space-y-1">
+                    <span className={`font-mono font-bold flex items-center justify-end gap-1.5 ${waFailed ? 'text-amber-300' : 'text-emerald-300'}`}>
+                      <MessageSquare className={`w-3.5 h-3.5 shrink-0 ${waFailed ? 'text-amber-400' : 'text-emerald-400'}`} />
+                      {waStatusText}
+                    </span>
+                    {waFailed && getSavedWhatsAppNumber() && (
+                      <a
+                        href={`https://wa.me/${getSavedWhatsAppNumber()}?text=${encodeURIComponent(
+                          `🚨 SURAKSHA EMERGENCY SOS 🚨\nLocation: ${liveLocationText}\nMap: https://maps.google.com/?q=${liveCoords.lat},${liveCoords.lng}\nAgnes Safe Haven: ${agnesSafeHaven}`
+                        )}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-block px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-[10px] underline"
+                      >
+                        Send via WhatsApp App Now →
+                      </a>
+                    )}
+                  </div>
                 </div>
                 <div className="flex items-start justify-between gap-3 text-xs border-b border-white/15 pb-3">
                   <span className="text-amber-200 flex items-center gap-1 shrink-0 font-bold">

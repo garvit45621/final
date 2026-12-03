@@ -132,6 +132,11 @@ export const WhatsAppContactModal: React.FC<WhatsAppContactModalProps> = ({
     const trimmedName = studentName.trim() || 'Aanya Sharma';
     const trimmedId = studentId.trim() || 'BMS-2026-8941';
 
+    // Also persist profile & number immediately so SOS uses this number even before closing
+    setSavedStudentProfile(trimmedName, trimmedId);
+    const saved = setSavedWhatsAppNumber(fullPhone);
+    if (onSaved) onSaved(saved, trimmedName, trimmedId);
+
     setIsSendingTest(true);
     setTestStatus(null);
 
