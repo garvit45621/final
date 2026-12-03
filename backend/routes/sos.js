@@ -113,11 +113,11 @@ router.post('/trigger', async (req, res) => {
 
   const targetUserId = user_id || 'SURAKSHA-2026-8941';
 
-  // Deduplicate triggers from the same user within the last 15 seconds
+  // Deduplicate rapid double-taps from the same user within 4 seconds (using epoch math to avoid ISO 'T' vs ' ' string bug)
   try {
     const recent = db
       .prepare(
-        "SELECT * FROM sos_alerts WHERE user_id = ? AND status = 'ACTIVE_DISPATCH' AND created_at >= datetime('now', '-15 seconds') ORDER BY created_at DESC LIMIT 1"
+        "SELECT * FROM sos_alerts WHERE user_id = ? AND status = 'ACTIVE_DISPATCH' AND CAST(strftime('%s', created_at) AS INTEGER) >= (CAST(strftime('%s', 'now') AS INTEGER) - 4) ORDER BY created_at DESC LIMIT 1"
       )
       .get(targetUserId);
 
@@ -126,7 +126,7 @@ router.post('/trigger', async (req, res) => {
         success: true,
         deduplicated: true,
         sosAlert: recent,
-        message: 'Duplicate SOS trigger within 15s window merged.',
+        message: 'Duplicate SOS trigger within 4s window merged.',
       });
     }
   } catch (dedupErr) {
