@@ -4,9 +4,12 @@ export type ShakeSensitivity = 'high' | 'medium' | 'low';
 
 interface ShakeSOSContextValue {
   isSupported: boolean;
+  isSecureContext: boolean;
   requiresPermission: boolean;
   permissionState: 'prompt' | 'granted' | 'denied' | 'unsupported';
   enabled: boolean;
+  sensorActive: boolean;
+  liveReading: number;
   shakeCount: number;
   requiredShakes: number;
   sensitivity: ShakeSensitivity;
@@ -21,13 +24,14 @@ interface ShakeSOSContextValue {
 
 const REQUIRED_SHAKES = 3;
 const SHAKE_WINDOW_MS = 1800;
-const INTER_SHAKE_DEBOUNCE_MS = 220;
+const INTER_SHAKE_DEBOUNCE_MS = 180;
 const TRIGGER_COOLDOWN_MS = 10000;
 
+// Calibrated thresholds for combined gravity-delta + linear-acceleration metric
 const SENSITIVITY_THRESHOLD: Record<ShakeSensitivity, number> = {
-  high: 12.5,
-  medium: 16.5,
-  low: 21.5,
+  high: 11,
+  medium: 15,
+  low: 21,
 };
 
 const STORAGE_ENABLED_KEY = 'suraksha_shake_sos_enabled';
@@ -42,16 +46,18 @@ interface ShakeSOSProviderProps {
 
 export const ShakeSOSProvider: React.FC<ShakeSOSProviderProps> = ({ children, onShakeSOS }) => {
   const isSupported = typeof window !== 'undefined' && 'DeviceMotionEvent' in window;
+  const isSecureContext = typeof window !== 'undefined' ? window.isSecureContext : true;
   const requiresPermission =
     isSupported && typeof (window.DeviceMotionEvent as any)?.requestPermission === 'function';
 
   const [enabled, setEnabled] = useState<boolean>(() => {
+    // On iOS 13+, requestPermission() resets every page load, so never auto-mark active before user tap
+    if (!isSupported || requiresPermission) return false;
     try {
       const saved = localStorage.getItem(STORAGE_ENABLED_KEY);
       if (saved !== null) return saved === 'true';
     } catch {}
-    // Auto-enable on browsers that don't require iOS explicit motion permission gesture
-    return isSupported && !requiresPermission;
+    return true;
   });
 
   const [permissionState, setPermissionState] = useState<'prompt' | 'granted' | 'denied' | 'unsupported'>(() => {
@@ -67,18 +73,32 @@ export const ShakeSOSProvider: React.FC<ShakeSOSProviderProps> = ({ children, on
     return 'medium';
   });
 
+  const [sensorActive, setSensorActive] = useState<boolean>(false);
+  const [liveReading, setLiveReading] = useState<number>(0);
   const [shakeCount, setShakeCount] = useState<number>(0);
   const [lastIntensity, setLastIntensity] = useState<number>(0);
   const [lastTriggeredAt, setLastTriggeredAt] = useState<number | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(() => {
+    if (typeof window !== 'undefined' && !window.isSecureContext) {
+      return 'HTTPS required on mobile phones for shake sensors (http:// LAN blocks accelerometer access).';
+    }
+    return null;
+  });
 
   const onShakeSOSRef = useRef(onShakeSOS);
   onShakeSOSRef.current = onShakeSOS;
 
-  const gravityRef = useRef<{ x: number; y: number; z: number }>({ x: 0, y: 0, z: 0 });
+  const lastGravRef = useRef<{ x: number; y: number; z: number; initialized: boolean }>({
+    x: 0,
+    y: 0,
+    z: 0,
+    initialized: false,
+  });
   const peaksRef = useRef<number[]>([]);
   const lastPeakAtRef = useRef<number>(0);
   const lastTriggerAtRef = useRef<number>(0);
+  const lastUiSyncRef = useRef<number>(0);
+  const sensorActiveRef = useRef<boolean>(false);
   const decayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const simTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -122,7 +142,6 @@ export const ShakeSOSProvider: React.FC<ShakeSOSProviderProps> = ({ children, on
       lastPeakAtRef.current = now;
       setLastIntensity(Math.round(intensity * 10) / 10);
 
-      // Keep only shake peaks within the rolling window
       const recent = peaksRef.current.filter((ts) => now - ts <= SHAKE_WINDOW_MS);
       recent.push(now);
       peaksRef.current = recent;
@@ -146,10 +165,15 @@ export const ShakeSOSProvider: React.FC<ShakeSOSProviderProps> = ({ children, on
   );
 
   const enableShakeSOS = useCallback(async () => {
-    setErrorMsg(null);
+    if (!isSecureContext) {
+      setErrorMsg('HTTPS required on mobile phones: open Suraksha over HTTPS (e.g. Vercel or ngrok HTTPS) instead of http://.');
+    } else {
+      setErrorMsg(null);
+    }
+
     if (!isSupported) {
       setPermissionState('unsupported');
-      setErrorMsg('Motion sensors are not available on this device/browser.');
+      setErrorMsg('Motion sensors are not supported on this browser.');
       return false;
     }
 
@@ -159,29 +183,32 @@ export const ShakeSOSProvider: React.FC<ShakeSOSProviderProps> = ({ children, on
         if (response !== 'granted') {
           setPermissionState('denied');
           setEnabled(false);
-          setErrorMsg('Motion sensor access denied. Allow Motion & Orientation Access in Safari settings.');
+          setErrorMsg('Motion sensor permission denied. Enable Motion & Orientation Access in Safari Settings.');
           return false;
         }
         setPermissionState('granted');
       } catch (err: any) {
         setPermissionState('denied');
         setEnabled(false);
-        setErrorMsg(err?.message || 'Unable to request iOS motion permission.');
+        setErrorMsg(err?.message || 'Unable to request iOS motion permission. Ensure HTTPS is active.');
         return false;
       }
     } else {
       setPermissionState('granted');
     }
 
+    lastGravRef.current.initialized = false;
     setEnabled(true);
     try {
       localStorage.setItem(STORAGE_ENABLED_KEY, 'true');
     } catch {}
     return true;
-  }, [isSupported, requiresPermission]);
+  }, [isSupported, isSecureContext, requiresPermission]);
 
   const disableShakeSOS = useCallback(() => {
     setEnabled(false);
+    setSensorActive(false);
+    sensorActiveRef.current = false;
     peaksRef.current = [];
     setShakeCount(0);
     try {
@@ -192,7 +219,6 @@ export const ShakeSOSProvider: React.FC<ShakeSOSProviderProps> = ({ children, on
   const simulateMultiShake = useCallback(() => {
     simTimersRef.current.forEach((t) => clearTimeout(t));
     simTimersRef.current = [];
-    // Bypass 10s cooldown when user explicitly clicks Simulate for immediate testing
     lastTriggerAtRef.current = 0;
     lastPeakAtRef.current = 0;
     peaksRef.current = [];
@@ -212,45 +238,48 @@ export const ShakeSOSProvider: React.FC<ShakeSOSProviderProps> = ({ children, on
     const threshold = SENSITIVITY_THRESHOLD[sensitivity];
 
     const handleDeviceMotion = (event: DeviceMotionEvent) => {
-      let lx = 0;
-      let ly = 0;
-      let lz = 0;
+      let gravityDelta = 0;
+      let linearMag = 0;
+      let hasData = false;
 
-      if (
-        event.acceleration &&
-        event.acceleration.x !== null &&
-        event.acceleration.y !== null &&
-        event.acceleration.z !== null
-      ) {
-        lx = event.acceleration.x;
-        ly = event.acceleration.y;
-        lz = event.acceleration.z;
-      } else if (
-        event.accelerationIncludingGravity &&
-        event.accelerationIncludingGravity.x !== null &&
-        event.accelerationIncludingGravity.y !== null &&
-        event.accelerationIncludingGravity.z !== null
-      ) {
-        // Low-pass filter isolates gravity so static tilting never counts as shaking
-        const alpha = 0.8;
-        const rawX = event.accelerationIncludingGravity.x;
-        const rawY = event.accelerationIncludingGravity.y;
-        const rawZ = event.accelerationIncludingGravity.z;
-
-        gravityRef.current.x = alpha * gravityRef.current.x + (1 - alpha) * rawX;
-        gravityRef.current.y = alpha * gravityRef.current.y + (1 - alpha) * rawY;
-        gravityRef.current.z = alpha * gravityRef.current.z + (1 - alpha) * rawZ;
-
-        lx = rawX - gravityRef.current.x;
-        ly = rawY - gravityRef.current.y;
-        lz = rawZ - gravityRef.current.z;
-      } else {
-        return;
+      // 1. Prefer accelerationIncludingGravity frame delta (reliable on all Android & iOS phones, avoids zeroed linear sensor bug)
+      const grav = event.accelerationIncludingGravity;
+      if (grav && grav.x !== null && grav.y !== null && grav.z !== null) {
+        hasData = true;
+        if (lastGravRef.current.initialized) {
+          gravityDelta =
+            Math.abs(grav.x - lastGravRef.current.x) +
+            Math.abs(grav.y - lastGravRef.current.y) +
+            Math.abs(grav.z - lastGravRef.current.z);
+        }
+        lastGravRef.current = { x: grav.x, y: grav.y, z: grav.z, initialized: true };
       }
 
-      const magnitude = Math.sqrt(lx * lx + ly * ly + lz * lz);
-      if (magnitude >= threshold) {
-        registerShakePulse(magnitude, 'Shake SOS (3x Motion)');
+      // 2. Also incorporate linear acceleration if hardware provides non-null values
+      const lin = event.acceleration;
+      if (lin && lin.x !== null && lin.y !== null && lin.z !== null) {
+        hasData = true;
+        linearMag = Math.sqrt(lin.x * lin.x + lin.y * lin.y + lin.z * lin.z);
+      }
+
+      if (!hasData) return;
+
+      const effectiveMetric = Math.max(gravityDelta, linearMag);
+      const now = Date.now();
+
+      if (!sensorActiveRef.current) {
+        sensorActiveRef.current = true;
+        setSensorActive(true);
+      }
+
+      // Throttle live sensor readout updates for UI (~5Hz)
+      if (now - lastUiSyncRef.current > 200) {
+        lastUiSyncRef.current = now;
+        setLiveReading(Math.round(effectiveMetric * 10) / 10);
+      }
+
+      if (effectiveMetric >= threshold) {
+        registerShakePulse(effectiveMetric, 'Shake SOS (3x Motion)');
       }
     };
 
@@ -271,9 +300,12 @@ export const ShakeSOSProvider: React.FC<ShakeSOSProviderProps> = ({ children, on
     <ShakeSOSContext.Provider
       value={{
         isSupported,
+        isSecureContext,
         requiresPermission,
         permissionState,
         enabled,
+        sensorActive,
+        liveReading,
         shakeCount,
         requiredShakes: REQUIRED_SHAKES,
         sensitivity,
