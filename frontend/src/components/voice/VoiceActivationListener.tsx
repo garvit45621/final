@@ -15,13 +15,36 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
   const [acousticTriage, setAcousticTriage] = useState<any | null>(null);
   const recognitionRef = useRef<any>(null);
   const lastTriggerTimeRef = useRef<number>(0);
+  const lastSpikeTriageRef = useRef<number>(0);
+  const triageTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const rafIdRef = useRef<number | null>(null);
   const liveVolumeRef = useRef<number>(45);
   const recentPeakVolumeRef = useRef<number>(45);
 
+  const publishAcousticTriage = (triage: any) => {
+    if (!triage) return;
+    setAcousticTriage(triage);
+    try {
+      sessionStorage.setItem(
+        'suraksha_latest_acoustic_triage',
+        JSON.stringify({ timestamp: Date.now(), triage })
+      );
+      window.dispatchEvent(new CustomEvent('suraksha-acoustic-triage', { detail: triage }));
+    } catch {}
+    if (triageTimerRef.current) clearTimeout(triageTimerRef.current);
+    triageTimerRef.current = setTimeout(() => setAcousticTriage(null), 15000);
+  };
+
   const startVolumeMeter = (stream: MediaStream) => {
     try {
+      if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        audioCtxRef.current.close().catch(() => {});
+      }
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
       const audioCtx = new AudioCtx();
+      audioCtxRef.current = audioCtx;
       const analyser = audioCtx.createAnalyser();
       const source = audioCtx.createMediaStreamSource(stream);
       source.connect(analyser);
@@ -33,7 +56,7 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
         analyser.getByteFrequencyData(data);
         const sum = data.reduce((acc, v) => acc + v, 0);
         const avg = sum / data.length;
-        // True acoustic RMS decibel estimation: 35 dB (quiet) to 95 dB (loud scream)
+        // True acoustic RMS decibel estimation: 35 dB (quiet) to 100 dB (loud scream)
         const currentDb = Math.min(100, Math.round(35 + (avg / 255) * 65));
         liveVolumeRef.current = currentDb;
 
@@ -44,7 +67,21 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
           recentPeakVolumeRef.current = Math.max(currentDb, recentPeakVolumeRef.current * 0.96);
         }
 
-        requestAnimationFrame(loop);
+        // Auto-run Agnes Acoustic Triage on sustained extreme acoustic spikes (>= 84 dB)
+        const now = Date.now();
+        if (currentDb >= 84 && now - lastSpikeTriageRef.current > 12000) {
+          lastSpikeTriageRef.current = now;
+          apiAcousticThreatTriage({
+            audioTranscript: 'Sudden high-decibel acoustic distress spike detected',
+            soundEventDescription: `Live microphone RMS peak: ${currentDb} dB`,
+            decibelSpike: currentDb,
+            durationSeconds: 3,
+          }).then((res) => {
+            if (res?.triage) publishAcousticTriage(res.triage);
+          }).catch(() => {});
+        }
+
+        rafIdRef.current = requestAnimationFrame(loop);
       };
       loop();
     } catch (e) {
@@ -150,8 +187,7 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
               durationSeconds: 3,
             }).then((triageRes) => {
               if (triageRes?.triage) {
-                setAcousticTriage(triageRes.triage);
-                setTimeout(() => setAcousticTriage(null), 10000);
+                publishAcousticTriage(triageRes.triage);
               }
             }).catch(() => {});
 
@@ -242,6 +278,11 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
     return () => {
       window.removeEventListener('click', handleFirstClick);
       window.removeEventListener('touchstart', handleFirstClick);
+      if (triageTimerRef.current) clearTimeout(triageTimerRef.current);
+      if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        audioCtxRef.current.close().catch(() => {});
+      }
       if (recognitionRef.current) {
         try {
           recognitionRef.current.stop();
@@ -276,7 +317,7 @@ export const VoiceActivationListener: React.FC<VoiceActivationListenerProps> = (
   if (!isSupported) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 animate-in fade-in slide-in-from-bottom-4 pointer-events-auto flex flex-col items-end gap-2">
+    <div className={`fixed bottom-4 right-4 ${acousticTriage ? 'z-[60]' : 'z-40'} animate-in fade-in slide-in-from-bottom-4 pointer-events-auto flex flex-col items-end gap-2`}>
       {/* Agnes Acoustic Threat Triage Popover Banner */}
       {acousticTriage && (
         <div

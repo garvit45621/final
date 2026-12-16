@@ -20,6 +20,7 @@ import { WhatsAppContactModal } from './components/modules/WhatsAppContactModal'
 import { AskAgnesCopilot } from './components/modules/AskAgnesCopilot';
 import { getSavedWhatsAppNumber, formatDisplayPhone, isCustomWhatsAppNumberSet } from './api/client';
 import { LanguageProvider, useLanguage, Language } from './context/LanguageContext';
+import { ShakeSOSProvider } from './context/ShakeSOSContext';
 
 export type NavTab =
   | 'hub'
@@ -67,6 +68,15 @@ function MainAppContent() {
 
   // Modals & Takeovers
   const [sosOpen, setSosOpen] = useState(false);
+
+  // Listen for global multi-shake motion SOS triggers across all pages
+  useEffect(() => {
+    const handleShakeSOS = () => {
+      setSosOpen(true);
+    };
+    window.addEventListener('suraksha-shake-sos', handleShakeSOS);
+    return () => window.removeEventListener('suraksha-shake-sos', handleShakeSOS);
+  }, []);
   const [notifOpen, setNotifOpen] = useState(false);
   const [whatsappModalOpen, setWhatsappModalOpen] = useState<boolean>(() => {
     try {
@@ -359,11 +369,11 @@ function MainAppContent() {
         <>
           {/* Entry Safety Permission Onboarding Modal */}
           <CampusSafetyPermissionModal />
-
-          {/* Full-Bleed SOS Takeover Modal */}
-          <SOSLiquidTakeover isOpen={sosOpen} onClose={() => setSosOpen(false)} />
         </>
       )}
+
+      {/* Full-Bleed SOS Takeover Modal (1-Touch Panic, Voice SOS, or 3x Shake SOS) */}
+      <SOSLiquidTakeover isOpen={sosOpen} onClose={() => setSosOpen(false)} />
 
       {/* Real-time Notification Drawer */}
       <NotificationDrawer isOpen={notifOpen} onClose={() => setNotifOpen(false)} />
@@ -390,7 +400,9 @@ function MainAppContent() {
 export default function App() {
   return (
     <LanguageProvider>
-      <MainAppContent />
+      <ShakeSOSProvider onShakeSOS={() => window.dispatchEvent(new CustomEvent('suraksha-shake-sos'))}>
+        <MainAppContent />
+      </ShakeSOSProvider>
     </LanguageProvider>
   );
 }

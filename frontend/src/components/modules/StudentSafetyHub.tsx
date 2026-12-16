@@ -5,6 +5,7 @@ import { TiltCard } from '../motion/TiltCard';
 import { CampusSafetyMapCanvas } from '../canvas/CampusSafetyMapCanvas';
 import { useLanguage } from '../../context/LanguageContext';
 import { VoiceSOSTrigger } from '../motion/VoiceSOSTrigger';
+import { ShakeSOSTrigger } from '../motion/ShakeSOSTrigger';
 import { AgnesSafeWalkCard } from './AgnesSafeWalkCard';
 
 interface StudentSafetyHubProps {
@@ -100,6 +101,9 @@ export const StudentSafetyHub: React.FC<StudentSafetyHubProps> = ({ onTriggerSOS
 
               {/* Hands-Free Voice SOS Trigger Control */}
               <VoiceSOSTrigger onTriggerSOS={onTriggerSOS} />
+
+              {/* Multi-Shake Motion SOS Control */}
+              <ShakeSOSTrigger />
             </div>
 
             <h1 className="font-serif text-2xl sm:text-4xl md:text-5xl font-bold text-espresso-900 leading-tight">

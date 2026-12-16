@@ -199,13 +199,15 @@ router.post('/trigger', async (req, res) => {
     const twilioSmsPromise = (async () => {
       const client = getTwilioClient();
       const fromPhone = process.env.TWILIO_PHONE_NUMBER;
-      if (client && fromPhone) {
+      const digitsOnly = String(recipientPhone || '').replace(/[^0-9]/g, '');
+      const formattedTo = digitsOnly.length === 10 ? `+91${digitsOnly}` : digitsOnly ? `+${digitsOnly}` : '';
+      if (client && fromPhone && formattedTo) {
         try {
           const smsBody = `SURAKSHA EMERGENCY SOS: Student ${alertRecord.user_name} (${alertRecord.user_id}) alert at ${alertRecord.location_name}. ${alertRecord.assigned_unit} dispatched. Agnes Safe Haven: ${safeHavenLine}. Map: https://maps.google.com/?q=${alertRecord.latitude},${alertRecord.longitude}`;
           const smsResult = await client.messages.create({
             body: smsBody,
             from: fromPhone,
-            to: recipientPhone.startsWith('+') ? recipientPhone : `+${recipientPhone}`,
+            to: formattedTo,
           });
           console.log('[TWILIO SMS SUCCESS]', smsResult.sid);
           return `SENT (SID: ${smsResult.sid})`;

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { AlertOctagon, PhoneCall, ShieldAlert, X, MapPin, Radio, CheckCircle2, Navigation, MessageSquare, Sparkles } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useLanguage } from '../../context/LanguageContext';
-import { apiTriggerSOS, reverseGeocodeLocation, calculateHaversineDistance, getSavedWhatsAppNumber, formatDisplayPhone } from '../../api/client';
+import { apiTriggerSOS, apiAcousticThreatTriage, calculateHaversineDistance, getSavedWhatsAppNumber, getSavedStudentProfile, formatDisplayPhone } from '../../api/client';
 
 interface SOSLiquidTakeoverProps {
   isOpen: boolean;
@@ -18,36 +18,93 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
   const [liveCoords, setLiveCoords] = useState<{ lat: number; lng: number }>({ lat: 13.1332, lng: 77.5670 });
   const [liveTransitText, setLiveTransitText] = useState<string>('Calculating live transit route...');
   const [agnesSafeHaven, setAgnesSafeHaven] = useState<string>('Evacuate towards Solar Blue-Light Emergency Station #01 (160 lm)');
+  const [acousticTriage, setAcousticTriage] = useState<any | null>(null);
+  const [triggerSource, setTriggerSource] = useState<string>('1-Touch Panic SOS');
   const [waStatusText, setWaStatusText] = useState<string>('Dispatching alert...');
   const [waFailed, setWaFailed] = useState<boolean>(false);
+  const [smsStatusText, setSmsStatusText] = useState<string>('Dispatching SMS...');
+  const [smsFailed, setSmsFailed] = useState<boolean>(false);
 
-  // Instantly trigger WhatsApp SOS dispatch on overlay open
+  // Sync live Agnes Acoustic Triage events from Voice Listeners
+  useEffect(() => {
+    const handleTriageEvent = (e: any) => {
+      if (e?.detail) setAcousticTriage(e.detail);
+    };
+    window.addEventListener('suraksha-acoustic-triage', handleTriageEvent);
+    return () => window.removeEventListener('suraksha-acoustic-triage', handleTriageEvent);
+  }, []);
+
+  // Instantly trigger WhatsApp & SMS SOS dispatch + Agnes Acoustic Triage on overlay open
   useEffect(() => {
     if (isOpen) {
       setIsTriggered(true);
       setCountdown(0);
       setWaFailed(false);
+      setSmsFailed(false);
 
-      // Instant dispatch to backend with saved user WhatsApp number
-      const targetPhone = getSavedWhatsAppNumber();
-      if (!targetPhone) {
-        setWaStatusText('No WhatsApp number saved (using server default)');
-      } else {
-        setWaStatusText(`Dispatching to ${formatDisplayPhone(targetPhone)}...`);
+      let sourceLabel = '1-Touch Panic SOS';
+      try {
+        const storedSource = sessionStorage.getItem('suraksha_sos_trigger_source');
+        if (storedSource) {
+          sourceLabel = storedSource;
+          sessionStorage.removeItem('suraksha_sos_trigger_source');
+        }
+      } catch {}
+      setTriggerSource(sourceLabel);
+
+      let cachedTriage: any = null;
+      try {
+        const raw = sessionStorage.getItem('suraksha_latest_acoustic_triage');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.triage && Date.now() - (parsed.timestamp || 0) < 20000) {
+            cachedTriage = parsed.triage;
+            setAcousticTriage(parsed.triage);
+          }
+        }
+      } catch {}
+
+      if (!cachedTriage) {
+        apiAcousticThreatTriage({
+          audioTranscript: 'Panic SOS activated — emergency threat classification',
+          soundEventDescription: 'Urgent SOS trigger telemetry capture',
+          decibelSpike: 82,
+          durationSeconds: 3,
+        }).then((tRes) => {
+          if (tRes?.triage) setAcousticTriage(tRes.triage);
+        }).catch(() => {});
       }
 
+      // Instant dispatch to backend with saved user WhatsApp/SMS number & profile
+      const targetPhone = getSavedWhatsAppNumber();
+      const studentProfile = getSavedStudentProfile();
+      if (!targetPhone) {
+        setWaStatusText('No phone number saved (using server default)');
+        setSmsStatusText('No phone number saved');
+      } else {
+        setWaStatusText(`Dispatching to ${formatDisplayPhone(targetPhone)}...`);
+        setSmsStatusText(`Sending SMS to ${formatDisplayPhone(targetPhone)}...`);
+      }
+
+      const baseLocation = liveLocationText === 'Acquiring live GPS coordinates...' ? 'Campus Yelahanka Gate 2' : liveLocationText;
+      const locationWithTrigger = sourceLabel !== '1-Touch Panic SOS' ? `${baseLocation} [${sourceLabel}]` : baseLocation;
+
       apiTriggerSOS({
+        user_id: studentProfile.id,
+        user_name: studentProfile.name,
         latitude: liveCoords.lat,
         longitude: liveCoords.lng,
-        location_name: liveLocationText === 'Acquiring live GPS coordinates...' ? 'Campus Yelahanka Gate 2' : liveLocationText,
+        location_name: locationWithTrigger,
         transit_distance: liveTransitText === 'Calculating live transit route...' ? '420m (ETA 90s)' : liveTransitText,
         target_phone: targetPhone,
         help_origin_location: 'QRT Command Base #1 - Main Gate (13.1310° N, 77.5650° E)',
+        agnes_context: cachedTriage ? `${cachedTriage.threat_level} (${cachedTriage.confidence_score}%)` : undefined,
       }).then((res) => {
         if (res?.agnesGuidance?.action) {
           setAgnesSafeHaven(res.agnesGuidance.action);
         }
         const waMsg = res?.dispatchAlerts?.whatsapp || '';
+        const smsMsg = res?.dispatchAlerts?.sms || '';
         const recipient = res?.dispatchAlerts?.recipient || targetPhone;
         if (waMsg.startsWith('SENT')) {
           setWaFailed(false);
@@ -62,6 +119,21 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
           } else {
             setWaStatusText(waMsg.replace('FAILED (Green API): ', '').slice(0, 90) || 'Gateway not linked yet');
           }
+        }
+
+        if (smsMsg.startsWith('SENT')) {
+          setSmsFailed(false);
+          setSmsStatusText(`SMS Delivered ✓ to ${formatDisplayPhone(recipient)}`);
+        } else if (res?.deduplicated) {
+          setSmsFailed(false);
+          setSmsStatusText(`SMS Alert Active for ${formatDisplayPhone(targetPhone)}`);
+        } else if (smsMsg.startsWith('FAILED') || smsMsg.startsWith('SKIPPED')) {
+          setSmsFailed(true);
+          setSmsStatusText(
+            smsMsg.includes('Missing Twilio')
+              ? 'Server Twilio SMS not configured — tap SMS App below'
+              : smsMsg.replace('FAILED: ', '').slice(0, 80)
+          );
         }
       });
 
@@ -167,6 +239,9 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
               </div>
 
               <h2 className="font-serif text-3xl md:text-4xl font-bold mb-2">Distress Signal Transmitted</h2>
+              <div className="mb-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold tracking-wide text-amber-100">
+                <Radio className="w-3.5 h-3.5 text-amber-300" /> Trigger Source: {triggerSource}
+              </div>
               <p className="text-sm text-white/90 mb-8 max-w-md">
                 Tactical QRT Unit #04 & POSH Safety Lead notified. Stay calm, stay in a safe location if possible.
               </p>
@@ -188,6 +263,25 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
                 <div className="flex items-center justify-between text-xs border-b border-white/15 pb-3">
                   <span className="text-white/70">Assigned Responder:</span>
                   <span className="font-semibold text-white">Officer Vikram S. (QRT Alpha)</span>
+                </div>
+                <div className="flex items-center justify-between gap-3 text-xs border-b border-white/15 pb-3">
+                  <span className="text-white/70 shrink-0">SMS Emergency Alert:</span>
+                  <div className="text-right space-y-1">
+                    <span className={`font-mono font-bold flex items-center justify-end gap-1.5 ${smsFailed ? 'text-amber-300' : 'text-emerald-300'}`}>
+                      <PhoneCall className={`w-3.5 h-3.5 shrink-0 ${smsFailed ? 'text-amber-400' : 'text-emerald-400'}`} />
+                      {smsStatusText}
+                    </span>
+                    {smsFailed && getSavedWhatsAppNumber() && (
+                      <a
+                        href={`sms:+${getSavedWhatsAppNumber()}?body=${encodeURIComponent(
+                          `SURAKSHA EMERGENCY SOS (${triggerSource}): Help needed at ${liveLocationText}. Map: https://maps.google.com/?q=${liveCoords.lat},${liveCoords.lng}`
+                        )}`}
+                        className="inline-block px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-espresso-950 font-bold text-[10px] underline"
+                      >
+                        Send SMS via Phone App →
+                      </a>
+                    )}
+                  </div>
                 </div>
                 <div className="flex items-center justify-between gap-3 text-xs border-b border-white/15 pb-3">
                   <span className="text-white/70 shrink-0">WhatsApp Emergency Broadcast:</span>
@@ -215,6 +309,28 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
                     <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Agnes Safe Haven:
                   </span>
                   <span className="font-semibold text-white text-right">{agnesSafeHaven}</span>
+                </div>
+                <div className="flex items-start justify-between gap-3 text-xs border-b border-white/15 pb-3">
+                  <span className="text-amber-200 flex items-center gap-1 shrink-0 font-bold">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Agnes AI Triage:
+                  </span>
+                  <div className="text-right space-y-0.5">
+                    {acousticTriage ? (
+                      <>
+                        <div className="font-mono font-bold text-white flex items-center justify-end gap-1.5">
+                          <span className="px-1.5 py-0.5 rounded bg-white/20 text-[10px]">
+                            {acousticTriage.threat_level}
+                          </span>
+                          <span>
+                            {acousticTriage.confidence_score}% ({acousticTriage.decibel_analysis?.peak_db || 82} dB)
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-white/85">{acousticTriage.tactical_directive}</div>
+                      </>
+                    ) : (
+                      <span className="font-mono text-white/80">Analyzing acoustic telemetry...</span>
+                    )}
+                  </div>
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-white/70">Transit & Arrival ETA:</span>
