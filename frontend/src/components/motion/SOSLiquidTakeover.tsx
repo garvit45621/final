@@ -103,6 +103,13 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
         if (res?.agnesGuidance?.action) {
           setAgnesSafeHaven(res.agnesGuidance.action);
         }
+        if (!res?.dispatchAlerts) {
+          setWaFailed(true);
+          setWaStatusText('Server unreachable — tap WhatsApp App below');
+          setSmsFailed(true);
+          setSmsStatusText('Server unreachable — tap SMS App below');
+          return;
+        }
         const waMsg = res?.dispatchAlerts?.whatsapp || '';
         const smsMsg = res?.dispatchAlerts?.sms || '';
         const recipient = res?.dispatchAlerts?.recipient || targetPhone;
@@ -135,6 +142,11 @@ export const SOSLiquidTakeover: React.FC<SOSLiquidTakeoverProps> = ({ isOpen, on
               : smsMsg.replace('FAILED: ', '').slice(0, 80)
           );
         }
+      }).catch(() => {
+        setWaFailed(true);
+        setWaStatusText('Network error — tap WhatsApp App below');
+        setSmsFailed(true);
+        setSmsStatusText('Network error — tap SMS App below');
       });
 
       confetti({ particleCount: 40, spread: 60, origin: { y: 0.6 } });

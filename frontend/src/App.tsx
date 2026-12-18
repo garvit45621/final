@@ -13,6 +13,7 @@ import { PrivacyProtectionCenter } from './components/modules/PrivacyProtectionC
 import { CommunityWatchFeed } from './components/modules/CommunityWatchFeed';
 import { NotificationDrawer } from './components/modules/NotificationDrawer';
 import { SOSLiquidTakeover } from './components/motion/SOSLiquidTakeover';
+import { ShakeCountdownOverlay } from './components/motion/ShakeCountdownOverlay';
 import { AmbientMetaballs } from './components/canvas/AmbientMetaballs';
 import { VoiceActivationListener } from './components/voice/VoiceActivationListener';
 import { CampusSafetyPermissionModal } from './components/modules/CampusSafetyPermissionModal';
@@ -68,15 +69,6 @@ function MainAppContent() {
 
   // Modals & Takeovers
   const [sosOpen, setSosOpen] = useState(false);
-
-  // Listen for global multi-shake motion SOS triggers across all pages
-  useEffect(() => {
-    const handleShakeSOS = () => {
-      setSosOpen(true);
-    };
-    window.addEventListener('suraksha-shake-sos', handleShakeSOS);
-    return () => window.removeEventListener('suraksha-shake-sos', handleShakeSOS);
-  }, []);
   const [notifOpen, setNotifOpen] = useState(false);
   const [whatsappModalOpen, setWhatsappModalOpen] = useState<boolean>(() => {
     try {
@@ -173,7 +165,8 @@ function MainAppContent() {
   const navItems = getPortalNavItems();
 
   return (
-    <div className="relative min-h-screen bg-sand-100 text-espresso-900 flex flex-col font-sans selection:bg-terracotta-200 selection:text-terracotta-900 pb-20 lg:pb-0">
+    <ShakeSOSProvider onShakeSOS={() => setSosOpen(true)} isSOSActive={sosOpen}>
+      <div className="relative min-h-screen bg-sand-100 text-espresso-900 flex flex-col font-sans selection:bg-terracotta-200 selection:text-terracotta-900 pb-20 lg:pb-0">
       {/* Procedural Canvas Ambient Background Blobs */}
       <AmbientMetaballs speed={0.8} />
 
@@ -372,6 +365,9 @@ function MainAppContent() {
         </>
       )}
 
+      {/* Shake-to-SOS Emergency Countdown Overlay (with prominent Cancel SOS) */}
+      <ShakeCountdownOverlay />
+
       {/* Full-Bleed SOS Takeover Modal (1-Touch Panic, Voice SOS, or 3x Shake SOS) */}
       <SOSLiquidTakeover isOpen={sosOpen} onClose={() => setSosOpen(false)} />
 
@@ -393,16 +389,15 @@ function MainAppContent() {
           }
         }}
       />
-    </div>
+      </div>
+    </ShakeSOSProvider>
   );
 }
 
 export default function App() {
   return (
     <LanguageProvider>
-      <ShakeSOSProvider onShakeSOS={() => window.dispatchEvent(new CustomEvent('suraksha-shake-sos'))}>
-        <MainAppContent />
-      </ShakeSOSProvider>
+      <MainAppContent />
     </LanguageProvider>
   );
 }
