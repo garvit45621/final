@@ -7,6 +7,7 @@
 ## Key Capabilities
 
 - **Instant Emergency SOS & Liquid Takeover**
+  - **Shake-to-SOS Motion Trigger** ([shakeDetector.ts](frontend/src/utils/shakeDetector.ts), [ShakeSOSContext.tsx](frontend/src/context/ShakeSOSContext.tsx), [ShakeSOSTrigger.tsx](frontend/src/components/motion/ShakeSOSTrigger.tsx), [ShakeCountdownOverlay.tsx](frontend/src/components/motion/ShakeCountdownOverlay.tsx)): Detects vigorous 3x direction-reversing phone shakes via `DeviceMotionEvent` (`acceleration`, `accelerationIncludingGravity`, and `rotationRate`) while filtering walking and minor movements. Available on both the **Portal Gateway hero page** and **Student Safety Hub**, auto-armed on supported browsers (with iOS `requestPermission()` prompt), featuring a configurable `3s–5s` **Cancel SOS** countdown, safe **Test Mode**, and foreground-only monitoring.
   - Hands-free voice trigger ([VoiceActivationListener.tsx](frontend/src/components/voice/VoiceActivationListener.tsx), [VoiceSOSTrigger.tsx](frontend/src/components/motion/VoiceSOSTrigger.tsx)) listening for distress keywords (`help`, `suraksha`, `sos`, `emergency`, `bachao`, `madad`, `danger`, `save me`, `police`) and sustained high-decibel RMS spikes (`>= 84 dB`).
   - Fullscreen SOS takeover ([SOSLiquidTakeover.tsx](frontend/src/components/motion/SOSLiquidTakeover.tsx)) displaying live GPS telemetry, responder assignment, safe-haven evacuation instructions, Agnes AI acoustic threat triage, and live WhatsApp dispatch status with `wa.me` manual fallback if a gateway fails.
   - SQLite-backed SOS deduplication and persistence ([sos.js](backend/routes/sos.js), [db.js](backend/db.js)).
@@ -55,9 +56,12 @@ final/
 │   └── services/             # agnesService.js, whatsappBaileysService.js
 └── frontend/
     ├── vite.config.ts        # Vite config
+    ├── tests/                # Shake-to-SOS unit tests (node --test)
     └── src/
-        ├── App.tsx           # Role switcher, navigation shell, global SOS & voice listeners
+        ├── App.tsx           # Role switcher, navigation shell, global SOS, shake & voice listeners
         ├── api/client.ts     # Typed REST client & offline fallbacks
+        ├── context/          # LanguageContext, ShakeSOSContext
+        ├── utils/            # Reusable ShakeDetector motion engine
         └── components/       # auth, canvas, modules, motion, voice
 ```
 
@@ -109,11 +113,14 @@ npm --prefix backend run start
 npm --prefix frontend run dev
 ```
 
-### 4. Production Build & Benchmarks
+### 4. Production Build, Tests & Benchmarks
 
 ```bash
 # Type-check & build frontend bundle
 npm --prefix frontend run build
+
+# Run Shake-to-SOS motion detection unit tests
+node --test frontend/tests/shakeDetector.test.ts
 
 # Run Agnes AI vs Euclidean baseline benchmark suite
 npm run benchmark:agnes
