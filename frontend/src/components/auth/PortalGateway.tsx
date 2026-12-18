@@ -30,6 +30,7 @@ import {
 import { UserRole } from '../modules/RoleSimulatorBar';
 import { AmbientMetaballs } from '../canvas/AmbientMetaballs';
 import { NaturalCampusGuardCard } from '../motion/NaturalCampusGuardCard';
+import { ShakeSOSTrigger } from '../motion/ShakeSOSTrigger';
 import { TiltCard } from '../motion/TiltCard';
 import { useLanguage, Language } from '../../context/LanguageContext';
 import { checkServerHealth } from '../../api/client';
@@ -272,6 +273,11 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({ onLogin, currentLa
                   <CheckCircle2 className="w-4 h-4 text-indigo-600" /> 100% SLA
                 </div>
               </div>
+            </div>
+
+            {/* Instant Shake-to-SOS Control on Hero Landing Page */}
+            <div className="pt-2">
+              <ShakeSOSTrigger />
             </div>
           </div>
 

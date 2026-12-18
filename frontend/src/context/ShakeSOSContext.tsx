@@ -79,8 +79,8 @@ export const ShakeSOSProvider: React.FC<ShakeSOSProviderProps> = ({
       const saved = localStorage.getItem(STORAGE_ENABLED_KEY);
       if (saved !== null) return saved === 'true';
     } catch {}
-    // Require explicit user arming by default
-    return false;
+    // Auto-arm on non-iOS browsers so violent shake works immediately upon visiting
+    return true;
   });
 
   const [permissionState, setPermissionState] = useState<

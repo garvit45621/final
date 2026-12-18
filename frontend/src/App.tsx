@@ -102,14 +102,18 @@ function MainAppContent() {
     setAuthenticatedUser(null);
   };
 
-  // If not logged in, render the Portal Selection Gateway
+  // If not logged in, render the Portal Selection Gateway (with global Shake-to-SOS active)
   if (!authenticatedUser) {
     return (
-      <PortalGateway
-        onLogin={handleLogin}
-        currentLang={lang}
-        onLangChange={setLang}
-      />
+      <ShakeSOSProvider onShakeSOS={() => setSosOpen(true)} isSOSActive={sosOpen}>
+        <PortalGateway
+          onLogin={handleLogin}
+          currentLang={lang}
+          onLangChange={setLang}
+        />
+        <ShakeCountdownOverlay />
+        <SOSLiquidTakeover isOpen={sosOpen} onClose={() => setSosOpen(false)} />
+      </ShakeSOSProvider>
     );
   }
 
